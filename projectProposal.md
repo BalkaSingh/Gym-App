@@ -31,19 +31,15 @@ _You should give your project a codename so that you can use it inside your soft
 
 
 ## Project summary
+A gym app that helps users track workouts, exercises, and progress. It includes workout plans, exercise history, and real-time data using MongoDB.
 
-In as few words as possible but without sacrificing accuracy, give a high-level summary of your project:
-
-
-
-
-The project requires you to import a large data set. What data set(s) will you need for this project? Please include specific URLs. An important thing to check is that your data set includes the necessary information for your project! You should look at the columns and see what is there!
+**Dataset(s)**
+- 
 
 
-
-
-What will make your web site unique? For example, is there a specific feature that your website will focus on? Will you appeal to a specific set of customers? (Please note that if you don't have any great ideas, it's okay 😊 It's mostly just to think about the real world aspects of your program!)
-
+**What Makes My Website Unique?**
+- Progress tracking with interactive charts.
+- Custom workout builder for personalized routines.
 
 
 ### About user personas
