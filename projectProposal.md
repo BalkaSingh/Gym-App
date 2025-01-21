@@ -7,27 +7,22 @@ author:
 
 # Web Development Project Proposal - Identification and summary
 
-Please copy this document to final project GitLab repository (**not the proof of concept repo**), in a branch named `proposal`. I will give you my comments in the MR or in person.
-
-(read the tutorials/gitTips.md!)
-
 ## Identification
 
 Student participant names:
 
-1.
-2.
-3.
-4.
-5.
+1. Balkaran Singh Khosa
+2. Prabhjot Aulakh
+3. Johakim Fontaine Barboza
+4. Kristian Garkov
 
-The name of your team’s software company:
-
-
-Official project name (can be changed later):
+The name of your team’s software company: CSGyms
 
 
-Project’s internal codename (cannot be changed later):
+Official project name (can be changed later): Easy Workout
+
+
+Project’s internal codename (cannot be changed later): easyworkout
 
 
 _n.b: A software project usually has a codename which is immune to the vagaries of your company’s marketing department. For example, one notorious version of Windows was internally referred to as “Longhorn” and one notorious version of Mac OS was referred to as “Rhapsody”. The latter-day tradition of naming versions of Mac OS after cats or places in California comes directly from the much older tradition of internal software codenames._
