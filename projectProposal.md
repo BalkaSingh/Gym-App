@@ -34,7 +34,7 @@ _You should give your project a codename so that you can use it inside your soft
 A gym app that helps users track workouts, exercises, and progress. It includes workout plans, exercise history, and real-time data using MongoDB.
 
 **Dataset(s)**
-- 
+- Gym Exercise Dataset (https://www.kaggle.com/datasets/niharika41298/gym-exercise-data?resource=download)
 
 
 **What Makes My Website Unique?**
@@ -97,37 +97,76 @@ Please copy and paste the below “user persona" section as many times as necess
 
 ### User persona 1
 
-**Persona description**:
+**Persona description**: Wants to track and make their own workout plan
 
-**Name**:
+**Name**: Joe
 
-**Importance of users corresponding to this persona**:
+**Importance of users corresponding to this persona**: Decently important! Arround 30% of people.
 
-**Broad goal**:
+**Broad goal**: To get stronger and customize their workouts
 
 User stories (give at least 2):
 
+**How the software satisfies the needs of this user profile:**
 - User story  
   _Feature(s) provided_
+
+- As a person that has a decent knowledge on fitness, I want an app that lets me easily customize my own workout plans and select various different exercises for different days (e.g "leg day, chest day, etc")
+*A search box for to look for exercises*
+*A way to add various excercises to different workouts for different days*
+
+
+- As a person that has a decent knowledge on fitness, I want to be able to track my progress over time
+*A tracker view to see progress over time*
 
 ---
 
 ### User persona 2
 
-**Persona description**:
+**Persona description**: Wants to find easy premade workout plans to follow
 
-**Name**:
+**Name**: David
 
-**Importance of users corresponding to this persona**:
+**Importance of users corresponding to this persona**: Very important! Around 60% of users.
 
-**Broad goal**:
+**Broad goal**: To maintain a healthy lifestyle and get into fitness
 
 User stories (give at least 2):
 
 - User story  
   _Feature(s) provided_
 
+- As a person that is a beginner in the world of fitness, I want a way to be able to browse pre-existing workout plans
+A curated workout view where you can pick from a list of pre existing workout plans
+A description of what muscle the workout is supposed to be focused on
+
+- As a person that is a beginner in the world of fitness, I want a way to preview exercises and understand how they are meant to be performed
+Be able to see youtube videos of the exercises in questions
+Be able to see the difficulty level of each exercise
+
 ---
+
+### User persona 3
+
+**Persona description**: Wants to share their workout plan with the community
+
+**Name**: Tony
+
+**Importance of users corresponding to this persona**: Not as important Around 10% of user (probably less).
+
+**Broad goal**: To share their knowlege with the community
+
+User stories (give at least 2):
+
+- User story  
+  _Feature(s) provided_
+
+- As a person that is already advanced when it comes to fitness, I want to be able to help beginners by giving them workout plans to follow
+Be able to share created workout plans
+
+- As a person that is already advanced when it comes to fitness, I want to be able to go in depth on every choice I make within a workout and have access to details on every exercise
+Be able to see extra details such as what muscle the exercise targets
+Be able to finely adjust the ammount of sets/reps/time for every exercise
 
 
 ## Mockups
