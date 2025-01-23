@@ -128,7 +128,7 @@ knowledge with the fitness community to attract potential customers.
 
 Main UI:
 
-(image here)
+![main UI](img/mainUI.png)
 
 List of features presented:
 
@@ -137,16 +137,27 @@ List of features presented:
 
 ---
 
-Search UI (or whatever):
+Exercises page UI:
 
-(image here)
+![exercies UI](img/exercisesUI.png)
 
 List of features presented:
 
 ---
 
-Details page UI (or whatever):
+My workouts page UI:
 
-(image here)
+![my workouts page UI](img/myWorkoutsUI.png)
 
 List of features presented:
+
+---
+
+
+Profile page UI:
+
+![profile UI](img/profileUI.png)
+
+List of features presented:
+
+---
