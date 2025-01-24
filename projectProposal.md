@@ -132,8 +132,10 @@ Main UI:
 
 List of features presented:
 
-- Feature 1
-- Feature 2
+- Navigation bar at the bottom to access each of the individual sections of the app.
+- Random workout that is suggested to the user when they first open the app.
+- Search bar to search for a workout that other users have published.
+- Filter menu to filter through other users' workouts. An example of a filter is the muscle group that the workout targets.
 
 ---
 
@@ -143,7 +145,9 @@ Exercises page UI:
 
 List of features presented:
 
----
+- List of exercises that can be added to a workout.
+- Each exercise is a tile that contains its name, description, and other information such as difficulty.
+- Search bar and filter menu to search for specific exercises. For example, showing only exercises that target the arms.
 
 My workouts page UI:
 
@@ -151,8 +155,10 @@ My workouts page UI:
 
 List of features presented:
 
----
-
+- List of workouts created by the user.
+- Each workout is a tile that contains its name and list of exercises.
+- When clicking on a workout, more information is displayed, as well as the ability to mark it as completed.
+- Filter menu to find a specific workout.
 
 Profile page UI:
 
@@ -160,4 +166,6 @@ Profile page UI:
 
 List of features presented:
 
----
+- The current user's profile page, showing their name and profile picture.
+- Button to edit parts of the user's profile, such as their name, profile picture, and email.
+- Scrollable list of every workout the user has saved. When clicking on a workout, all the information about it is displayed.
