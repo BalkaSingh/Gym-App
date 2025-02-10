@@ -1,0 +1,144 @@
+image: node:lts-bullseye-slim
+
+stages: 
+  - lint
+  - test
+  - build
+  - deploy
+
+#### Caching ####
+
+default:
+  cache: 
+    key: 
+      prefix: $CI_COMMIT_REF_NAME
+      files:
+        - server/package-lock.json
+        - easyworkout/package-lock.json
+    paths:
+      - server/.npm/
+      - easyworkout/.npm
+  before_script:
+    - cd server && npm ci --cache .npm --prefer-offline && cd ../easyworkout && npm ci --cache .npm --prefer-offline && cd ..
+
+#### Linting ####
+
+lint-client:
+  stage: lint
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - easyworkout/**/*
+  script: 
+    - cd easyworkout
+    - npm run lint
+  allow_failure: false
+
+lint-server:
+  stage: lint
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - server/**/*
+  script: 
+    - cd server
+    - npm run lint
+  allow_failure: false
+
+#### Testing ####
+
+test-server:
+  stage: test
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - server/**/*
+  script:
+    - cd server
+    - npm run test
+  allow_failure: false
+
+#### Building ####
+
+build-server:
+  stage: build
+  variables:
+    RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - server/**/*
+        - .gitlab-ci.yml
+  before_script: 
+    - cd server && npm ci --cache .npm --omit-dev && rm -rf .npm && cd ..
+    - cd server && npm install --save-dev typescript @types/express @types/node @types/cors && cd ..
+  script: 
+    - apt-get update
+    - apt-get install -y zip
+    - cd server
+    - npm run build
+    - cd ..
+    - zip -r $RELEASE_FILE server/*.json server/dist server/node_modules ./package.json
+  artifacts: 
+    expire_in: 1 hour
+    when: on_success
+    paths: 
+      - $RELEASE_FILE
+  allow_failure: false
+
+build-easyworkout:
+  stage: build
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+      changes: 
+        - easyworkout/**/*
+  before_script:
+    - cd easyworkout
+    - export EAS_NO_VCS=1
+    - npm ci
+  script:
+    - npm run build
+  allow_failure: false
+
+#### Deployment ####
+
+deploy-server:
+  stage: deploy
+  image:  mcr.microsoft.com/azure-cli
+  variables:
+    RELEASE_FILE: release-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA.zip
+  dependencies:
+    - build-server
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - server/**/*
+        - .gitlab-ci.yml
+  before_script:
+    - "az login --allow-no-subscriptions --service-principal --username $AZ_SP_ID --password $AZ_SP_SECRET --tenant $AZ_TENANT"
+  script:
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings WEBSITE_RUN_FROM_PACKAGE=1"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings ATLAS_URI=$ATLAS_URI"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings AZURE_SAS=$AZURE_SAS"
+    - "az webapp deployment source config-zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src $RELEASE_FILE"
+
+deploy-easyworkout:
+  stage: deploy
+  rules: 
+      # Only deploy our APK to google play store when merging to main
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - easyworkout/**/*
+  before_script:
+    - cd easyworkout
+    - export EAS_NO_VCS=1
+    - npm ci
+  script:
+    - npm run deploy
+  allow_failure: false
