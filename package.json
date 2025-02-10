@@ -1,0 +1,12 @@
+{
+  "name": "final-project-gym-app",
+  "version": "1.0.0",
+  "description": "React native application to make and share workouts",
+  "scripts": {
+    "build": "cd server && npm install",
+    "start": "cd server && npm run build && npm run start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
