@@ -12,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "web.project.easyworkout",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
