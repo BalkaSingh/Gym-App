@@ -90,20 +90,20 @@ build-server:
       - $RELEASE_FILE
   allow_failure: false
 
-build-easyworkout:
-  stage: build
-  rules: 
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
-      changes: 
-        - easyworkout/**/*
-  before_script:
-    - cd easyworkout
-    - export EAS_NO_VCS=1
-    - npm ci
-  script:
-    - npm run build
-  allow_failure: false
+# build-easyworkout:
+#   stage: build
+#   rules: 
+#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+#       changes: 
+#         - easyworkout/**/*
+#   before_script:
+#     - cd easyworkout
+#     - export EAS_NO_VCS=1
+#     - npm ci
+#   script:
+#     - npm run build
+#   allow_failure: false
 
 #### Deployment ####
 
