@@ -36,6 +36,15 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "c790f7c5-375c-44d6-9e03-2208111a89b8"
+      }
+    },
+    "owner": "dawson620gymapp"
   }
 }
