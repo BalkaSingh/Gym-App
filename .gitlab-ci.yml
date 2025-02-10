@@ -23,43 +23,43 @@ default:
 
 #### Linting ####
 
-# lint-client:
-#   stage: lint
-#   rules: 
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-#       changes: 
-#         - easyworkout/**/*
-#   script: 
-#     - cd easyworkout
-#     - npm run lint
-#   allow_failure: false
+lint-client:
+  stage: lint
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - easyworkout/**/*
+  script: 
+    - cd easyworkout
+    - npm run lint
+  allow_failure: false
 
-# lint-server:
-#   stage: lint
-#   rules: 
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-#       changes: 
-#         - server/**/*
-#   script: 
-#     - cd server
-#     - npm run lint
-#   allow_failure: false
+lint-server:
+  stage: lint
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - server/**/*
+  script: 
+    - cd server
+    - npm run lint
+  allow_failure: false
 
 #### Testing ####
 
-# test-server:
-#   stage: test
-#   rules: 
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
-#     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-#       changes: 
-#         - server/**/*
-#   script:
-#     - cd server
-#     - npm run test
-#   allow_failure: false
+test-server:
+  stage: test
+  rules: 
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "staging"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      changes: 
+        - server/**/*
+  script:
+    - cd server
+    - npm run test
+  allow_failure: false
 
 #### Building ####
 
