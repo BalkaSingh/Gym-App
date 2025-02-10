@@ -19,7 +19,21 @@ async function parseExercises(path: string) {
         process.exit();
     }
 
-    console.log("Valid CSV!");
+    const headers = ["id", "title", "desc", "type", "bodyPart", "equipment", "level", null, null];
+    const contents = await fs.readFile(path, { encoding: 'utf8' });
+    
+    parse(contents, {
+        delimiter: ',',
+        fromLine: 2,
+        columns: headers
+    }, (error, data) => {
+        if (error) {
+            console.error(error);
+            return;
+        }
+
+        return data;
+    })
 }
 
 async function isValidCSV(path: string) {
