@@ -82,7 +82,7 @@ build-server:
     - cd server
     - npm run build
     - cd ..
-    - zip -r $RELEASE_FILE server/*.json server/dist server/node_modules ./package.json
+    - zip -r $RELEASE_FILE server ./package.json
   artifacts: 
     expire_in: 1 hour
     when: on_success
