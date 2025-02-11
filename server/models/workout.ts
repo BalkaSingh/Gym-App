@@ -1,13 +1,17 @@
 import { Schema, model } from "mongoose";
 
-
 // Define the Workout schema
 const WorkoutSchema: Schema = new Schema({
-  name: { type: String, required: true },
-  exercises: [{ type: Schema.Types.ObjectId, ref: "Exercise" }],
-}, {
-  timestamps: true
-});
+    name: { type: String, required: true },
+    exercises: [
+      {
+        exercise: { type: Schema.Types.ObjectId, ref: "Exercise", required: true },
+        sets: { type: Number, required: true },
+        reps: { type: Number, required: true },
+        weight: { type: Number, required: false }, // Optional if bodyweight exercise
+      }
+    ],
+  });
 
 // Create the Workout model
 const Workout = model("Workout", WorkoutSchema);

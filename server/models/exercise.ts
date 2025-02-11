@@ -8,8 +8,6 @@ const ExerciseSchema: Schema = new Schema({
   bodyPart: { type: String, required: true },
   equipment: { type: String, required: true },
   level: { type: String, required: true },
-}, {
-  timestamps: true
 });
 
 // Create the Exercise model
