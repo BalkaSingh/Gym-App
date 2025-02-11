@@ -40,20 +40,13 @@ router.post('/register', async (req, res, next) => {
 router.post('/login', async (req, res, next) => {
   try {
     const { username, password } = req.body;
-
     const user = await User.findOne({ username }).select('+password');
-
-    // validate user
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      res.status(401).send('Invalid username or password');
-      return;
+      throw new AppError("Invalid username or password", 400);
     }
-
     const token = jwt.sign({ userId: user._id.toString() }, String(process.env.JWT_SECRET));
-
     res.cookie('token', token, {httpOnly: true,});
-
-    res.status(201).json({
+    res.status(200).json({
       status: 'success',
       token,
       data: {
