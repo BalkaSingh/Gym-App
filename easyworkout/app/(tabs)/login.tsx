@@ -8,21 +8,10 @@ type LoginFormData = {
   password: string;
 }
 
-type LoginFormResponse = {
-  status: string;
-  token: string;
-  data: {
-    user: {
-      id: string,
-      username: string,
-      password: string
-    }
-  };
-};
-
 export default function LoginScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  
   const { 
     control, 
     handleSubmit, 
@@ -35,14 +24,20 @@ export default function LoginScreen() {
   });
 
   const onSubmit = async (data: LoginFormData): Promise<void> => {
+    setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3000/auth/login", {
+      const response = await fetch("http://10.0.2.2:3000/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        headers: {
+          "Content-type": "application/json"
+        }
       });
-      const json: LoginFormResponse = await response.json();
+      if (response.status == 401) {
+        throw new Error("Invalid credentials")
+      }
+      const json = await response.json();
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -54,9 +49,9 @@ export default function LoginScreen() {
 
   if (loading) {
     return (
-      <SafeAreaProvider>
+      <SafeAreaProvider style={style.container}>
         <SafeAreaView>
-          <ActivityIndicator size="large" color="#00ff00" />
+          <ActivityIndicator size="large" color="#00000" />
         </SafeAreaView>
       </SafeAreaProvider>
     )
@@ -64,6 +59,7 @@ export default function LoginScreen() {
 
   return (
     <View style={style.container}>
+      
       <Controller 
         control={control} 
         rules={{ required: true }} 
@@ -78,6 +74,7 @@ export default function LoginScreen() {
         )}
         name="username"
       />
+      
       <Controller 
         control={control} 
         rules={{ required: true }} 
@@ -93,9 +90,15 @@ export default function LoginScreen() {
         )}
         name="password"
       />
+      
       <TouchableOpacity style={style.submit} onPress={handleSubmit(onSubmit)}>
         <Text style={style.login}>Login</Text>
       </TouchableOpacity>
+
+      { errors.username && <Text style={style.error}>Username is required</Text> }
+      { errors.password && <Text style={style.error}>Password is required</Text> }
+      { error && <Text style={style.error}>{error}</Text>} 
+
     </View>
   );
 }
@@ -132,6 +135,10 @@ const style = StyleSheet.create({
   },
   login: {
     color: '#ffffff',
+    fontSize: 15
+  },
+  error: {
+    color: 'red',
     fontSize: 15
   }
 });
