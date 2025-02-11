@@ -43,7 +43,7 @@ describe("POST /auth/register", () => {
     sinon.stub(bcrypt, "hash").resolves("hashed")
     sinon.stub(User, "findOne").resolves(null);
     sinon.stub(User, "create").resolves({
-      _id: '12345',
+      id: '12345',
       username: 'username',
       password: 'hashed'
     } as any);
@@ -53,7 +53,6 @@ describe("POST /auth/register", () => {
     });
     expect(response.status).to.be.equal(201);
     expect(response.body.data.user).to.haveOwnProperty("username", "username");
-    expect(response.body.data.user).to.haveOwnProperty("password", "hashed");
     sinon.restore();
   });
 });
@@ -105,7 +104,7 @@ describe("POST /auth/login", () => {
 
   it("Should login user properly", async () => {
     const user = {
-      _id: '12345',
+      id: '12345',
       username: 'username',
       password: 'password'
     }
