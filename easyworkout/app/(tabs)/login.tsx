@@ -1,6 +1,7 @@
 import Button from "@/components/ui/Button";
 import FormInput from "@/components/ui/FormInput";
 import Loading from "@/components/ui/Loading";
+import PageHeading from "@/components/ui/PageHeading";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View, StyleSheet, Text } from "react-native";
@@ -13,7 +14,8 @@ type LoginFormData = {
 export default function LoginScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
-  
+  const [success, setSuccess] = useState<string>("");
+
   const { 
     control, 
     handleSubmit, 
@@ -36,10 +38,11 @@ export default function LoginScreen() {
           "Content-type": "application/json"
         }
       });
-      if (response.status == 401) {
-        throw new Error("Invalid credentials")
+      await response.json();
+      setSuccess("Successfully logged in user");
+      if (response.status === 401) {
+        throw new Error("Invalid credentials (username or password)");
       }
-      const json = await response.json();
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -57,10 +60,11 @@ export default function LoginScreen() {
 
   return (
     <View style={style.container}>
+      <PageHeading text="Login"/>
       <FormInput 
         control={control}
         rules={{ required: true }}
-        placeholder="Enter usernanme"
+        placeholder="Enter username"
         name="username"
         secureTextEntry={false}
       />
@@ -75,6 +79,7 @@ export default function LoginScreen() {
       { errors.username && <Text style={style.error}>Username is required</Text> }
       { errors.password && <Text style={style.error}>Password is required</Text> }
       { error && <Text style={style.error}>{error}</Text>} 
+      { success && <Text style={style.success}>{success}</Text>}
     </View>
   );
 }
@@ -91,6 +96,10 @@ const style = StyleSheet.create({
   },
   error: {
     color: "red",
+    fontSize: 15
+  },
+  success: {
+    color: "green",
     fontSize: 15
   }
 });
