@@ -1,4 +1,5 @@
-import * as fs from 'node:fs/promises';
+import * as fsPromise from 'node:fs/promises';
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parse } from 'csv-parse';
 import Exercise from '../models/exercise';
@@ -50,7 +51,7 @@ async function parseExercises(path: string): Promise<Array<ExerciseType>> {
     }
 
     const headers = ["id", "title", "desc", "type", "bodyPart", "equipment", "level", null, null];
-    const contents = await fs.readFile(path, { encoding: 'utf8' });
+    const contents = await fsPromise.readFile(path, { encoding: 'utf8' });
     
     parse(contents, {
         delimiter: ',',
@@ -82,7 +83,7 @@ async function isValidCSV(path: string) {
 
 async function isPathValid(path: string) {
     try {
-        await fs.access(path);
+        await fsPromise.access(path);
     } catch(e: any) {
         console.error(e.message);
         return false;
