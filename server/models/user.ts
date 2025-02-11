@@ -1,14 +1,36 @@
 import { Schema, model } from 'mongoose';
 import bcrypt from 'bcrypt';
+import { Document } from 'mongoose';
 
-const UserSchema = new Schema({
-    username: { type: String, unique: true, required: true },
-    password: { type: String, select: false, required: true },
+export interface IUser extends Document {
+    username: string;
+    password: string;
+}
+
+const UserSchema = new Schema<IUser>({
+    username: { 
+        type: String, 
+        unique: [true, 'Username already exists'], 
+        required: [true, 'Username is required'],
+        trim: true,
+        lowercase: true,
+        minLength: [3, 'Username must be at least 3 characters'],
+        maxLength: [20, 'Username must be at most 20 characters'],
+    },
+    password: { 
+        type: String,
+        // this means that the password will not be returned in the response by default
+        select: false, 
+        required: [true, 'Password is required'],
+        minLength: [6, 'Password must be at least 6 characters'],
+        maxLength: [100, 'Password must be at most 100 characters'],
+    },
 });
 
-UserSchema.pre('save', async function(next) {
+UserSchema.pre<IUser>('save', async function(next) {
     if (!this.isModified('password')) return next();
     try {
+        // bcrypt is just chill like that and handles salt automatically
         const salt = await bcrypt.genSalt(12);
         this.password = await bcrypt.hash(this.password, salt);
         next();
@@ -18,7 +40,6 @@ UserSchema.pre('save', async function(next) {
     }
 });
 
-
-const User = model("User", UserSchema);
+const User = model<IUser>("User", UserSchema);
 
 export default User;

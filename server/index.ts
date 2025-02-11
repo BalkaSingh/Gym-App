@@ -1,12 +1,15 @@
 import express from "express";
 import index from "./routers/index.router";
 import auth from "./routers/auth.router";
+// import { protect } from "./routers/auth.router";
 import { errorHandler } from "./middleware/error.middleware";
 import cors from "cors";
 import path from "path";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
+app.use(cookieParser());
 app.use(cors());
 app.use(express.json());
 app.use("/api", index);
