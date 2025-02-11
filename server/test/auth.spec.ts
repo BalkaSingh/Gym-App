@@ -8,6 +8,7 @@ import app from "../index";
 import User from "../models/user";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 describe("POST /auth/register", () => {
   it("Should return 400 if user already exists", async () => {
@@ -34,6 +35,25 @@ describe("POST /auth/register", () => {
     });
     expect(response.status).to.eq(500);
     expect(response.body.message).to.eq("internal server error");
+    sinon.restore();
+  });
+
+  it("Should register user properly", async () => {
+    sinon.stub(bcrypt, "genSalt").resolves("salt");
+    sinon.stub(bcrypt, "hash").resolves("hashed")
+    sinon.stub(User, "findOne").resolves(null);
+    sinon.stub(User, "create").resolves({
+      _id: '12345',
+      username: 'username',
+      password: 'hashed'
+    } as any);
+    const response = await supertest(app).post("/auth/register").send({
+      username: "username",
+      password: "password"
+    });
+    expect(response.status).to.be.equal(201);
+    expect(response.body.data.user).to.haveOwnProperty("username", "username");
+    expect(response.body.data.user).to.haveOwnProperty("password", "hashed");
     sinon.restore();
   });
 });
@@ -80,6 +100,27 @@ describe("POST /auth/login", () => {
     });
     expect(response.status).to.eq(500);
     expect(response.body.message).to.eq("internal server error");
+    sinon.restore();
+  });
+
+  it("Should login user properly", async () => {
+    const user = {
+      _id: '12345',
+      username: 'username',
+      password: 'password'
+    }
+    sinon.stub(jwt, "sign").resolves("token");
+    sinon.stub(bcrypt, "compare").resolves(true);
+    sinon.stub(User, "findOne").returns({
+      select: sinon.stub().resolves(user)
+    } as any);
+    const response = await supertest(app).post("/auth/login").send({
+      username: "username",
+      password: "password"
+    });
+    expect(response.status).to.be.equal(200);
+    expect(response.body).to.haveOwnProperty("token");
+    expect(response.body.data.user).to.haveOwnProperty("username");
     sinon.restore();
   });
 });
