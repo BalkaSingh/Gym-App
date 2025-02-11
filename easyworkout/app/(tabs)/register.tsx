@@ -31,7 +31,7 @@ export default function RegisterScreen() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://10.0.2.2:3000/auth/register", {
+      const response = await fetch("http://10.0.2.2:8080/auth/register", {
         method: "POST",
         body: JSON.stringify(data),
         headers: {
