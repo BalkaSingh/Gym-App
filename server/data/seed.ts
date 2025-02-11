@@ -75,7 +75,7 @@ async function parseExercises(path: string) {
     process.exit();
 }
 
-async function addExercise(exercise: any) {
+async function addExercise(exercise: ExerciseType) {
     try {
         const newExercise = new Exercise({
             title: exercise.title,
@@ -106,8 +106,8 @@ async function isValidCSV(path: string) {
 async function isPathValid(path: string) {
     try {
         await fsPromise.access(path);
-    } catch(e: any) {
-        console.error(e.message);
+    } catch(e) {
+        console.error((e as Error).message);
         return false;
     }
 
@@ -116,4 +116,13 @@ async function isPathValid(path: string) {
 
 function isCSV(filePath: string) {
     return path.extname(filePath) === ".csv";
+}
+
+interface ExerciseType {
+    title: string,
+    desc: string,
+    type: string,
+    bodyPart: string,
+    equipment: string,
+    level: string
 }
