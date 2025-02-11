@@ -74,16 +74,4 @@ router.post('/login', async (req, res, next) => {
   }
 });
 
-// test fetch to register a new user
-// fetch('http://localhost:3000/auth/register', {
-//   method: 'POST',
-//   headers: {
-//     'Content-Type': 'application/json',
-//   },
-//   body: JSON.stringify({
-//     username: 'testuser',
-//     password: 'password',
-//   }),
-// })
-
 export default router;
