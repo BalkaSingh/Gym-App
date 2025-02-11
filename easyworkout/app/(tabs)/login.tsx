@@ -31,7 +31,7 @@ export default function LoginScreen() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://10.0.2.2:3000/auth/login", {
+      const response = await fetch("http://10.0.2.2:8080/auth/login", {
         method: "POST",
         body: JSON.stringify(data),
         headers: {
