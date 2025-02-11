@@ -1,7 +1,9 @@
+import Button from "@/components/ui/Button";
+import FormInput from "@/components/ui/FormInput";
+import Loading from "@/components/ui/Loading";
 import { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
-import { TextInput, View, StyleSheet, TouchableOpacity, Text, SafeAreaView, ActivityIndicator } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useForm } from "react-hook-form";
+import { View, StyleSheet, Text } from "react-native";
 
 type LoginFormData = {
   username: string;
@@ -49,56 +51,30 @@ export default function LoginScreen() {
 
   if (loading) {
     return (
-      <SafeAreaProvider style={style.container}>
-        <SafeAreaView>
-          <ActivityIndicator size="large" color="#00000" />
-        </SafeAreaView>
-      </SafeAreaProvider>
+      <Loading size="large" color="#000000"/>
     )
   }
 
   return (
     <View style={style.container}>
-      
-      <Controller 
-        control={control} 
-        rules={{ required: true }} 
-        render={({ field: { onChange, onBlur, value } }) => (
-          <TextInput
-            style={style.input}
-            placeholder="Enter username"
-            onBlur={onBlur}
-            onChangeText={onChange}
-            value={value}
-          />
-        )}
+      <FormInput 
+        control={control}
+        rules={{ required: true }}
+        placeholder="Enter usernanme"
         name="username"
+        secureTextEntry={false}
       />
-      
-      <Controller 
-        control={control} 
-        rules={{ required: true }} 
-        render={({ field: { onChange, onBlur, value } }) => (
-          <TextInput
-            style={style.input}
-            placeholder="Enter password"
-            onBlur={onBlur}
-            secureTextEntry={true}
-            onChangeText={onChange}
-            value={value}
-          />
-        )}
+      <FormInput 
+        control={control}
+        rules={{ required: true }}
+        placeholder="Enter password"
         name="password"
+        secureTextEntry={true}
       />
-      
-      <TouchableOpacity style={style.submit} onPress={handleSubmit(onSubmit)}>
-        <Text style={style.login}>Login</Text>
-      </TouchableOpacity>
-
+      <Button text="login" onPress={handleSubmit(onSubmit)} />
       { errors.username && <Text style={style.error}>Username is required</Text> }
       { errors.password && <Text style={style.error}>Password is required</Text> }
       { error && <Text style={style.error}>{error}</Text>} 
-
     </View>
   );
 }
@@ -113,32 +89,8 @@ const style = StyleSheet.create({
     gap: 10,
     padding: 50
   },
-  input: {
-    width: '100%',
-    height: 50,
-    backgroundColor: '#ffffff',
-    fontSize: 16,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    marginBottom: 10
-  },
-  submit: {
-    width: '75%',
-    height: 40,
-    backgroundColor: 'blue',
-    color: 'white',
-    borderRadius: 10,
-    textAlign: 'center',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  login: {
-    color: '#ffffff',
-    fontSize: 15
-  },
   error: {
-    color: 'red',
+    color: "red",
     fontSize: 15
   }
 });
