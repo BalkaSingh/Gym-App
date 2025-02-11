@@ -3,6 +3,7 @@ import User from "../models/user";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
 import bcrypt from "bcrypt";
+import { AppError } from "../middleware/error.middleware";
 
 const router = Router();
 
@@ -11,36 +12,29 @@ router.get('/', (req, res) => {
 });
 
 router.post('/register', async (req, res, next) => {
-    try {
-      const { username, password } = req.body;
-
-      // Check for existing user
-      const existingUser = await User.findOne({ username });
-      if (existingUser) {
-        res.status(400).json({ message: 'User already exists' });
-        return;
-      } 
-
-      const user = await User.create({ username, password });
-      const token = jwt.sign({ userId: user._id.toString() }, String(process.env.JWT_SECRET));
-
-
-      res.cookie('token', token, { httpOnly: true });
-
-      res.status(201).json({
-        status: 'success',
-        token,
-        data: {
-          user: {
-            id: user._id,
-            username: user.username,
-            password: user.password
-          }
+  try {
+    const { username, password } = req.body;
+    const existingUser = await User.findOne({ username });
+    if (existingUser) {
+      throw new AppError("User already exists", 400);
+    } 
+    const user = await User.create({ username, password });
+    const token = jwt.sign({ userId: user._id.toString() }, String(process.env.JWT_SECRET));
+    res.cookie('token', token, { httpOnly: true });
+    res.status(201).json({
+      status: 'success',
+      token,
+      data: {
+        user: {
+          id: user._id,
+          username: user.username,
+          password: user.password
         }
-      });
-    } catch (error) {
-      next(error);
-    }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post('/login', async (req, res, next) => {

@@ -8,11 +8,11 @@ router.get("/", (req, res) => {
 });
 
 router.get("/error", (req, res, next) => {
-  const error: AppError = {
-    message: "this is an error",
-    status: 400
-  };
-  next(error)
+  try {
+    throw new AppError("this is an error", 400);
+  } catch (error) {
+    next(error);
+  }
 })
 
 export default router;
