@@ -1,7 +1,13 @@
 import { Schema, model } from 'mongoose';
 import bcrypt from 'bcrypt';
+import { Document } from 'mongoose';
 
-const UserSchema = new Schema({
+export interface IUser extends Document {
+    username: string;
+    password: string;
+}
+
+const UserSchema = new Schema<IUser>({
     username: { 
         type: String, 
         unique: [true, 'Username already exists'], 
@@ -21,7 +27,7 @@ const UserSchema = new Schema({
     },
 });
 
-UserSchema.pre('save', async function(next) {
+UserSchema.pre<IUser>('save', async function(next) {
     if (!this.isModified('password')) return next();
     try {
         // bcrypt is just chill like that and handles salt automatically
@@ -34,6 +40,6 @@ UserSchema.pre('save', async function(next) {
     }
 });
 
-const User = model("User", UserSchema);
+const User = model<IUser>("User", UserSchema);
 
 export default User;
