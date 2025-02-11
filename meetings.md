@@ -43,3 +43,32 @@ We discussed about our srint 1 planning and made sure that everyone had tasks as
 _
 
 ___
+
+### Meeting : 2025-02-11 10:00 AM (15 minutes)
+
+#### Participants 
+
+- Prabhjot Aulakh (in person)
+- Kristian Garkov (in person)
+- Johakim Fontaine (in person)
+
+#### Description
+
+We continued working on our issues from the last meeting. 
+
+#### Tasks Done/Ongoing:
+
+- **Prabhjot Aulakh**: Finalize on issue 7 (authentication) with Johakim
+- **Kristian Garkov**: Continue working on seeding script
+- **Johakim Fontaine**: Finalize on issue 7 (authentication) with Prabhjot
+
+#### Tasks decided:
+
+- **Prabhjot Aulakh**: Start working on the exercises page and route
+- **Kristian Garkov**: Finalize on seeding script, and start filtering/searching once exercises endpoint is done
+- **Johakim Fontaine Barboza**: 
+
+**Pair-Programming**:
+_
+
+___
