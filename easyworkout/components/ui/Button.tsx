@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity, Text, GestureResponderEvent } from "react-native";
+import { StyleSheet, TouchableOpacity, Text } from "react-native";
 
 
 type ButtonProps = {
