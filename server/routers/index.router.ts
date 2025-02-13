@@ -9,15 +9,15 @@ router.use("/exercises", exerciseRouter);
 router.use("/workouts", workoutRouter);
 
 router.get("/", (req, res) => {
-    res.status(200).json({ message: "Hello API" });
+  res.status(200).json({ message: "Hello API" });
 });
 
 router.get("/error", (req, res, next) => {
-    const error: AppError = {
-        message: "this is an error",
-        status: 400
-    };
+  try {
+    throw new AppError("this is an error", 400);
+  } catch (error) {
     next(error);
-});
+  }
+})
 
 export default router;
