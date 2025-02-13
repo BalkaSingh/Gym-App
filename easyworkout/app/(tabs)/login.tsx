@@ -1,10 +1,11 @@
-import Button from "@/components/ui/Button";
-import FormInput from "@/components/ui/FormInput";
-import Loading from "@/components/ui/Loading";
-import PageHeading from "@/components/ui/PageHeading";
+import Button from "../../components/ui/Button";
+import Container from "../../components/ui/Container";
+import FormInput from "../../components/ui/FormInput";
+import Loading from "../../components/ui/Loading";
+import PageHeading from "../../components/ui/PageHeading";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { View, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 type LoginFormData = {
   username: string;
@@ -59,7 +60,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={style.container}>
+    <Container>
       <PageHeading text="Login"/>
       <FormInput 
         control={control}
@@ -80,20 +81,11 @@ export default function LoginScreen() {
       { errors.password && <Text style={style.error}>Password is required</Text> }
       { error && <Text style={style.error}>{error}</Text>} 
       { success && <Text style={style.success}>{success}</Text>}
-    </View>
+    </Container>
   );
 }
 
 const style = StyleSheet.create({
-  container: {
-    width: '100%',
-    height: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    padding: 50
-  },
   error: {
     color: "red",
     fontSize: 15
