@@ -13,7 +13,6 @@ router.get("/", async (req: Request, res: Response) => {
         if (typeof req.query.level === "string") filters.level = req.query.level;
 
         const exercises = await Exercise.find(filters)
-        .select('-__v');
         res.status(200).json(exercises);
     } catch (error) {
         res.status(500).json({ message: "Error retrieving exercises", error });
