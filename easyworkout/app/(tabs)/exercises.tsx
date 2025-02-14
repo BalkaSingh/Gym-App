@@ -2,9 +2,22 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { StyleSheet, View } from "react-native";
+import { FlatList, Linking, ScrollView, StyleSheet, View } from "react-native";
+import Button from "../../components/ui/Button";
+import SingleExercise from "../../components/ui/SingleExercise";
+
+type Exercise = {
+  title: string;
+  description: string;
+  type: string;
+  bodyPart:string;
+  equipment: string;
+  level: string;
+}
 
 export default function Exercises() {
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
@@ -34,9 +47,49 @@ export default function Exercises() {
     { label: "pilates", value: "pilates" }
   ];
 
+  const temporaryExercises: Exercise[] = [
+    { 
+      title: "Placeholder title", 
+      description: "Placeholder description", 
+      type: "Placeholder type",
+      bodyPart: "Placeholder bodyPart",
+      equipment: "Placeholder equipment",
+      level: "Placeholder level"
+    },
+    { 
+      title: "Placeholder title", 
+      description: "Placeholder description", 
+      type: "Placeholder type",
+      bodyPart: "Placeholder bodyPart",
+      equipment: "Placeholder equipment",
+      level: "Placeholder level"
+    },
+    { 
+      title: "Placeholder title", 
+      description: "Placeholder description", 
+      type: "Placeholder type",
+      bodyPart: "Placeholder bodyPart",
+      equipment: "Placeholder equipment",
+      level: "Placeholder level"
+    }
+  ]
+
+  const openYoutube = async (query: string) => {
+    const encodedQuery = encodeURIComponent(query);
+    const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
+    const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
+
+    const supported = await Linking.canOpenURL(appURL);
+    if (supported) {
+      await Linking.openURL(appURL);
+    } else {
+      await Linking.openURL(webURL);
+    }
+  }
+
   return (
     <Container>
-      <View style={style.exerciseContainer}>
+      <ScrollView contentContainerStyle={style.exerciseContainer}>
         <PageHeading text="Exercises"/>
         <DropDown 
           dropDownLabel="Pick a level"
@@ -56,7 +109,24 @@ export default function Exercises() {
           setValue={setType} 
           options={temporaryTypes} 
         />
-      </View>
+        {/* change onPress to do a search */}
+        <Button text="Find exercises" onPress={() => {}} />
+        <FlatList
+          data={temporaryExercises}
+          renderItem={(element) => {
+            return <SingleExercise
+              title={element.item.title}
+              description={element.item.description}
+              type={element.item.type}
+              bodyPart={element.item.bodyPart}
+              equipment={element.item.equipment}
+              level={element.item.level}
+              onClick={openYoutube}
+          />
+          }}
+          contentContainerStyle={style.individualExercisesContainer}
+        />
+      </ScrollView>
     </Container>
   );
 }
@@ -68,5 +138,13 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     height: '100%',
     gap: 30
+  },
+  individualExercisesContainer: {
+    marginTop: 25,
+    marginBottom: 25,
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 20,
   }
 });

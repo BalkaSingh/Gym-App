@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, ScrollView } from "react-native";
 
 type ContainerProps = {
   children: ReactNode
@@ -7,7 +7,7 @@ type ContainerProps = {
 
 export default function Container({children}: ContainerProps) {
   return (
-    <View style={style.container}>{children}</View>
+    <ScrollView contentContainerStyle={style.container}>{children}</ScrollView>
   );
 }
 
