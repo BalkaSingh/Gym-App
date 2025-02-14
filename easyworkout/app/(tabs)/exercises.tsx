@@ -3,7 +3,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { FlatList, Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 
@@ -90,7 +90,7 @@ export default function Exercises() {
 
   return (
     <Container>
-      <ScrollView contentContainerStyle={style.exerciseContainer}>
+      <View style={style.exerciseContainer}>
         <PageHeading text="Exercises"/>
         <DropDown 
           dropDownLabel="Pick a level"
@@ -113,23 +113,23 @@ export default function Exercises() {
         {/* change onPress to do a search */}
         <Button text="Find exercises" onPress={() => {}} />
         {/* the data passed unto the flatlist should be a state variable */}
-        <FlatList
-          data={temporaryExercises}
-          renderItem={(element) => {
-            return <SingleExercise
-              title={element.item.title}
-              description={element.item.description}
-              type={element.item.type}
-              bodyPart={element.item.bodyPart}
-              equipment={element.item.equipment}
-              level={element.item.level}
-              onClick={openYoutube}
-          />
-          }}
-          contentContainerStyle={style.individualExercisesContainer}
-        />
+        <View style={style.individualExercisesContainer}>
+          {
+            temporaryExercises.map((exercise, key) => {
+              return <SingleExercise
+                title={exercise.title}
+                description={exercise.description}
+                type={exercise.type}
+                bodyPart={exercise.bodyPart}
+                equipment={exercise.equipment}
+                level={exercise.level}
+                onClick={openYoutube}
+              />
+            })
+          }
+        </View>
         <Button text="Load more" onPress={() => {}}/>
-      </ScrollView>
+      </View>
     </Container>
   );
 }
@@ -140,14 +140,15 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
-    gap: 30
+    gap: 5,
+    marginVertical: 50
   },
   individualExercisesContainer: {
-    marginTop: 25,
+    marginVertical: 25,
     width: '100%',
-    marginBottom: 25,
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 20,
   }
 });

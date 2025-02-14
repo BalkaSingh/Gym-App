@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { StyleSheet, ScrollView } from "react-native";
+import { StyleSheet } from "react-native";
+import { ScrollView } from "react-native";
 
 type ContainerProps = {
   children: ReactNode
@@ -14,6 +15,7 @@ export default function Container({children}: ContainerProps) {
 const style = StyleSheet.create({
   container: {
     width: '100%',
-    padding: 25
+    paddingVertical: 25,
+    paddingHorizontal: 25
   },
 })

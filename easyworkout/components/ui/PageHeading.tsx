@@ -10,6 +10,6 @@ const style = StyleSheet.create({
   heading: {
     textAlign: 'center',
     fontWeight: 'bold',
-    fontSize: 24
+    fontSize: 36
   }
 });

@@ -15,33 +15,44 @@ export default function SingleExercise({
   title, description, type, bodyPart, equipment, level, onClick
 }: SingleExerciseProps) {
   return (
-    <View style={style.exerciseContainer}>
-      <Text style={[style.title, style.text]}>{title}</Text>
-      <Text style={style.text}>{description}</Text>
-      <Text style={style.text}>Type: {type}</Text>
-      <Text style={style.text}>Targets: {bodyPart}</Text>
-      <Text style={style.text}>Equipment: {equipment}</Text>
-      <Text style={style.text}>Level: {level}</Text>
+    <View style={style.exerciseCard}>
+      <Text style={style.exerciseTitle}>{title}</Text>
+      <Text style={style.exerciseDescription}>{description}</Text>
+      <Text style={style.exerciseInfo}>Type: {type}</Text>
+      <Text style={style.exerciseInfo}>Targets: {bodyPart}</Text>
+      <Text style={style.exerciseInfo}>Equipment: {equipment}</Text>
+      <Text style={style.exerciseInfo}>Level: {level}</Text>
       <Button text="View Tutorial" onPress={() => onClick(title)}/>
     </View>
   );
 }
 
 const style = StyleSheet.create({
-  exerciseContainer: {
+  exerciseCard: {
+    backgroundColor: '#007bff',
+    padding: 20,
+    borderRadius: 12,
     width: '100%',
-    height: 'auto',
-    padding: 25,
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    backgroundColor: 'blue',
-    borderRadius: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
   },
-  text: {
-    color: 'white'
+  exerciseTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 6
   },
-  title: {
-    fontSize: 30
-  }
+  exerciseDescription: {
+    fontSize: 14,
+    color: 'white',
+    marginTop: 6,
+  },
+  exerciseInfo: {
+    fontSize: 14,
+    color: 'white',
+    marginBottom: 6,
+  },
 });
