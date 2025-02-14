@@ -66,9 +66,39 @@ We continued working on our issues from the last meeting.
 
 - **Prabhjot Aulakh**: Start working on the exercises page and route
 - **Kristian Garkov**: Finalize on seeding script, and start filtering/searching once exercises endpoint is done
-- **Johakim Fontaine Barboza**: 
+- **Johakim Fontaine Barboza**: Finalizing protectiong back end routes and work on protecting routes in the UI
 
 **Pair-Programming**:
 _
 
 ___
+
+### Meeting : 2025-02-14 11:50 AM (15 minutes)
+
+#### Participants 
+
+- Prabhjot Aulakh (in person)
+- Kristian Garkov (in person)
+- Johakim Fontaine (in person)
+- Balkaran Singh Khosa (in person)
+
+#### Description
+
+We did a workshop today so we didn't really work on the project while in the lab period.
+
+#### Tasks Done/Ongoing:
+
+- **Prabhjot Aulakh**: Finished making UI for exercise page and wrote tests for login/register routes.
+- **Kristian Garkov**: Finished making the seeding script.
+- **Johakim Fontaine**: Finished making backend authentication with route protection.
+- **Balkaran Singh Khosa**: Finished making Get routes for exercises.
+
+#### Tasks decided:
+
+- **Prabhjot Aulakh**: Start working on the home page and help the rest of the team in general.
+- **Kristian Garkov**: Start working on the search bar and filtering for exercise page.
+- **Johakim Fontaine Barboza**: Start working on front end protecting pages and profile page.
+- **Balkaran Singh Khosa**: Start working on the routes for midifying user profiles.
+
+**Pair-Programming**:
+_
