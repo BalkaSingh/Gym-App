@@ -2,6 +2,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
+import { StyleSheet, View } from "react-native";
 
 export default function Exercises() {
   const [level, setLevel] = useState<string>("");
@@ -35,22 +36,37 @@ export default function Exercises() {
 
   return (
     <Container>
-      <PageHeading text="Exercises"/>
-      <DropDown 
-        value={level} 
-        setValue={setLevel} 
-        options={temporaryLevels} 
-      />
-      <DropDown 
-        value={bodyPart} 
-        setValue={setBodyPart} 
-        options={temporaryBodyParts} 
-      />
-      <DropDown 
-        value={type} 
-        setValue={setType} 
-        options={temporaryTypes} 
-      />
+      <View style={style.exerciseContainer}>
+        <PageHeading text="Exercises"/>
+        <DropDown 
+          dropDownLabel="Pick a level"
+          value={level} 
+          setValue={setLevel} 
+          options={temporaryLevels} 
+        />
+        <DropDown 
+          dropDownLabel="Pick a body part"
+          value={bodyPart} 
+          setValue={setBodyPart} 
+          options={temporaryBodyParts} 
+        />
+        <DropDown 
+          dropDownLabel="Pick a type"
+          value={type} 
+          setValue={setType} 
+          options={temporaryTypes} 
+        />
+      </View>
     </Container>
   );
 }
+
+const style = StyleSheet.create({
+  exerciseContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
+    gap: 30
+  }
+});
