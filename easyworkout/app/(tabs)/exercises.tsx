@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useState } from "react";
@@ -111,6 +112,7 @@ export default function Exercises() {
         />
         {/* change onPress to do a search */}
         <Button text="Find exercises" onPress={() => {}} />
+        {/* the data passed unto the flatlist should be a state variable */}
         <FlatList
           data={temporaryExercises}
           renderItem={(element) => {
@@ -126,6 +128,7 @@ export default function Exercises() {
           }}
           contentContainerStyle={style.individualExercisesContainer}
         />
+        <Button text="Load more" onPress={() => {}}/>
       </ScrollView>
     </Container>
   );
@@ -141,8 +144,8 @@ const style = StyleSheet.create({
   },
   individualExercisesContainer: {
     marginTop: 25,
-    marginBottom: 25,
     width: '100%',
+    marginBottom: 25,
     display: 'flex',
     alignItems: 'center',
     gap: 20,

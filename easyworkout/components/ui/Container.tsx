@@ -14,7 +14,6 @@ export default function Container({children}: ContainerProps) {
 const style = StyleSheet.create({
   container: {
     width: '100%',
-    height: '100%',
-    padding: 50
+    padding: 25
   },
 })

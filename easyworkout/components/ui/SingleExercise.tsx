@@ -16,12 +16,12 @@ export default function SingleExercise({
 }: SingleExerciseProps) {
   return (
     <View style={style.exerciseContainer}>
-      <Text>{title}</Text>
-      <Text>{description}</Text>
-      <Text>Type: {type}</Text>
-      <Text>Targets: {bodyPart}</Text>
-      <Text>Equipment: {equipment}</Text>
-      <Text>Level: {level}</Text>
+      <Text style={[style.title, style.text]}>{title}</Text>
+      <Text style={style.text}>{description}</Text>
+      <Text style={style.text}>Type: {type}</Text>
+      <Text style={style.text}>Targets: {bodyPart}</Text>
+      <Text style={style.text}>Equipment: {equipment}</Text>
+      <Text style={style.text}>Level: {level}</Text>
       <Button text="View Tutorial" onPress={() => onClick(title)}/>
     </View>
   );
@@ -37,6 +37,11 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'blue',
     borderRadius: 10,
+  },
+  text: {
     color: 'white'
+  },
+  title: {
+    fontSize: 30
   }
 });
