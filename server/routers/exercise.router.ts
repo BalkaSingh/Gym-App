@@ -1,23 +1,30 @@
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import Exercise from "../models/exercise";
 
 const router = express.Router();
 
 // Get all exercises with optional filters
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const filters: Record<string, string> = {};
-
-        if (typeof req.query.type === "string") filters.type = req.query.type;
-        if (typeof req.query.bodyPart === "string") filters.bodyPart = req.query.bodyPart;
-        if (typeof req.query.level === "string") filters.level = req.query.level;
-
+        const filters: Record<string, object> = {};
+        if (typeof req.query.type === "string") {
+            filters.type = { $regex: new RegExp(req.query.type, "i") };
+        }
+        if (typeof req.query.bodyPart === "string") {
+            filters.bodyPart = { $regex: new RegExp(req.query.bodyPart, "i") };
+        }
+        if (typeof req.query.level === "string") {
+            filters.level = { $regex: new RegExp(req.query.level, "i") };
+        }
+        if (typeof req.query.equipment === "string") {
+            filters.equipment = { $regex: new RegExp(req.query.equipment, "i") };
+        }
         const exercises = await Exercise.find(filters)
         .select('-__v');
         res.status(200).json(exercises);
     } catch (error) {
-        res.status(500).json({ message: "Error retrieving exercises", error });
-    }
+        next(error);
+    } 
 });
 
 export default router;

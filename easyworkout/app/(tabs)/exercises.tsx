@@ -28,6 +28,7 @@ export default function Exercises() {
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
+  const [equipment, setEquipment] = useState<string>("");
   const { 
     control, 
     handleSubmit, 
@@ -62,6 +63,11 @@ export default function Exercises() {
     { label: "cardio", value: "cardio" },
     { label: "pilates", value: "pilates" }
   ];
+
+  const temporaryEquipment: DropDownItem[] = [
+    { label: "barbell", value: "barbell" },
+    { label: "body", value: "body" }
+  ]
 
   const temporaryExercises: Exercise[] = [
     { 
@@ -136,6 +142,12 @@ export default function Exercises() {
           value={type} 
           setValue={setType} 
           options={temporaryTypes} 
+        />
+        <DropDown 
+          dropDownLabel="Pick equipment"
+          value={equipment} 
+          setValue={setEquipment} 
+          options={temporaryEquipment} 
         />
         <Button text="Find exercises" onPress={onFiltersSearch} />
 
