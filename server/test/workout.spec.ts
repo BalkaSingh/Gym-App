@@ -2,7 +2,7 @@ import { expect } from "chai";
 import sinon from "sinon";
 import supertest from "supertest";
 import { describe, it, beforeEach, afterEach } from "mocha";
-import app from "../index";
+import {app} from "../index";
 import Workout from "../models/workout";
 import Exercise from "../models/exercise";
 import mongoose from "mongoose";
