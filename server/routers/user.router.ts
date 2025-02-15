@@ -1,28 +1,26 @@
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import User from "../models/user";
+import { AppError } from "../middleware/error.middleware";
 
 const router = express.Router();
 
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
         const { username } = req.query;
 
         if (!username || typeof username !== "string") {
-            res.status(400).json({ status: "error", message: "Username is required" });
-            return;
+            throw new AppError("Username is required", 400);
         }
 
         const user = await User.findOne({ username });
 
         if (!user) {
-            res.status(404).json({ status: "error", message: "User not found" });
-            return;
+            throw new AppError("User not found", 404);
         }
 
         res.json({ status: "success", data: user });
     } catch (e) {
-        console.error("Error fetching user:", e);
-        res.status(500).json({ status: "error", message: (e as Error).message });
+        next(e);
     }
 });
 
@@ -32,23 +30,21 @@ import { containerClient, blobPublicUrl } from "../index";
 const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
-router.put("/upload", upload.single("file"), async (req: Request, res: Response) => {
-    if (!req.file) {
-        res.status(400).json({ status: "error", message: "No file uploaded" });
-        return;
-    }
-
-    const file = req.file;
-    const { username } = req.body;
-
-    if (!username) {
-        res.status(400).json({ status: "error", message: "Username is required" });
-        return;
-    }
-
-    const blobName = `${Date.now()}-${file.originalname}`;
-
+router.put("/upload", upload.single("file"), async (req: Request, res: Response, next: NextFunction) => {
     try {
+        if (!req.file) {
+            throw new AppError("No file uploaded", 400);
+        }
+
+        const file = req.file;
+        const { username } = req.body;
+
+        if (!username) {
+            throw new AppError("Username is required", 400);
+        }
+
+        const blobName = `${Date.now()}-${file.originalname}`;
+
         // Upload to cloud storage (Azure Blob Storage)
         const blobClient = containerClient.getBlockBlobClient(blobName);
         const options = { blobHTTPHeaders: { blobContentType: file.mimetype } };
@@ -61,40 +57,35 @@ router.put("/upload", upload.single("file"), async (req: Request, res: Response)
         const user = await User.findOneAndUpdate({ username }, { imageUrl }, { new: true });
 
         if (!user) {
-        res.status(404).json({ status: "error", message: "User not found" });
-        return;
+            throw new AppError("User not found", 404);
         }
 
         res.json({ status: "success", imageUrl, username, userId: user._id });
     } catch (e) {
-        console.error(e);
-        res.status(500).json({ status: "error", message: (e as Error).message });
+        next(e);
     }
 });
 
 import bcrypt from "bcrypt";
 
-router.put("/password", async (req: Request, res: Response) => {
+router.put("/password", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { username, oldPassword, newPassword } = req.body;
     
         if (!username || !oldPassword || !newPassword) {
-            res.status(400).json({ status: "error", message: "All fields are required" });
-            return;
+            throw new AppError("All fields are required", 400);
         }
     
         const user = await User.findOne({ username });
     
         if (!user) {
-            res.status(404).json({ status: "error", message: "User not found" });
-            return;
+            throw new AppError("User not found", 404);
         }
     
         // Verify old password
         const isMatch = await bcrypt.compare(oldPassword, user.password);
         if (!isMatch) {
-            res.status(400).json({ status: "error", message: "Incorrect old password" });
-            return;
+            throw new AppError("Incorrect old password", 400);
         }
     
         // Hash new password
@@ -104,8 +95,7 @@ router.put("/password", async (req: Request, res: Response) => {
         await user.save();
         res.json({ status: "success", message: "Password updated successfully" });
     } catch (e) {
-        console.error("Error updating password:", e);
-        res.status(500).json({ status: "error", message: (e as Error).message });
+        next(e);
     }
 });
 
