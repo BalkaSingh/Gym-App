@@ -1,4 +1,4 @@
-import express, { Request, Response, NextFunction } from "express";
+import express, { Request, Response } from "express";
 import Workout from "../models/workout";
 import Exercise from "../models/exercise";
 
@@ -7,7 +7,7 @@ const router = express.Router();
 
 // No workouts yet, it is a potential route
 // GET workouts with optional filtering by name or exercises
-router.get("/", async (req: Request, res: Response, next: NextFunction) => {
+router.get("/", async (req: Request, res: Response) => {
   try {
     const { name, exercise } = req.query;
 
@@ -26,10 +26,10 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
       }
     }
 
-    const workouts = await Workout.find(filter).populate("exercises");
+    const workouts = await Workout.find(filter);
     res.status(200).json(workouts);
   } catch (error) {
-    next(error);
+    res.status(500).json({ message: "Error retrieving workouts", error });
   }
 });
 

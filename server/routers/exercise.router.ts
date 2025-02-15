@@ -20,7 +20,6 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
             filters.equipment = { $regex: new RegExp(req.query.equipment, "i") };
         }
         const exercises = await Exercise.find(filters)
-        .select('-__v');
         res.status(200).json(exercises);
     } catch (error) {
         next(error);
