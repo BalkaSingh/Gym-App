@@ -12,7 +12,7 @@ router.get("/", async (req: Request, res: Response) => {
             return;
         }
 
-        const user = await User.findOne({ username }).select("-password");
+        const user = await User.findOne({ username });
 
         if (!user) {
             res.status(404).json({ status: "error", message: "User not found" });
@@ -83,7 +83,7 @@ router.put("/password", async (req: Request, res: Response) => {
             return;
         }
     
-        const user = await User.findOne({ username }).select("+password");
+        const user = await User.findOne({ username });
     
         if (!user) {
             res.status(404).json({ status: "error", message: "User not found" });
