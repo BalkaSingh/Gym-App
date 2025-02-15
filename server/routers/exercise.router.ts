@@ -27,4 +27,9 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     } 
 });
 
+
+/**
+ * TODO: add a search by title route
+ */
+
 export default router;
