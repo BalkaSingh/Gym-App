@@ -1,4 +1,4 @@
-import app from "..";
+import {app} from "..";
 import "dotenv/config";
 import { Server } from "http";
 import mongoose from "mongoose";
