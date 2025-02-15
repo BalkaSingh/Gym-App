@@ -6,6 +6,8 @@ import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import { Linking, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
+import { useForm } from "react-hook-form";
+import FormInput from "../../components/ui/FormInput";
 
 type Exercise = {
   title: string;
@@ -16,12 +18,25 @@ type Exercise = {
   level: string;
 }
 
+type ExerciseTitleSearchData = {
+  exerciseTitle: string;
+}
+
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
+  const { 
+    control, 
+    handleSubmit, 
+    formState: { errors } 
+  } = useForm<ExerciseTitleSearchData>({
+    defaultValues: {
+      exerciseTitle: "",
+    },
+  });
   
   /**
    * This is not what is in the database.
@@ -88,10 +103,22 @@ export default function Exercises() {
     }
   }
 
+  const onExerciseTitleSearch = (data: ExerciseTitleSearchData) => {}
+
+  const onFiltersSearch = () => {}
+
   return (
     <Container>
       <View style={style.exerciseContainer}>
         <PageHeading text="Exercises"/>
+        <FormInput
+          control={control}
+          name="exerciseTitle"
+          placeholder="Enter exercise name"
+          secureTextEntry={false}
+          rules={{}}
+        />
+        <Button text="Search by name" onPress={handleSubmit(onExerciseTitleSearch)}/>
         <DropDown 
           dropDownLabel="Pick a level"
           value={level} 
@@ -110,9 +137,9 @@ export default function Exercises() {
           setValue={setType} 
           options={temporaryTypes} 
         />
-        {/* change onPress to do a search */}
-        <Button text="Find exercises" onPress={() => {}} />
-        {/* the data passed unto the flatlist should be a state variable */}
+        <Button text="Find exercises" onPress={onFiltersSearch} />
+
+        {/* Instead of temporary exercises, use a state variable */}
         <View style={style.individualExercisesContainer}>
           {
             temporaryExercises.map((exercise, key) => {
@@ -128,6 +155,8 @@ export default function Exercises() {
             })
           }
         </View>
+
+        {/* Maybe show the first 5 inside the list of state variable, then show the next 5 when they click this button ? */}
         <Button text="Load more" onPress={() => {}}/>
       </View>
     </Container>
@@ -140,7 +169,7 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
-    gap: 5,
+    gap: 10,
     marginVertical: 50
   },
   individualExercisesContainer: {
