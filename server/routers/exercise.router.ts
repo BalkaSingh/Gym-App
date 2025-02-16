@@ -23,13 +23,14 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         if (typeof req.query.equipment === "string") {
             filters.equipment = { $regex: new RegExp(req.query.equipment, "i") };
         }
-        const exercises = await Exercise.find(filters)
+
+        // Limit the amount of exercises to 10 for now.
+        const exercises = await Exercise.find(filters).limit(10);
         res.status(200).json(exercises);
     } catch (error) {
         next(error);
     } 
 });
-
 
 /**
  * TODO: add a search by title route
