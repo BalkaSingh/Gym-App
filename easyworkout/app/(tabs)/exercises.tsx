@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import { Linking, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import FormInput from "../../components/ui/FormInput";
 
 type Exercise = {
+  id: string;
   title: string;
   description: string;
   type: string;
@@ -25,6 +26,7 @@ type ExerciseTitleSearchData = {
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
@@ -38,6 +40,23 @@ export default function Exercises() {
       exerciseTitle: "",
     },
   });
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/exercises");
+
+        if (!response.ok) {
+          throw new Error("Error getting exercises.");
+        }
+
+        const data = await response.json();
+        setExercises(data);
+      } catch(err) {
+        setError((err as Error).message);
+      }
+    })();
+  }, []);
   
   /**
    * This is not what is in the database.
@@ -67,33 +86,6 @@ export default function Exercises() {
   const temporaryEquipment: DropDownItem[] = [
     { label: "barbell", value: "barbell" },
     { label: "body", value: "body" }
-  ]
-
-  const temporaryExercises: Exercise[] = [
-    { 
-      title: "Placeholder title", 
-      description: "Placeholder description", 
-      type: "Placeholder type",
-      bodyPart: "Placeholder bodyPart",
-      equipment: "Placeholder equipment",
-      level: "Placeholder level"
-    },
-    { 
-      title: "Placeholder title", 
-      description: "Placeholder description", 
-      type: "Placeholder type",
-      bodyPart: "Placeholder bodyPart",
-      equipment: "Placeholder equipment",
-      level: "Placeholder level"
-    },
-    { 
-      title: "Placeholder title", 
-      description: "Placeholder description", 
-      type: "Placeholder type",
-      bodyPart: "Placeholder bodyPart",
-      equipment: "Placeholder equipment",
-      level: "Placeholder level"
-    }
   ]
 
   const openYoutube = async (query: string) => {
@@ -154,8 +146,9 @@ export default function Exercises() {
         {/* Instead of temporary exercises, use a state variable */}
         <View style={style.individualExercisesContainer}>
           {
-            temporaryExercises.map((exercise, key) => {
+            exercises.map((exercise) => {
               return <SingleExercise
+                key={exercise.id}
                 title={exercise.title}
                 description={exercise.description}
                 type={exercise.type}
