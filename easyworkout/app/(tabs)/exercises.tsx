@@ -23,6 +23,17 @@ type ExerciseTitleSearchData = {
   exerciseTitle: string;
 }
 
+const bodyPartList = [
+  "Abdominals", "Adductors", "Abductors", "Biceps", "Calves", "Chest", "Forearms", "Glutes", "Hamstrings",
+  "Lats", "Lower Back", "Middle Back", "Traps", "Neck", "Quadriceps", "Shoulders", "Triceps"
+];
+const equipmentList = [
+  "Bands", "Barbell", "Kettlebells", "Dumbbell", "Other", "Cable", "Machine", "Body Only",
+  "Medicine Ball", "None", "Exercise Ball", "Foam Roll", "E-Z Curl Bar"
+];
+const levelList = ["Intermediate", "Beginner", "Expert"];
+const typeList = ["Strength", "Plyometrics", "Cardio", "Stretching", "Powerlifting", "Strongman", "Olympic Weightlifting"];
+
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -58,35 +69,10 @@ export default function Exercises() {
     })();
   }, []);
   
-  /**
-   * This is not what is in the database.
-   * Kristian, you'll have to look up the actual values for the search parameters
-   * in order to populate the dropdown with real values when you do the search issue.
-   */
-  const temporaryLevels: DropDownItem[] = [
-    { label: "beginner", value: "beginner" },
-    { label: "intermediate", value: "intermediate" },
-    { label: "expert", value: "expert" }
-  ];
-
-  const temporaryBodyParts: DropDownItem[] = [
-    { label: "chest", value: "chest" },
-    { label: "arms", value: "arms" },
-    { label: "back", value: "back" },
-    { label: "abdominals", value: "abdominals" },
-    { label: "legs", value: "legs" }
-  ];
-
-  const temporaryTypes: DropDownItem[] = [
-    { label: "strength", value: "strength" },
-    { label: "cardio", value: "cardio" },
-    { label: "pilates", value: "pilates" }
-  ];
-
-  const temporaryEquipment: DropDownItem[] = [
-    { label: "barbell", value: "barbell" },
-    { label: "body", value: "body" }
-  ]
+  const bodyPartsOptions: DropDownItem[] = bodyPartList.map((bp) => { return { label: bp, value: bp.toLowerCase() } });
+  const equipmentsOptions: DropDownItem[] = equipmentList.map((e) => { return { label: e, value: e.toLowerCase() } });
+  const levelsOptions: DropDownItem[] = levelList.map((l) => { return { label: l, value: l.toLowerCase() } });
+  const typesOptions: DropDownItem[] = typeList.map((t) => { return { label: t, value: t.toLowerCase() } });
 
   const openYoutube = async (query: string) => {
     const encodedQuery = encodeURIComponent(query);
@@ -121,29 +107,28 @@ export default function Exercises() {
           dropDownLabel="Pick a level"
           value={level} 
           setValue={setLevel} 
-          options={temporaryLevels} 
+          options={levelsOptions} 
         />
         <DropDown 
           dropDownLabel="Pick a body part"
           value={bodyPart} 
           setValue={setBodyPart} 
-          options={temporaryBodyParts} 
+          options={bodyPartsOptions} 
         />
         <DropDown 
           dropDownLabel="Pick a type"
           value={type} 
           setValue={setType} 
-          options={temporaryTypes} 
+          options={typesOptions} 
         />
         <DropDown 
           dropDownLabel="Pick equipment"
           value={equipment} 
           setValue={setEquipment} 
-          options={temporaryEquipment} 
+          options={equipmentsOptions} 
         />
         <Button text="Find exercises" onPress={onFiltersSearch} />
 
-        {/* Instead of temporary exercises, use a state variable */}
         <View style={style.individualExercisesContainer}>
           {
             exercises.map((exercise) => {
