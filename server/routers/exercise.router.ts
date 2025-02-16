@@ -7,6 +7,10 @@ const router = express.Router();
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const filters: Record<string, object> = {};
+
+        if (typeof req.query.title === "string") {
+            filters.title = { $regex: new RegExp(req.query.title, "i") };
+        }
         if (typeof req.query.type === "string") {
             filters.type = { $regex: new RegExp(req.query.type, "i") };
         }
