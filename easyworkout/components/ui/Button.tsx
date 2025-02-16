@@ -16,7 +16,7 @@ export default function Button({text, onPress}: ButtonProps) {
 
 const style = StyleSheet.create({
   submit: {
-    width: '75%',
+    width: '100%',
     height: 40,
     backgroundColor: 'blue',
     color: 'white',

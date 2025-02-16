@@ -2,9 +2,8 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '../../constants/Colors';
+import { useColorScheme } from '../..//hooks/useColorScheme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -51,6 +50,19 @@ export default function TabLayout() {
         name="register" 
         options={{ 
           title: 'Register',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'images-sharp' : 'images-outline'} 
+              color={color} 
+              size={24} 
+            />
+          ),
+        }} 
+      />
+      <Tabs.Screen 
+        name="exercises" 
+        options={{ 
+          title: 'Exercises',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons 
               name={focused ? 'images-sharp' : 'images-outline'} 
