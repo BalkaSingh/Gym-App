@@ -2,17 +2,25 @@
 import { useContext, createContext, type PropsWithChildren } from 'react';
 import { useStorageState } from '@/hooks/useStorageState';
 
-const AuthContext = createContext<{
-  signIn: () => void;
-  signOut: () => void;
+type LoginFormData = {
+  username: string;
+  password: string;
+}
+
+type User = {
+  username: string;
+}
+
+type AuthContextData = {
+  signIn: (data: LoginFormData) => Promise<void>;
+  // register: (data: LoginFormData) => Promise<void>;
+  signOut: () => Promise<void>;
   session?: string | null;
   isLoading: boolean;
-}>({
-  signIn: () => null,
-  signOut: () => null,
-  session: null,
-  isLoading: false,
-});
+};
+
+const AuthContext = createContext<AuthContextData>({} as AuthContextData);
+
 
 // This hook can be used to access the user info.
 export function useSession() {
@@ -32,11 +40,29 @@ export function SessionProvider({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider
       value={{
-        signIn: () => {
+        signIn: async (data: LoginFormData) => {
           // Perform sign-in logic here
-          setSession('xxx');
+          const response = await fetch("http://10.0.2.2:8080/auth/login", {
+            method: "POST",
+            body: JSON.stringify(data),
+            headers: {
+              "Content-type": "application/json"
+            }
+          });
+          const json = await response.json();
+          // setSuccess("Successfully logged in user");
+          if (response.status === 500) {
+            throw new Error("Server error");
+          }
+          if (response.status !== 200) {
+            throw new Error("Invalid credentials (username or password)");
+          }
+          
+          console.log(json);
+          
+          setSession(json.token);
         },
-        signOut: () => {
+        signOut: async () => {
           setSession(null);
         },
         session,

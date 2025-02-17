@@ -2,9 +2,11 @@ import Button from "@/components/ui/Button";
 import FormInput from "@/components/ui/FormInput";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
+import { useSession } from "@/components/auth/ctx";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View, StyleSheet, Text } from "react-native";
+import { router } from 'expo-router';
 
 type LoginFormData = {
   username: string;
@@ -15,6 +17,7 @@ export default function LoginScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
+  const { signIn } = useSession();
 
   const { 
     control, 
@@ -31,18 +34,9 @@ export default function LoginScreen() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://10.0.2.2:8080/auth/login", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: {
-          "Content-type": "application/json"
-        }
-      });
-      await response.json();
-      setSuccess("Successfully logged in user");
-      if (response.status === 401) {
-        throw new Error("Invalid credentials (username or password)");
-      }
+      await signIn(data);
+      setSuccess("Login successful");
+      router.replace('/')
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
