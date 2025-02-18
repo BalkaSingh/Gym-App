@@ -7,6 +7,9 @@ const router = express.Router();
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const filters: Record<string, object> = {};
+        let page = 0;
+        let limit = 0;
+        let startIndex = 0;
 
         if (typeof req.query.title === "string") {
             filters.title = { $regex: new RegExp(req.query.title, "i") };
@@ -24,7 +27,13 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
             filters.equipment = { $regex: new RegExp(req.query.equipment, "i") };
         }
 
-        const exercises = await Exercise.find(filters);
+        if (typeof req.query.page === "string" && typeof req.query.limit === "string") {
+            page = parseInt(req.query.page);
+            limit = parseInt(req.query.limit);
+            startIndex = (page - 1) * limit;
+        }
+
+        const exercises = await Exercise.find(filters).skip(startIndex).limit(limit);
         res.status(200).json(exercises);
     } catch (error) {
         next(error);
