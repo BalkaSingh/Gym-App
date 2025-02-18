@@ -7,6 +7,7 @@ import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
 import { useSession } from '@/components/auth/ctx';
+import Loading from '@/components/ui/Loading';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -14,7 +15,7 @@ export default function TabLayout() {
 
   // Here we can show loading screen or animation or whatever
   if (isLoading) {
-    return <Text>Loading...</Text>;
+    return <Loading size='small' color='white' />;
   }
 
   // Only require authentication within the (app) group's layout as users
