@@ -2,7 +2,7 @@ import { expect } from "chai";
 import sinon from "sinon";
 import supertest from "supertest";
 import { describe, it, beforeEach, afterEach } from "mocha";
-import app from "../index";
+import {app} from "../index";
 import Exercise from "../models/exercise";
 import mongoose from "mongoose";
 
@@ -53,11 +53,13 @@ describe("GET /api/exercises", () => {
   });
 
   it("Should handle internal server error", async () => {
+    const consoleStub = sinon.stub(console, "error").resolves();
     findStub.throws(new Error("Database error"));
 
     const response = await supertest(app).get("/api/exercises");
 
     expect(response.status).to.equal(500);
-    expect(response.body).to.have.property("message", "Error retrieving exercises");
+    expect(response.body).to.have.property("message", "internal server error");
+    consoleStub.restore();
   });
 });

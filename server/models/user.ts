@@ -5,6 +5,7 @@ import { Document } from 'mongoose';
 export interface IUser extends Document {
     username: string;
     password: string;
+    imageUrl?: string;
 }
 
 const UserSchema = new Schema<IUser>({
@@ -24,6 +25,10 @@ const UserSchema = new Schema<IUser>({
         required: [true, 'Password is required'],
         minLength: [6, 'Password must be at least 6 characters'],
         maxLength: [100, 'Password must be at most 100 characters'],
+    },
+    imageUrl: {
+        type: String,
+        default: "",
     },
 });
 

@@ -2,11 +2,15 @@ import FormInput from "@/components/ui/FormInput";
 import Loading from "@/components/ui/Loading";
 import Button from "@/components/ui/Button";
 import PageHeading from "@/components/ui/PageHeading";
+import Container from "@/components/ui/Container";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { View, StyleSheet, Text } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 import { useRouter } from 'expo-router';
 import { useSession } from "@/components/auth/ctx";
+
 
 type RegisterFormData = {
   username: string;
@@ -52,55 +56,47 @@ export default function RegisterScreen() {
   }
 
   return (
-    <View style={style.container}>
-      <PageHeading text="Register"/>
-      <FormInput 
-        control={control}
-        rules={{ required: true }}
-        placeholder="Enter username"
-        name="username"
-        secureTextEntry={false}
-      />
-      <FormInput 
-        control={control}
-        rules={{ required: true }}
-        placeholder="Enter password"
-        name="password"
-        secureTextEntry={true}
-      />
-      <Button text="Register" onPress={handleSubmit(onSubmit)} />
-      { errors.username && <Text style={style.error}>Username is required</Text> }
-      { errors.password && <Text style={style.error}>Password is required</Text> }
-      { error && <Text style={style.error}>{error}</Text>} 
-      { success && <Text style={style.success}>{success}</Text>}
-      <Text
-        style={style.text}
-        onPress={() => {
-          router.replace('/login')
-        }}>
-        Already have an account? <Text style={{color: "blue"}}>Login</Text>
+    <Container>
+      <View style={style.registerContainer}>
+        <PageHeading text="Register"/>
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Enter username"
+          name="username"
+          secureTextEntry={false}
+        />
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Enter password"
+          name="password"
+          secureTextEntry={true}
+        />
+        <Button text="Register" onPress={handleSubmit(onSubmit)} />
+        { errors.username && <ErrorMessage message="Username is required" /> }
+        { errors.password && <ErrorMessage message="Password is required" /> }
+        { error && <ErrorMessage message={error} /> } 
+        { success && <SuccessMessage message="Successfully registered user"/>}
+        <Text
+          style={style.text}
+          onPress={() => {
+            router.replace('/login')
+          }}>
+          Already have an account? <Text style={{color: "blue"}}>Login</Text>
       </Text>
-  </View>
+    </View>
+  </Container>
   );
 }
 
 const style = StyleSheet.create({
-  container: {
-    width: '100%',
+  registerContainer: {
     height: '100%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    padding: 50
-  },
-  error: {
-    color: "red",
-    fontSize: 15
-  },
-  success: {
-    color: "green",
-    fontSize: 15
+    gap: 20,
   },
   text: {
     color: "gray",

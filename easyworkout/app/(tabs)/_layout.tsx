@@ -49,6 +49,19 @@ export default function TabLayout() {
           ),
         }} 
       />
+      <Tabs.Screen 
+        name="exercises" 
+        options={{ 
+          title: 'Exercises',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons 
+              name={focused ? 'images-sharp' : 'images-outline'} 
+              color={color} 
+              size={24} 
+            />
+          ),
+        }} 
+      />
     </Tabs>
   );
 }
