@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import { Linking, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
@@ -47,6 +47,9 @@ export default function Exercises() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
   const [equipment, setEquipment] = useState<string>("");
+
+  let page = useRef(1);
+
   const { 
     control, 
     handleSubmit, 
@@ -88,8 +91,9 @@ export default function Exercises() {
   }
 
   const onSearch = async (data: ExerciseTitleSearchData) => {
+    page.current = 1;
     try {
-      const response = await fetch(`http://localhost:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}`);
+      const response = await fetch(`http://localhost:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
 
       if (!response.ok) {
         throw new Error("Error getting exercises.");
@@ -97,6 +101,22 @@ export default function Exercises() {
 
       const _data = await response.json();
       setExercises(_data);
+    } catch(err) {
+      setError((err as Error).message);
+    }
+  }
+
+  const loadMore = async (data: ExerciseTitleSearchData) => {
+    page.current = page.current + 1;
+    try {
+      const response = await fetch(`http://localhost:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
+      
+      if (!response.ok) {
+        throw new Error("Error getting exercises.");
+      }
+
+      const _data = await response.json();
+      setExercises(prev => [...prev, ..._data]);
     } catch(err) {
       setError((err as Error).message);
     }
@@ -159,7 +179,7 @@ export default function Exercises() {
         </View>
 
         {/* Maybe show the first 5 inside the list of state variable, then show the next 5 when they click this button ? */}
-        <Button text="Load more" onPress={() => {}}/>
+        <Button text="Load more" onPress={handleSubmit(loadMore)}/>
       </View>
     </Container>
   );
