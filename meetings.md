@@ -106,7 +106,7 @@ _
 ### Meeting : 2025-02-18 11:00 AM (10 minutes)
 
 #### Participants 
-
+- Balkaran Singh Khosa: 
 - Prabhjot Aulakh (in person)
 - Kristian Garkov (in person)
 - Johakim Fontaine Barboza (in person)
@@ -116,17 +116,17 @@ _
 We discussed on what every member has been doing and what tasks are still left to do for the sprint submission that is comming up this friday. We also talked about how we want to handle the search bar for exercises so that it works smoothly for the user without making too many fetch requests.
 
 #### Tasks Done/Ongoing:
-
+- **Balkaran Singh Khosa**: Helping the rest of the team.
 - **Prabhjot Aulakh**: Helping the rest of the team.
 - **Kristian Garkov**: Currently working on finishing up the search and filtering functionality for the exercise page.
 - **Johakim Fontaine Barboza**: Currently working on fixing a small bug on the register page.
 
 #### Tasks decided:
-
+- **Balkaran Singh Khosa**: Helping the rest of the team finish up and work on the workout routes with Prabhjot
 - **Prabhjot Aulakh**: Help the rest of the team and get started on workout routes if possible.
 - **Kristian Garkov**: Finish up the filtering and seraching functionality.
 - **Johakim Fontaine Barboza**: Make the profile page for the users.
 **Pair-Programming**:
-_
+Balkaran Singh Khosa, Prabhjot Aulakh
 
 ___
