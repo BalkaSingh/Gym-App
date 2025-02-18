@@ -43,7 +43,6 @@ export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [name, setName] = useState<string>("");
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
@@ -61,7 +60,7 @@ export default function Exercises() {
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/exercises");
+        const response = await fetch("http://localhost:8080/api/exercises/random");
 
         if (!response.ok) {
           throw new Error("Error getting exercises.");
@@ -88,15 +87,20 @@ export default function Exercises() {
     }
   }
 
-  const onExerciseTitleSearch = (data: ExerciseTitleSearchData) => {
-    setName(data.exerciseTitle);
+  const onSearch = async (data: ExerciseTitleSearchData) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}`);
+
+      if (!response.ok) {
+        throw new Error("Error getting exercises.");
+      }
+
+      const _data = await response.json();
+      setExercises(_data);
+    } catch(err) {
+      setError((err as Error).message);
+    }
   }
-  
-  const filteredExercises = exercises.filter((exercise) => {
-    return (
-      exercise.title.toLowerCase().includes(name.toLowerCase())
-    );
-  });
 
   return (
     <Container>
@@ -109,7 +113,7 @@ export default function Exercises() {
           secureTextEntry={false}
           rules={{}}
         />
-        <Button text="Search by name" onPress={handleSubmit(onExerciseTitleSearch)}/>
+        
         <DropDown 
           dropDownLabel="Pick a level"
           value={level} 
@@ -135,9 +139,11 @@ export default function Exercises() {
           options={equipmentsOptions} 
         />
 
+        <Button text="Search by name" onPress={handleSubmit(onSearch)}/>
+
         <View style={style.individualExercisesContainer}>
           {
-            filteredExercises.map((exercise) => {
+            exercises.map((exercise) => {
               return <SingleExercise
                 key={exercise.id}
                 title={exercise.title}
