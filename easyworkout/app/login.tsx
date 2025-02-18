@@ -6,7 +6,7 @@ import { useSession } from "@/components/auth/ctx";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View, StyleSheet, Text } from "react-native";
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 type LoginFormData = {
   username: string;
@@ -18,6 +18,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
   const { signIn } = useSession();
+  const router = useRouter();
 
   const { 
     control, 

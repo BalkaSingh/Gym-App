@@ -43,7 +43,9 @@ router.post('/register', async (req, res, next) => {
 
       // this is for authorization
       res.setHeader('Authorization', `Bearer ${token}`);
-
+      console.log("user ", user);
+      console.log("body ", req.body);
+      console.log("token ", token);
       res.status(201).json({
         status: 'success',
         token,

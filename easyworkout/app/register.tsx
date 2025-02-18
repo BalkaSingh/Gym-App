@@ -5,7 +5,7 @@ import PageHeading from "@/components/ui/PageHeading";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View, StyleSheet, Text } from "react-native";
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSession } from "@/components/auth/ctx";
 
 type RegisterFormData = {
@@ -18,6 +18,7 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
   const { register } = useSession();
+  const router = useRouter();
 
   const { 
     control, 
