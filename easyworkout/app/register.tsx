@@ -17,7 +17,7 @@ export default function RegisterScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
-  const { register } = useSession();
+  const { register, signIn } = useSession();
   const router = useRouter();
 
   const { 

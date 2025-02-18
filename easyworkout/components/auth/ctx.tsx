@@ -73,11 +73,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
           if (response.status === 500) {
             throw new Error("Server error");
           }
-          if (response.status !== 200) {
+          if (response.status !== 201) {
             throw new Error(json.message);
           }
-
-          console.log(json);
 
           setSession(json.token);
         },
