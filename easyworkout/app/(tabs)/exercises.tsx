@@ -38,6 +38,7 @@ export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [name, setName] = useState<string>("");
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
@@ -69,10 +70,10 @@ export default function Exercises() {
     })();
   }, []);
   
-  const bodyPartsOptions: DropDownItem[] = bodyPartList.map((bp) => { return { label: bp, value: bp.toLowerCase() } });
-  const equipmentsOptions: DropDownItem[] = equipmentList.map((e) => { return { label: e, value: e.toLowerCase() } });
-  const levelsOptions: DropDownItem[] = levelList.map((l) => { return { label: l, value: l.toLowerCase() } });
-  const typesOptions: DropDownItem[] = typeList.map((t) => { return { label: t, value: t.toLowerCase() } });
+  const bodyPartsOptions: DropDownItem[] = bodyPartList.map((bp) => { return { label: bp, value: bp } });
+  const equipmentsOptions: DropDownItem[] = equipmentList.map((e) => { return { label: e, value: e } });
+  const levelsOptions: DropDownItem[] = levelList.map((l) => { return { label: l, value: l } });
+  const typesOptions: DropDownItem[] = typeList.map((t) => { return { label: t, value: t } });
 
   const openYoutube = async (query: string) => {
     const encodedQuery = encodeURIComponent(query);
@@ -87,7 +88,15 @@ export default function Exercises() {
     }
   }
 
-  const onExerciseTitleSearch = (data: ExerciseTitleSearchData) => {}
+  const onExerciseTitleSearch = (data: ExerciseTitleSearchData) => {
+    setName(data.exerciseTitle);
+  }
+  
+  const filteredExercises = exercises.filter((exercise) => {
+    return (
+      exercise.title.toLowerCase().includes(name.toLowerCase())
+    );
+  });
 
   const onFiltersSearch = () => {}
 
@@ -131,7 +140,7 @@ export default function Exercises() {
 
         <View style={style.individualExercisesContainer}>
           {
-            exercises.map((exercise) => {
+            filteredExercises.map((exercise) => {
               return <SingleExercise
                 key={exercise.id}
                 title={exercise.title}
