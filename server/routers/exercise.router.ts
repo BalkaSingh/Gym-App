@@ -24,16 +24,21 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
             filters.equipment = { $regex: new RegExp(req.query.equipment, "i") };
         }
 
-        // Limit the amount of exercises to 10 for now.
-        const exercises = await Exercise.find(filters).limit(10);
+        const exercises = await Exercise.find(filters);
         res.status(200).json(exercises);
     } catch (error) {
         next(error);
     } 
 });
 
-/**
- * TODO: add a search by title route
- */
+// Get 10 random exercises
+router.get("/random", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const exercises = await Exercise.aggregate().sample(10);
+        res.status(200).json(exercises);
+    } catch (error) {
+        next(error);
+    } 
+});
 
 export default router;
