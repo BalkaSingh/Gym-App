@@ -47,9 +47,7 @@ export default function LoginScreen() {
   };
 
   if (loading) {
-    return (
-      <Loading size="large" color="#000000"/>
-    )
+    return <Loading size="large" color="#000000"/>
   }
 
   return (
@@ -69,11 +67,19 @@ export default function LoginScreen() {
         name="password"
         secureTextEntry={true}
       />
-      <Button text="login" onPress={handleSubmit(onSubmit)} />
+      <Button text="Login" onPress={handleSubmit(onSubmit)} />
       { errors.username && <Text style={style.error}>Username is required</Text> }
       { errors.password && <Text style={style.error}>Password is required</Text> }
       { error && <Text style={style.error}>{error}</Text>} 
       { success && <Text style={style.success}>{success}</Text>}
+      {/* In case they don't have an account, they can move to the register page */}
+      <Text
+        style={style.text}
+        onPress={() => {
+          router.replace('/register')
+        }}>
+        Don't have an account yet? <Text style={{color: "blue"}}>Register</Text>
+      </Text>
     </View>
   );
 }
@@ -94,6 +100,10 @@ const style = StyleSheet.create({
   },
   success: {
     color: "green",
+    fontSize: 15
+  },
+  text: {
+    color: "gray",
     fontSize: 15
   }
 });

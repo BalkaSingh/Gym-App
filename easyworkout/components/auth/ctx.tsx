@@ -7,13 +7,14 @@ type LoginFormData = {
   password: string;
 }
 
+// This might be used in the future so I'm keeping it here.
 type User = {
   username: string;
 }
 
 type AuthContextData = {
   signIn: (data: LoginFormData) => Promise<void>;
-  // register: (data: LoginFormData) => Promise<void>;
+  register: (data: LoginFormData) => Promise<void>;
   signOut: () => Promise<void>;
   session?: string | null;
   isLoading: boolean;
@@ -58,11 +59,36 @@ export function SessionProvider({ children }: PropsWithChildren) {
             throw new Error("Invalid credentials (username or password)");
           }
           
+          setSession(json.token);
+        },
+        register: async (data: LoginFormData) => {
+          const response = await fetch("http://10.0.2.2:8080/auth/register", {
+            method: "POST",
+            body: JSON.stringify(data),
+            headers: {
+              "Content-type": "application/json"
+            }
+          });
+          const json = await response.json();
+          if (response.status === 500) {
+            throw new Error("Server error");
+          }
+          if (response.status !== 200) {
+            throw new Error(json.message);
+          }
+
           console.log(json);
-          
+
           setSession(json.token);
         },
         signOut: async () => {
+          await fetch("http://10.0.2.2:8080/auth/logout", {
+            method: "GET",
+            headers: {
+              "Content-type": "application/json"
+            }
+          });
+          
           setSession(null);
         },
         session,

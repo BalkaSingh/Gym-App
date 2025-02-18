@@ -1,10 +1,12 @@
 import FormInput from "@/components/ui/FormInput";
 import Loading from "@/components/ui/Loading";
 import Button from "@/components/ui/Button";
+import PageHeading from "@/components/ui/PageHeading";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { View, StyleSheet, Text } from "react-native";
-import PageHeading from "@/components/ui/PageHeading";
+import { router } from 'expo-router';
+import { useSession } from "@/components/auth/ctx";
 
 type RegisterFormData = {
   username: string;
@@ -15,6 +17,7 @@ export default function RegisterScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
+  const { register } = useSession();
 
   const { 
     control, 
@@ -31,18 +34,9 @@ export default function RegisterScreen() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://10.0.2.2:8080/auth/register", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: {
-          "Content-type": "application/json"
-        }
-      });
-      const json = await response.json();
-      if (response.status !== 200) {
-        throw new Error(json.message);
-      }
+      await register(data);
       setSuccess("Successfully registered user");
+      router.replace('/')
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -73,11 +67,18 @@ export default function RegisterScreen() {
         name="password"
         secureTextEntry={true}
       />
-      <Button text="register" onPress={handleSubmit(onSubmit)} />
+      <Button text="Register" onPress={handleSubmit(onSubmit)} />
       { errors.username && <Text style={style.error}>Username is required</Text> }
       { errors.password && <Text style={style.error}>Password is required</Text> }
       { error && <Text style={style.error}>{error}</Text>} 
       { success && <Text style={style.success}>{success}</Text>}
+      <Text
+        style={style.text}
+        onPress={() => {
+          router.replace('/login')
+        }}>
+        Already have an account? <Text style={{color: "blue"}}>Login</Text>
+      </Text>
   </View>
   );
 }
@@ -98,6 +99,10 @@ const style = StyleSheet.create({
   },
   success: {
     color: "green",
+    fontSize: 15
+  },
+  text: {
+    color: "gray",
     fontSize: 15
   }
 });
