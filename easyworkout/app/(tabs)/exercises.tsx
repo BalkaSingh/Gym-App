@@ -34,6 +34,11 @@ const equipmentList = [
 const levelList = ["Intermediate", "Beginner", "Expert"];
 const typeList = ["Strength", "Plyometrics", "Cardio", "Stretching", "Powerlifting", "Strongman", "Olympic Weightlifting"];
 
+const bodyPartsOptions: DropDownItem[] = bodyPartList.map((bp) => { return { label: bp, value: bp } });
+const equipmentsOptions: DropDownItem[] = equipmentList.map((e) => { return { label: e, value: e } });
+const levelsOptions: DropDownItem[] = levelList.map((l) => { return { label: l, value: l } });
+const typesOptions: DropDownItem[] = typeList.map((t) => { return { label: t, value: t } });
+
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -69,11 +74,6 @@ export default function Exercises() {
       }
     })();
   }, []);
-  
-  const bodyPartsOptions: DropDownItem[] = bodyPartList.map((bp) => { return { label: bp, value: bp } });
-  const equipmentsOptions: DropDownItem[] = equipmentList.map((e) => { return { label: e, value: e } });
-  const levelsOptions: DropDownItem[] = levelList.map((l) => { return { label: l, value: l } });
-  const typesOptions: DropDownItem[] = typeList.map((t) => { return { label: t, value: t } });
 
   const openYoutube = async (query: string) => {
     const encodedQuery = encodeURIComponent(query);
@@ -97,8 +97,6 @@ export default function Exercises() {
       exercise.title.toLowerCase().includes(name.toLowerCase())
     );
   });
-
-  const onFiltersSearch = () => {}
 
   return (
     <Container>
@@ -136,7 +134,6 @@ export default function Exercises() {
           setValue={setEquipment} 
           options={equipmentsOptions} 
         />
-        <Button text="Find exercises" onPress={onFiltersSearch} />
 
         <View style={style.individualExercisesContainer}>
           {
