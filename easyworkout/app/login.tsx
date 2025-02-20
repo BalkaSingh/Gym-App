@@ -1,13 +1,15 @@
-import ErrorMessage from "../../components/ui/ErrorMessage";
-import Button from "../../components/ui/Button";
-import Container from "../../components/ui/Container";
-import FormInput from "../../components/ui/FormInput";
-import Loading from "../../components/ui/Loading";
-import PageHeading from "../../components/ui/PageHeading";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import Button from "@/components/ui/Button";
+import Container from "@/components/ui/Container";
+import FormInput from "@/components/ui/FormInput";
+import Loading from "@/components/ui/Loading";
+import PageHeading from "@/components/ui/PageHeading";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+import { useSession } from "@/components/auth/ctx";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { StyleSheet, View } from "react-native";
-import SuccessMessage from "../../components/ui/SuccessMessage";
+import { StyleSheet, View, Text } from "react-native";
+import { useRouter } from 'expo-router';
 
 type LoginFormData = {
   username: string;
@@ -18,6 +20,8 @@ export default function LoginScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
+  const { signIn } = useSession();
+  const router = useRouter();
 
   const { 
     control, 
@@ -34,18 +38,9 @@ export default function LoginScreen() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://10.0.2.2:8080/auth/login", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: {
-          "Content-type": "application/json"
-        }
-      });
-      await response.json();
-      setSuccess("Successfully logged in user");
-      if (response.status === 401) {
-        throw new Error("Invalid credentials (username or password)");
-      }
+      await signIn(data);
+      setSuccess("Login successful");
+      router.replace('/')
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -56,9 +51,7 @@ export default function LoginScreen() {
   };
 
   if (loading) {
-    return (
-      <Loading size="large" color="#000000"/>
-    )
+    return <Loading size="large" color="#000000"/>
   }
 
   return (
@@ -79,11 +72,18 @@ export default function LoginScreen() {
           name="password"
           secureTextEntry={true}
         />
-        <Button text="login" onPress={handleSubmit(onSubmit)} />
+        <Button text="Login" onPress={handleSubmit(onSubmit)} />
         { errors.username && <ErrorMessage message="Username is required"/> }
         { errors.password && <ErrorMessage message="Username is required"/> }
         { error && <ErrorMessage message={error}/> } 
         { success && <SuccessMessage message="Successfully logged in user"/>}
+        <Text
+          style={style.text}
+          onPress={() => {
+            router.replace('/register')
+          }}>
+          Don't have an account yet? <Text style={{color: "blue"}}>Register</Text>
+        </Text>
       </View>
     </Container>
   );
@@ -98,4 +98,8 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     gap: 20,
   },
+  text: {
+    color: "gray",
+    fontSize: 15
+  }
 });

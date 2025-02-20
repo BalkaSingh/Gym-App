@@ -1,13 +1,16 @@
-import FormInput from "../../components/ui/FormInput";
-import Loading from "../../components/ui/Loading";
-import Button from "../..//components/ui/Button";
+import FormInput from "@/components/ui/FormInput";
+import Loading from "@/components/ui/Loading";
+import Button from "@/components/ui/Button";
+import PageHeading from "@/components/ui/PageHeading";
+import Container from "@/components/ui/Container";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { StyleSheet, View } from "react-native";
-import PageHeading from "../../components/ui/PageHeading";
-import Container from "../../components/ui/Container";
-import SuccessMessage from "../../components/ui/SuccessMessage";
-import ErrorMessage from "../../components/ui/ErrorMessage";
+import { StyleSheet, View, Text } from "react-native";
+import { useRouter } from 'expo-router';
+import { useSession } from "@/components/auth/ctx";
+
 
 type RegisterFormData = {
   username: string;
@@ -18,6 +21,8 @@ export default function RegisterScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
+  const { register, signIn } = useSession();
+  const router = useRouter();
 
   const { 
     control, 
@@ -34,18 +39,9 @@ export default function RegisterScreen() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("http://10.0.2.2:8080/auth/register", {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: {
-          "Content-type": "application/json"
-        }
-      });
-      const json = await response.json();
-      if (response.status !== 200) {
-        throw new Error(json.message);
-      }
+      await register(data);
       setSuccess("Successfully registered user");
+      router.replace('/')
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -77,12 +73,19 @@ export default function RegisterScreen() {
           name="password"
           secureTextEntry={true}
         />
-        <Button text="register" onPress={handleSubmit(onSubmit)} />
+        <Button text="Register" onPress={handleSubmit(onSubmit)} />
         { errors.username && <ErrorMessage message="Username is required" /> }
         { errors.password && <ErrorMessage message="Password is required" /> }
         { error && <ErrorMessage message={error} /> } 
         { success && <SuccessMessage message="Successfully registered user"/>}
-      </View>
+        <Text
+          style={style.text}
+          onPress={() => {
+            router.replace('/login')
+          }}>
+          Already have an account? <Text style={{color: "blue"}}>Login</Text>
+      </Text>
+    </View>
   </Container>
   );
 }
@@ -94,5 +97,9 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
+  },
+  text: {
+    color: "gray",
+    fontSize: 15
   }
 });
