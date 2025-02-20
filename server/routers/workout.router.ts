@@ -1,6 +1,7 @@
-import express, { Request, Response } from "express";
+import express, { Request, Response, NextFunction } from "express";
 import Workout from "../models/workout";
 import Exercise from "../models/exercise";
+import {AppError} from "../middleware/error.middleware";
 
 const router = express.Router();
 
@@ -32,5 +33,26 @@ router.get("/", async (req: Request, res: Response) => {
     res.status(500).json({ message: "Error retrieving workouts", error });
   }
 });
+
+// Create a new workout
+router.post("/", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { name, exercises } = req.body;
+
+    if (!name || !Array.isArray(exercises)) {
+      res.status(400).json({ status: "error", message: "Name and exercises are required" });
+      throw new AppError("Name and exercises are required",400)  
+    }
+
+    const newWorkout = new Workout({ name, exercises });
+    await newWorkout.save();
+
+    res.status(201).json({ status: "success", data: newWorkout });
+  } catch (e) {
+    next(e)
+  }
+});
+
+
 
 export default router;
