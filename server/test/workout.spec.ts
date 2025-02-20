@@ -75,6 +75,7 @@ describe("GET /api/workouts", () => {
     const response = await supertest(app).get("/api/workouts");
 
     expect(response.status).to.equal(500);
-    expect(response.body).to.have.property("message", "Error retrieving workouts");
+    expect(response.body).to.have.property("message", "internal server error");
   });
+  
 });
