@@ -6,12 +6,17 @@ import {app} from "../index";
 import Workout from "../models/workout";
 import Exercise from "../models/exercise";
 import mongoose from "mongoose";
+import * as authRouter from "../routers/auth.router";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Create a mock
 const workoutMock = {
   name: "Upper Body Strength",
   exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
+  user: new mongoose.Types.ObjectId(),
 };
+
 
 describe("GET /api/workouts", () => {
   let findWorkoutStub: sinon.SinonStub;
@@ -25,6 +30,11 @@ describe("GET /api/workouts", () => {
     findExerciseStub = sinon.stub(Exercise, "find");
     createWorkoutStub = sinon.stub(Workout.prototype, "save");
     updateWorkoutStub = sinon.stub(Workout, "findByIdAndUpdate");
+
+    sinon.stub(authRouter,"protect").callsFake(async(req: any, res: any, next: any) => {
+      req.user = { _id: workoutMock.user };
+      next();
+    });
   });
 
   afterEach(() => {
