@@ -39,7 +39,6 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
     const { name, exercises } = req.body;
 
     if (!name || !Array.isArray(exercises)) {
-      res.status(400).json({ status: "error", message: "Name and exercises are required" });
       throw new AppError("Name and exercises are required",400)  
     }
 
