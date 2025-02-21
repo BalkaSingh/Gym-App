@@ -63,7 +63,7 @@ export default function Exercises() {
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/exercises/random");
+        const response = await fetch("http://10.0.2.2:8080/api/exercises/random");
 
         if (!response.ok) {
           throw new Error("Error getting exercises.");
@@ -93,7 +93,7 @@ export default function Exercises() {
   const onSearch = async (data: ExerciseTitleSearchData) => {
     page.current = 1;
     try {
-      const response = await fetch(`http://localhost:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
+      const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
 
       if (!response.ok) {
         throw new Error("Error getting exercises.");
@@ -109,7 +109,7 @@ export default function Exercises() {
   const loadMore = async (data: ExerciseTitleSearchData) => {
     page.current = page.current + 1;
     try {
-      const response = await fetch(`http://localhost:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
+      const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
       
       if (!response.ok) {
         throw new Error("Error getting exercises.");
