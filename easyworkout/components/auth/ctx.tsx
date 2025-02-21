@@ -8,9 +8,9 @@ type LoginFormData = {
 }
 
 // This might be used in the future so I'm keeping it here.
-type User = {
-  username: string;
-}
+// type User = {
+//   username: string;
+// }
 
 type AuthContextData = {
   signIn: (data: LoginFormData) => Promise<void>;
