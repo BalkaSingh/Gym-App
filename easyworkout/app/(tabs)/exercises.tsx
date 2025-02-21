@@ -1,15 +1,18 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import { Linking, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
 import FormInput from "../../components/ui/FormInput";
+import * as Filters from "../../constants/Filters";
+import Loading from "@/components/ui/Loading";
 
 type Exercise = {
+  id: string;
   title: string;
   description: string;
   type: string;
@@ -22,13 +25,22 @@ type ExerciseTitleSearchData = {
   exerciseTitle: string;
 }
 
+const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp) => { return { label: bp, value: bp } });
+const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e) => { return { label: e, value: e } });
+const levelsOptions: DropDownItem[] = Filters.levelList.map((l) => { return { label: l, value: l } });
+const typesOptions: DropDownItem[] = Filters.typeList.map((t) => { return { label: t, value: t } });
+
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [level, setLevel] = useState<string>("");
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
   const [equipment, setEquipment] = useState<string>("");
+
+  let page = useRef(1);
+
   const { 
     control, 
     handleSubmit, 
@@ -38,63 +50,27 @@ export default function Exercises() {
       exerciseTitle: "",
     },
   });
-  
-  /**
-   * This is not what is in the database.
-   * Kristian, you'll have to look up the actual values for the search parameters
-   * in order to populate the dropdown with real values when you do the search issue.
-   */
-  const temporaryLevels: DropDownItem[] = [
-    { label: "beginner", value: "beginner" },
-    { label: "intermediate", value: "intermediate" },
-    { label: "expert", value: "expert" }
-  ];
 
-  const temporaryBodyParts: DropDownItem[] = [
-    { label: "chest", value: "chest" },
-    { label: "arms", value: "arms" },
-    { label: "back", value: "back" },
-    { label: "abdominals", value: "abdominals" },
-    { label: "legs", value: "legs" }
-  ];
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
 
-  const temporaryTypes: DropDownItem[] = [
-    { label: "strength", value: "strength" },
-    { label: "cardio", value: "cardio" },
-    { label: "pilates", value: "pilates" }
-  ];
+      try {
+        const response = await fetch("http://10.0.2.2:8080/api/exercises/random");
 
-  const temporaryEquipment: DropDownItem[] = [
-    { label: "barbell", value: "barbell" },
-    { label: "body", value: "body" }
-  ]
+        if (!response.ok) {
+          throw new Error("Error getting exercises.");
+        }
 
-  const temporaryExercises: Exercise[] = [
-    { 
-      title: "Placeholder title", 
-      description: "Placeholder description", 
-      type: "Placeholder type",
-      bodyPart: "Placeholder bodyPart",
-      equipment: "Placeholder equipment",
-      level: "Placeholder level"
-    },
-    { 
-      title: "Placeholder title", 
-      description: "Placeholder description", 
-      type: "Placeholder type",
-      bodyPart: "Placeholder bodyPart",
-      equipment: "Placeholder equipment",
-      level: "Placeholder level"
-    },
-    { 
-      title: "Placeholder title", 
-      description: "Placeholder description", 
-      type: "Placeholder type",
-      bodyPart: "Placeholder bodyPart",
-      equipment: "Placeholder equipment",
-      level: "Placeholder level"
-    }
-  ]
+        const data = await response.json();
+        setExercises(data);
+      } catch(err) {
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
 
   const openYoutube = async (query: string) => {
     const encodedQuery = encodeURIComponent(query);
@@ -109,9 +85,47 @@ export default function Exercises() {
     }
   }
 
-  const onExerciseTitleSearch = (data: ExerciseTitleSearchData) => {}
+  const onSearch = async (data: ExerciseTitleSearchData) => {
+    page.current = 1;
+    try {
+      setLoading(true);
+      const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
 
-  const onFiltersSearch = () => {}
+      if (!response.ok) {
+        throw new Error("Error getting exercises.");
+      }
+
+      const _data = await response.json();
+      setExercises(_data);
+    } catch(err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const loadMore = async (data: ExerciseTitleSearchData) => {
+    page.current = page.current + 1;
+    try {
+      setLoading(true);
+      const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
+      
+      if (!response.ok) {
+        throw new Error("Error getting exercises.");
+      }
+
+      const _data = await response.json();
+      setExercises(prev => [...prev, ..._data]);
+    } catch(err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (loading) {
+    return <Loading size="large" color="#000000" />
+  }
 
   return (
     <Container>
@@ -124,38 +138,39 @@ export default function Exercises() {
           secureTextEntry={false}
           rules={{}}
         />
-        <Button text="Search by name" onPress={handleSubmit(onExerciseTitleSearch)}/>
+        
         <DropDown 
           dropDownLabel="Pick a level"
           value={level} 
           setValue={setLevel} 
-          options={temporaryLevels} 
+          options={levelsOptions} 
         />
         <DropDown 
           dropDownLabel="Pick a body part"
           value={bodyPart} 
           setValue={setBodyPart} 
-          options={temporaryBodyParts} 
+          options={bodyPartsOptions} 
         />
         <DropDown 
           dropDownLabel="Pick a type"
           value={type} 
           setValue={setType} 
-          options={temporaryTypes} 
+          options={typesOptions} 
         />
         <DropDown 
           dropDownLabel="Pick equipment"
           value={equipment} 
           setValue={setEquipment} 
-          options={temporaryEquipment} 
+          options={equipmentsOptions} 
         />
-        <Button text="Find exercises" onPress={onFiltersSearch} />
 
-        {/* Instead of temporary exercises, use a state variable */}
+        <Button text="Search by name" onPress={handleSubmit(onSearch)}/>
+
         <View style={style.individualExercisesContainer}>
           {
-            temporaryExercises.map((exercise, key) => {
+            exercises.map((exercise) => {
               return <SingleExercise
+                key={exercise.id}
                 title={exercise.title}
                 description={exercise.description}
                 type={exercise.type}
@@ -169,7 +184,7 @@ export default function Exercises() {
         </View>
 
         {/* Maybe show the first 5 inside the list of state variable, then show the next 5 when they click this button ? */}
-        <Button text="Load more" onPress={() => {}}/>
+        <Button text="Load more" onPress={handleSubmit(loadMore)}/>
       </View>
     </Container>
   );

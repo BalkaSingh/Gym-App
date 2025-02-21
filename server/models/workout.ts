@@ -11,6 +11,7 @@ const WorkoutSchema: Schema = new Schema({
         weight: { type: Number, required: false }, // Optional if bodyweight exercise
       }
     ],
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
   });
 
 // Create the Workout model

@@ -126,8 +126,6 @@ export const protect = async (req : AuthRequest, res : Response, next : NextFunc
       res.status(401).send('User not found or does not exist');
       return;
     }
-    console.log("user ", user);
-    console.log("body ", req.body);
 
     req.user = user;
     next();
