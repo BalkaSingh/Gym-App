@@ -8,6 +8,8 @@ import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
 import FormInput from "../../components/ui/FormInput";
+import * as Filters from "../../constants/Filters";
+import Loading from "@/components/ui/Loading";
 
 type Exercise = {
   id: string;
@@ -23,21 +25,10 @@ type ExerciseTitleSearchData = {
   exerciseTitle: string;
 }
 
-const bodyPartList = [
-  "Abdominals", "Adductors", "Abductors", "Biceps", "Calves", "Chest", "Forearms", "Glutes", "Hamstrings",
-  "Lats", "Lower Back", "Middle Back", "Traps", "Neck", "Quadriceps", "Shoulders", "Triceps"
-];
-const equipmentList = [
-  "Bands", "Barbell", "Kettlebells", "Dumbbell", "Other", "Cable", "Machine", "Body Only",
-  "Medicine Ball", "None", "Exercise Ball", "Foam Roll", "E-Z Curl Bar"
-];
-const levelList = ["Intermediate", "Beginner", "Expert"];
-const typeList = ["Strength", "Plyometrics", "Cardio", "Stretching", "Powerlifting", "Strongman", "Olympic Weightlifting"];
-
-const bodyPartsOptions: DropDownItem[] = bodyPartList.map((bp) => { return { label: bp, value: bp } });
-const equipmentsOptions: DropDownItem[] = equipmentList.map((e) => { return { label: e, value: e } });
-const levelsOptions: DropDownItem[] = levelList.map((l) => { return { label: l, value: l } });
-const typesOptions: DropDownItem[] = typeList.map((t) => { return { label: t, value: t } });
+const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp) => { return { label: bp, value: bp } });
+const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e) => { return { label: e, value: e } });
+const levelsOptions: DropDownItem[] = Filters.levelList.map((l) => { return { label: l, value: l } });
+const typesOptions: DropDownItem[] = Filters.typeList.map((t) => { return { label: t, value: t } });
 
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
@@ -62,6 +53,8 @@ export default function Exercises() {
 
   useEffect(() => {
     (async () => {
+      setLoading(true);
+
       try {
         const response = await fetch("http://10.0.2.2:8080/api/exercises/random");
 
@@ -73,6 +66,8 @@ export default function Exercises() {
         setExercises(data);
       } catch(err) {
         setError((err as Error).message);
+      } finally {
+        setLoading(false);
       }
     })();
   }, []);
@@ -93,6 +88,7 @@ export default function Exercises() {
   const onSearch = async (data: ExerciseTitleSearchData) => {
     page.current = 1;
     try {
+      setLoading(true);
       const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
 
       if (!response.ok) {
@@ -103,12 +99,15 @@ export default function Exercises() {
       setExercises(_data);
     } catch(err) {
       setError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
   }
 
   const loadMore = async (data: ExerciseTitleSearchData) => {
     page.current = page.current + 1;
     try {
+      setLoading(true);
       const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
       
       if (!response.ok) {
@@ -119,7 +118,13 @@ export default function Exercises() {
       setExercises(prev => [...prev, ..._data]);
     } catch(err) {
       setError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
+  }
+
+  if (loading) {
+    return <Loading size="large" color="#000000" />
   }
 
   return (
