@@ -12,6 +12,7 @@ const WorkoutSchema: Schema = new Schema({
       }
     ],
     user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    isPublic: { type: Boolean, default: false, required: true }
   });
 
 // Create the Workout model

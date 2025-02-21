@@ -1,36 +1,49 @@
-import express, { Response, NextFunction } from "express";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+import express, { Response, NextFunction, Request } from "express";
 import Workout from "../models/workout";
-import Exercise from "../models/exercise";
 import {AppError} from "../middleware/error.middleware";
 import { protect, AuthRequest } from "./auth.router";
+import Exercise from "../models/exercise";
 
 const router = express.Router();
 
+router.get("/search", async (req: Request, res: Response, next: NextFunction) => {
+  const bodyPart = req.query.bodyPart;
+  const type = req.query.type;
+  const name = req.query.name;
+  const filters: any = {};
+  if (typeof name === "string") {
+    filters.name = { $regex: new RegExp(name, "i") };
+  }
+});
+
+// get all PUBLIC workouts of another user
+router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const anotherUserId = req.params.id;
+    const filter = {
+      user: anotherUserId,
+      isPublic: true
+    };
+    const publicWorkoutsOfUser = await Workout.find(filter);
+    res.status(200).json(publicWorkoutsOfUser);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// protect is here, anything above is public
 router.use(protect);
 
-// GET workouts with optional filtering by name or exercises
+// get a workout for an authenticated user
+// use the token to extract a user ID
 router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { name, exercise } = req.query;
     const userId = req.user?._id;
-
-    const filter: Record<string, unknown> = {user: userId};
-
-    if (typeof name === "string") {
-      filter.name = { $regex: name, $options: "i" };
-    }
-
-    // Query parameter exercise, check if exercise title "contains"
-    if (typeof exercise === "string") {
-      const matchingExercises = await Exercise.find({ title: { $regex: exercise, $options: "i" } });
-
-      if (matchingExercises.length > 0) {
-        filter.exercises = { $in: matchingExercises.map(ex => ex._id) };
-      }
-    }
-
+    const filter = { user: userId };
     const workouts = await Workout.find(filter);
-    res.status(200).json(workouts);
+    res.status(200).json({workouts});
   } catch (error) {
     next(error)
   }
