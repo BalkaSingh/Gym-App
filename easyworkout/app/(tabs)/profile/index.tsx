@@ -6,6 +6,9 @@ import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
+import { routeToScreen } from "expo-router/build/useScreens";
+import { navigate } from "expo-router/build/global-state/routing";
+import { router } from "expo-router";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -22,7 +25,7 @@ export default function ProfileScreen() {
                 <Image source={PlaceholderImage} style={{ width: 120, height: 120 }} />
                 <Text style={style.username}>{storedUsername}</Text>
             </View>
-            <Button text="Edit Profile" onPress={() => {}} />
+            <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
             <ReverseButton text="Sign Out" onPress={signOut} />
         </View>
         <Text style={style.sectionHeading}>Favorite Workouts</Text>
