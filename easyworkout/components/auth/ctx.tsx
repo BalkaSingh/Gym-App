@@ -1,6 +1,6 @@
 // from https://docs.expo.dev/router/reference/authentication/
 import { useContext, createContext, type PropsWithChildren } from 'react';
-import { useStorageState } from '@/hooks/useStorageState';
+import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
 
 type LoginFormData = {
   username: string;
@@ -59,6 +59,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
             throw new Error("Invalid credentials (username or password)");
           }
           
+          console.log(json);
+          console.log("Username", json.data.user.username);
+          console.log("ID", json.data.user.id);
+          setStorageItemAsync('username', json.data.user.username);
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
@@ -77,6 +81,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             throw new Error(json.message);
           }
 
+          setStorageItemAsync('username', json.data.user.username);
           setSession(json.token);
         },
         signOut: async () => {
@@ -87,6 +92,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             }
           });
           
+          setStorageItemAsync('username', null);
           setSession(null);
         },
         session,

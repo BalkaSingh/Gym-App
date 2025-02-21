@@ -1,13 +1,14 @@
 import express, { Request, Response } from "express";
 import Workout from "../models/workout";
 import Exercise from "../models/exercise";
+import { protect } from "./auth.router";
 
 const router = express.Router();
 
 
 // No workouts yet, it is a potential route
 // GET workouts with optional filtering by name or exercises
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", protect, async (req: Request, res: Response) => {
   try {
     const { name, exercise } = req.query;
 
