@@ -1,26 +1,24 @@
 import { expect } from "chai";
 import sinon from "sinon";
 import supertest from "supertest";
-import { describe, it, beforeEach, afterEach } from "mocha";
+import { describe, it, afterEach } from "mocha";
 import {app} from "../index";
 import Exercise from "../models/exercise";
 
 describe("GET /api/exercises", () => {
-  let findStub: sinon.SinonStub;
-
   afterEach(() => {
     sinon.restore();
   });
 
   it("Should return all exercises", async () => {
-    findStub = sinon.stub(Exercise, "find").returns({
+    sinon.stub(Exercise, "find").returns({
       skip: sinon.stub().returns({
         limit: sinon.stub().resolves([
           { title: "Bench Press", type: "strength", bodyPart: "chest", level: "intermediate" },
           { title: "Running", type: "cardio", bodyPart: "legs", level: "beginner" },
         ])
       })
-    } as any);
+    } as never);
 
     const response = await supertest(app).get("/api/exercises");
 
@@ -31,11 +29,11 @@ describe("GET /api/exercises", () => {
   });
 
   it("Should filter exercises by type", async () => {
-    findStub = sinon.stub(Exercise, "find").returns({
+    sinon.stub(Exercise, "find").returns({
       skip: sinon.stub().returns({
         limit: sinon.stub().resolves([{ title: "Sprint", type: "cardio", bodyPart: "legs", level: "advanced" }])
       })
-    } as any);
+    } as never);
 
     const response = await supertest(app).get("/api/exercises?type=cardio");
 
@@ -45,11 +43,11 @@ describe("GET /api/exercises", () => {
   });
 
   it("Should return an empty array if no match found", async () => {
-    findStub = sinon.stub(Exercise, "find").returns({
+    sinon.stub(Exercise, "find").returns({
       skip: sinon.stub().returns({
         limit: sinon.stub().resolves([])
       })
-    } as any);
+    } as never);
 
     const response = await supertest(app).get("/api/exercises?type=no");
 
@@ -60,11 +58,11 @@ describe("GET /api/exercises", () => {
 
   it("Should handle internal server error", async () => {
     const consoleStub = sinon.stub(console, "error").resolves();
-    findStub = sinon.stub(Exercise, "find").returns({
+    sinon.stub(Exercise, "find").returns({
       skip: sinon.stub().returns({
         limit: sinon.stub().throws(new Error("Database error"))
       })
-    } as any);
+    } as never);
 
     const response = await supertest(app).get("/api/exercises");
 
