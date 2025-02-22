@@ -88,7 +88,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
     const userId = req.user?._id;
     const filter = { user: userId };
     const workouts = await Workout.find(filter);
-    res.status(200).json({workouts});
+    res.status(200).json(workouts);
   } catch (error) {
     next(error)
   }
