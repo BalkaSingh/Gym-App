@@ -15,6 +15,7 @@ const workoutMock = {
   name: "Upper Body Strength",
   exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
   user: new mongoose.Types.ObjectId(),
+  isPublic: true
 };
 
 
@@ -22,15 +23,18 @@ describe("Workouts api", () => {
   let findWorkoutStub: sinon.SinonStub;
   let createWorkoutStub: sinon.SinonStub;
   let updateWorkoutStub: sinon.SinonStub;
+  let typesObjectIdStub: sinon.SinonStub;
+  let findUserByIdStub: sinon.SinonStub;
+  let jwtVerifyStub: sinon.SinonStub;
 
   beforeEach(() => {
     sinon.stub(mongoose, "connect").resolves();
     findWorkoutStub = sinon.stub(Workout, "find");
     createWorkoutStub = sinon.stub(Workout.prototype, "save");
     updateWorkoutStub = sinon.stub(Workout, "findByIdAndUpdate");
-
-    sinon.stub(User, "findById").resolves(workoutMock.user); 
-    sinon.stub(jwt, "verify").resolves({userId: "id"});
+    typesObjectIdStub = sinon.stub(mongoose.Types.ObjectId, "isValid");
+    findUserByIdStub = sinon.stub(User, "findById");
+    jwtVerifyStub = sinon.stub(jwt, "verify");
   });
 
   afterEach(() => {
@@ -38,6 +42,8 @@ describe("Workouts api", () => {
   });
 
   it("Should get the workout of an authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
     findWorkoutStub.resolves([workoutMock, workoutMock, workoutMock]);
     const response = await supertest(app).get("/api/workouts/").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
@@ -51,9 +57,24 @@ describe("Workouts api", () => {
     expect(response.status).to.equal(401);
   });
 
-  
+  it("Should return 400 if user ID is not a valid format", async () => {
+    typesObjectIdStub.returns(false);
+    const response = await supertest(app).get("/api/workouts/user/123");
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.eq("ID is not valid");
+  });
+
+  it("Should return 404 if user ID is not found", async () => {
+    typesObjectIdStub.returns(true);
+    findUserByIdStub.resolves(undefined); 
+    const response = await supertest(app).get("/api/workouts/user/not-found");
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("user ID not found");
+  });
 
   it("Should create a new workout", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
     createWorkoutStub.resolves(workoutMock);
     const response = await supertest(app)
       .post("/api/workouts")
@@ -64,6 +85,8 @@ describe("Workouts api", () => {
   });
 
   it("Should update an existing workout", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
     updateWorkoutStub.resolves(workoutMock);
     const response = await supertest(app)
       .put("/api/workouts/123")
@@ -73,6 +96,8 @@ describe("Workouts api", () => {
   });
 
   it("Should add an exercise to a workout", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
     updateWorkoutStub.resolves(workoutMock);
     const response = await supertest(app)
       .put("/api/workouts/123/exercise")

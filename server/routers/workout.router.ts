@@ -57,7 +57,7 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
 
 
 // get all PUBLIC workouts of another user
-router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const anotherUserId = req.params.id;
     if (!mongoose.Types.ObjectId.isValid(anotherUserId)) {
@@ -78,7 +78,7 @@ router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-// protect is here, anything above is public
+// protect is here, anything above is open
 router.use(protect);
 
 // get a workout for an authenticated user
