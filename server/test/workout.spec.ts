@@ -27,6 +27,7 @@ describe("Workouts api", () => {
   let findUserByIdStub: sinon.SinonStub;
   let jwtVerifyStub: sinon.SinonStub;
   let findWorkoutByIdStub: sinon.SinonStub;
+  let workoutAggregateStub: sinon.SinonStub;
 
   beforeEach(() => {
     sinon.stub(mongoose, "connect").resolves();
@@ -37,6 +38,7 @@ describe("Workouts api", () => {
     findUserByIdStub = sinon.stub(User, "findById");
     jwtVerifyStub = sinon.stub(jwt, "verify");
     findWorkoutByIdStub = sinon.stub(Workout, "findById");
+    workoutAggregateStub = sinon.stub(Workout, "aggregate");
   });
 
   afterEach(() => {
@@ -121,6 +123,11 @@ describe("Workouts api", () => {
     const response = await supertest(app).get("/api/workouts/workout/abc").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
     expect(response.body).to.have.property("name", "Upper Body Strength");
+  });
+
+  it("Should find workouts with similar name", async () => {
+    workoutAggregateStub.resolves([workoutMock]);
+    const response = await supertest(app).get("/api/workouts/search?name=upper");
   });
 
   it("Should create a new workout", async () => {
