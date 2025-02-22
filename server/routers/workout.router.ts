@@ -78,16 +78,20 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
   }
 });
 
+// protect is here, anything above is open
+router.use(protect);
+
 // gets a workout by ID
-router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    const id  = req.user?._id;
     const { workoutId } = req.params;
     const workout = await Workout.findById(workoutId);
     if (!workout) {
       throw new AppError("Workout not found", 404);
     }
-    if (!workout.isPublic) {
-      throw new AppError("Workout is not public", 400);
+    if (workout.user !== id && !workout.isPublic) {
+      throw new AppError("Workout does not belong to user, and is marked as private", 401);
     }
     res.status(200).json(workout);
   } catch (error) {
@@ -95,10 +99,7 @@ router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-// protect is here, anything above is open
-router.use(protect);
-
-// get a workout for an authenticated user
+// gets workouts for an authenticated user
 // use the token to extract a user ID
 router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
