@@ -4,16 +4,9 @@ import { useSession } from "@/components/auth/ctx";
 
 
 export default function HomeScreen() {
-  const { signOut } = useSession();
   return (
     <View style={style.container}>
       <PageHeading text="This is the home page"/>
-      <Text
-        onPress={() => {
-          signOut();
-        }}>
-        Sign Out
-      </Text>
     </View>
   );
 }
