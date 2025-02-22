@@ -78,6 +78,23 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
   }
 });
 
+// gets a workout by ID
+router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { workoutId } = req.params;
+    const workout = await Workout.findById(workoutId);
+    if (!workout) {
+      throw new AppError("Workout not found", 404);
+    }
+    if (!workout.isPublic) {
+      throw new AppError("Workout is not public", 400);
+    }
+    res.status(200).json(workout);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // protect is here, anything above is open
 router.use(protect);
 

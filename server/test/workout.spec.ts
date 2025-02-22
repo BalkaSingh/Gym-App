@@ -72,6 +72,17 @@ describe("Workouts api", () => {
     expect(response.body.message).to.eq("user ID not found");
   });
 
+  it("Should get all the public workouts of another user", async () => {
+    typesObjectIdStub.returns(true);
+    findUserByIdStub.resolves({});
+    findWorkoutStub.returns({
+      populate: sinon.stub().resolves([workoutMock, workoutMock, workoutMock])
+    });
+    const response = await supertest(app).get("/api/workouts/user/abcdefg");
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("array").of.length(3);
+  }); 
+
   it("Should create a new workout", async () => {
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
