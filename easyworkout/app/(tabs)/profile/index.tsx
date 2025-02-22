@@ -6,17 +6,26 @@ import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
-import { routeToScreen } from "expo-router/build/useScreens";
-import { navigate } from "expo-router/build/global-state/routing";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
+import Loading from '@/components/ui/Loading';
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
 export default function ProfileScreen() {
-  const { signOut } = useSession();
-
-  const token = useSession().session;
+  const { session, isLoading, signOut } = useSession();
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
+  
+  
+  if (isLoading) {
+    return <Loading size='small' color='white' />;
+  }
+  
+  // If they are not authenticated, redirect them to the login page
+  if (!session) {
+      // On web, static rendering will stop here as the user is not authenticated
+      // in the headless Node process that the pages are rendered in.
+      return <Redirect href="/login" />;
+  }
 
   return (
     <View style={style.container}>

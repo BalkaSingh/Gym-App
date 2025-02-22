@@ -10,6 +10,7 @@ import Loading from "@/components/ui/Loading";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import FormInput from "@/components/ui/FormInput";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { Redirect } from "expo-router";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -28,8 +29,7 @@ export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
-  const { signOut } = useSession();
-
+  const { session, isLoading, signOut } = useSession();
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
 
   const { 
@@ -42,6 +42,17 @@ export default function ProfileScreen() {
       newPassword: "",
     },
   });
+
+  if (loading) {
+    return <Loading size="large" color="#000000"/>
+  }  
+  
+  // If they are not authenticated, redirect them to the login page
+  if (!session) {
+      // On web, static rendering will stop here as the user is not authenticated
+      // in the headless Node process that the pages are rendered in.
+      return <Redirect href="/login" />;
+  }
 
   const onSubmit = async (data: PasswordFormData): Promise<void> => {
     setError("");
@@ -85,10 +96,6 @@ export default function ProfileScreen() {
       setLoading(false);
     }
   };
-
-  if (loading) {
-    return <Loading size="large" color="#000000"/>
-  }
 
   return (
     <View style={style.container}>

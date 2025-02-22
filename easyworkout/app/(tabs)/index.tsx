@@ -1,6 +1,5 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { StyleSheet, View, Text } from "react-native";
-import { useSession } from "@/components/auth/ctx";
+import { StyleSheet, View } from "react-native";
 
 
 export default function HomeScreen() {

@@ -12,7 +12,7 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 
 type Exercise = {
-  id: string;
+  _id: string;
   title: string;
   description: string;
   type: string;
@@ -126,7 +126,7 @@ export default function Exercises() {
   if (loading) {
     return <Loading size="large" color="#000000" />
   }
-
+  
   return (
     <Container>
       <View style={style.exerciseContainer}>
@@ -170,7 +170,7 @@ export default function Exercises() {
           {
             exercises.map((exercise) => {
               return <SingleExercise
-                key={exercise.id}
+                key={exercise._id}
                 title={exercise.title}
                 description={exercise.description}
                 type={exercise.type}

@@ -59,9 +59,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
             throw new Error("Invalid credentials (username or password)");
           }
           
-          console.log(json);
-          console.log("Username", json.data.user.username);
-          console.log("ID", json.data.user.id);
           setStorageItemAsync('username', json.data.user.username);
           setSession(json.token);
         },
