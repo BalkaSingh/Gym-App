@@ -128,6 +128,93 @@ describe("Workouts api", () => {
   it("Should find workouts with similar name", async () => {
     workoutAggregateStub.resolves([workoutMock]);
     const response = await supertest(app).get("/api/workouts/search?name=upper");
+    expect(response.status).to.eq(200);
+    expect(response.body).to.be.an('array').of.length(1);
+    expect(response.body[0]).to.have.property("name", "Upper Body Strength");
+  });
+
+  it("Should find workouts with name and specific body part", async () => {
+    const workoutMock = {
+      _id: "abc123",
+      name: "upper body workout",
+      isPublic: true,
+      exercises: [
+        {
+          exercise: {
+            _id: "abc123",
+            name: "Bench Press",
+            bodyPart: "chest",
+            type: "strength"
+          }
+        }
+      ]
+    };
+    workoutAggregateStub.resolves([workoutMock]);
+    const response = await supertest(app).get("/api/workouts/search?name=Upper&bodyPart=chest");
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("array").that.has.length(1);
+    expect(response.body[0].name).to.equal("upper body workout");
+    expect(response.body[0].exercises).to.be.an("array").of.length(1);
+    expect(response.body[0].exercises[0].exercise.bodyPart).to.equal("chest");
+  });
+
+  it("Should find workouts with a specific name, bodyPart, and type", async () => {
+    const workoutMock = {
+      _id: "abc123",
+      name: "legs workout",
+      isPublic: true,
+      exercises: [
+        {
+          exercise: {
+            _id: "abc123",
+            name: "Squat",
+            bodyPart: "legs",
+            type: "strength"
+          }
+        },
+        {
+          exercise: {
+            _id: "abc124",
+            name: "Deadlift",
+            bodyPart: "legs",
+            type: "strength"
+          }
+        }
+      ]
+    };
+    workoutAggregateStub.resolves([workoutMock]);
+    const response = await supertest(app).get("/api/workouts/search?name=Full&bodyPart=legs&type=strength");
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("array").that.has.length(1);
+    expect(response.body[0].name).to.equal("legs workout");
+    expect(response.body[0].exercises).to.be.an("array").that.has.length(2);
+    expect(response.body[0].exercises[0].exercise.name).to.equal("Squat");
+    expect(response.body[0].exercises[0].exercise.bodyPart).to.equal("legs");
+    expect(response.body[0].exercises[0].exercise.type).to.equal("strength");
+    expect(response.body[0].exercises[1].exercise.name).to.equal("Deadlift");
+    expect(response.body[0].exercises[1].exercise.bodyPart).to.equal("legs");
+    expect(response.body[0].exercises[1].exercise.type).to.equal("strength");
+  });
+  
+  it("Should return paginated workouts (page 1, limit 2)", async () => {
+    const workoutMock1 = {
+      _id: "abc123",
+      name: "w1",
+      isPublic: true,
+      exercises: []
+    };
+    const workoutMock2 = {
+      _id: "abc123",
+      name: "w2",
+      isPublic: true,
+      exercises: []
+    };
+    workoutAggregateStub.resolves([workoutMock1, workoutMock2]);
+    const response = await supertest(app).get("/api/workouts/search?page=1&limit=2");
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("array").that.has.length(2);
+    expect(response.body[0].name).to.equal("w1");
+    expect(response.body[1].name).to.equal("w2");
   });
 
   it("Should create a new workout", async () => {

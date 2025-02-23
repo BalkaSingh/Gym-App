@@ -27,6 +27,7 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
       exerciseFilter.type = { $regex: new RegExp(type as string, "i") };
 
     const workouts = await Workout.aggregate([
+      // join with exercises collection as 'ex'
       {
         $lookup: {
           from: 'exercises',               
@@ -35,7 +36,9 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
           as: 'ex'
         }
       },
+      // find workouts with matching filters (name + isPublic)
       { $match: workoutFilter },
+      // if any exerciseFilters, match joined 'ex' collection to that as well.
       ...(
           Object.keys(exerciseFilter).length !== 0 ? 
           [
@@ -46,6 +49,7 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
           : 
           []
         ),
+        // skip and limit with pagination
       { $skip: skip },
       { $limit: _limit }
     ]);
