@@ -62,7 +62,7 @@ describe("POST /auth/signin", () => {
     sinon.stub(User, "findOne").returns({
       select: sinon.stub().returns(Promise.resolve(undefined))
     } as any);
-    const response = await supertest(app).post("/auth/singin").send({
+    const response = await supertest(app).post("/auth/signin").send({
       username: "no-exist",
       password: "password"
     });
