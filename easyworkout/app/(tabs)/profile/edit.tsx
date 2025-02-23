@@ -1,16 +1,17 @@
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
 import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { SubmitHandler, useForm } from "react-hook-form";
 import Loading from "@/components/ui/Loading";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import FormInput from "@/components/ui/FormInput";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { Redirect } from "expo-router";
+import { ImagePickerAsset, ImagePickerResult, launchImageLibraryAsync } from "expo-image-picker"
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -29,13 +30,21 @@ export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
-  const { session, isLoading, signOut } = useSession();
+  const { session, signOut } = useSession();
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
+  const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
+  const [image, setImage] = useState<ImagePickerAsset | null>(null);
+
+  const {
+    control : controlProfilePic,
+    handleSubmit : handleSubmitProfilePic,
+    formState: { errors : errorsProfilePic }
+  } = useForm({});
 
   const { 
-    control, 
-    handleSubmit, 
-    formState: { errors } 
+    control : controlPassword, 
+    handleSubmit : handleSubmitPassword, 
+    formState: { errors : errorsPassword } 
   } = useForm<PasswordFormData>({
     defaultValues: {
       oldPassword: "",
@@ -54,7 +63,57 @@ export default function ProfileScreen() {
       return <Redirect href="/login" />;
   }
 
-  const onSubmit = async (data: PasswordFormData): Promise<void> => {
+  const openGallery = async (): Promise<void> => {
+    const result: ImagePickerResult = await launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 1
+    });
+    if (result.canceled) {
+      setError("You did not pick an image");
+      return;
+    }
+    setImage(result.assets[0]);
+    setError('');
+  }
+
+  const onProfilePicSubmit: SubmitHandler<any> = async (data): Promise<void> => {
+    setError("");
+    await openGallery();
+    if (!image) {
+      setError("Please select an image");
+      return;
+    }
+    try {
+      setLoading(true);
+      const formData = new FormData();
+      console.log(storedUsername);
+      formData.append('username', storedUsername!);
+      formData.append('file', {
+        uri: image?.uri,
+        name: image?.fileName || "upload.jpg",
+        type: image?.mimeType || "image/jpeg"
+      } as any);
+      const response = await fetch(`http://10.0.2.2:8080/user/upload`, {
+        method: "PUT",
+        body: formData
+      });
+      if (!response.ok) {
+        console.log(response);
+        throw new Error("Something went wrong uploading the image and name");
+      }
+      
+      setProfilePic(image.uri);
+      setSuccess("Successfully uploaded name and profile");
+    } catch (e: any) {
+      console.error(e);
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const onPasswordFormSubmit = async (data: PasswordFormData): Promise<void> => {
     setError("");
     setLoading(true);
     if (!storedUsername) {
@@ -63,13 +122,11 @@ export default function ProfileScreen() {
       signOut();
       return;
     }
-    console.log("DATA", data);
     const params : PasswordRouteParams = {
       username: storedUsername,
       oldPassword: data.oldPassword,
       newPassword: data.newPassword
-    }
-    console.log("PARAMS", params);
+    };
     try {
       const response = await fetch("http://10.0.2.2:8080/user/password", {
         method: "PUT",
@@ -101,29 +158,32 @@ export default function ProfileScreen() {
     <View style={style.container}>
         <View style={style.profile}>
             <View style={style.profileInfo}>
-                <Image source={PlaceholderImage} style={{ width: 120, height: 120 }} />
+                {/* if no profile pic then use the default */}
+                <TouchableOpacity onPress={handleSubmitProfilePic(onProfilePicSubmit)}>
+                  <Image source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} style={{ width: 120, height: 120 }} />
+                </TouchableOpacity>
                 <Text style={style.username}>{storedUsername}</Text>
             </View>
             <ReverseButton text="Sign Out" onPress={signOut} />
         </View>
         <Text style={style.sectionHeading}>Edit Profile</Text>
         <FormInput 
-          control={control}
+          control={controlPassword}
           rules={{ required: true }}
           placeholder="Enter old password"
           name="oldPassword"
           secureTextEntry={true}
         />
         <FormInput 
-          control={control}
+          control={controlPassword}
           rules={{ required: true }}
           placeholder="Enter new password"
           name="newPassword"
           secureTextEntry={true}
         />
-        <Button text="Change Password" onPress={handleSubmit(onSubmit)} />
-        { errors.oldPassword && <ErrorMessage message="Old Password is required"/> }
-        { errors.newPassword && <ErrorMessage message="New Password is required"/> }
+        <Button text="Change Password" onPress={handleSubmitPassword(onPasswordFormSubmit)} />
+        { errorsPassword.oldPassword && <ErrorMessage message="Old Password is required"/> }
+        { errorsPassword.newPassword && <ErrorMessage message="New Password is required"/> }
         { error && <ErrorMessage message={error}/> } 
         { success && <SuccessMessage message="Successfully updated password"/>}
     </View>

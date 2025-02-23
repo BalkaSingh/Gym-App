@@ -50,6 +50,7 @@ router.post('/register', async (req, res, next) => {
           user: {
             id: user._id,
             username: user.username,
+            profilePic: user.imageUrl
           }
         }
       });
@@ -82,7 +83,8 @@ router.post('/login', async (req, res, next) => {
       data: {
         user: {
           id: user._id,
-          username: user.username
+          username: user.username,
+          profilePic: user.imageUrl,
         }
       }
     });
