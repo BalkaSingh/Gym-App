@@ -14,12 +14,13 @@ const PlaceholderImage = require('@/assets/images/react-logo.png');
 export default function ProfileScreen() {
   const { session, isLoading, signOut } = useSession();
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
+  const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
   
   
-  if (isLoading) {
+  if (isLoading || usernameIsLoading || profilePicIsLoading) {
     return <Loading size='small' color='white' />;
   }
-  
+
   // If they are not authenticated, redirect them to the login page
   if (!session) {
       // On web, static rendering will stop here as the user is not authenticated
@@ -31,7 +32,11 @@ export default function ProfileScreen() {
     <View style={style.container}>
         <View style={style.profile}>
             <View style={style.profileInfo}>
-                <Image source={PlaceholderImage} style={{ width: 120, height: 120 }} />
+                <Image 
+                  source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
+                  style={{ width: 120, height: 120, borderRadius: 100 }} 
+                  cachePolicy={'none'}
+                />
                 <Text style={style.username}>{storedUsername}</Text>
             </View>
             <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />

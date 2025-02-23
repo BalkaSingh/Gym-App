@@ -30,10 +30,9 @@ export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
-  const { session, signOut } = useSession();
+  const { session, signOut, isLoading } = useSession();
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
   const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
-  const [image, setImage] = useState<ImagePickerAsset | null>(null);
 
   const {
     control : controlProfilePic,
@@ -52,7 +51,7 @@ export default function ProfileScreen() {
     },
   });
 
-  if (loading || usernameIsLoading || profilePicIsLoading) {
+  if (loading || usernameIsLoading || profilePicIsLoading || isLoading) {
     return <Loading size="large" color="#000000"/>
   }  
   
@@ -63,7 +62,8 @@ export default function ProfileScreen() {
       return <Redirect href="/login" />;
   }
 
-  const openGallery = async (): Promise<void> => {
+  // Combination of onSubmit and openGallery function from POC
+  const onProfilePicSubmit: SubmitHandler<any> = async (data): Promise<void> => {
     setError("");
     const result: ImagePickerResult = await launchImageLibraryAsync({
       mediaTypes: ['images'],
@@ -74,24 +74,16 @@ export default function ProfileScreen() {
       setError("You did not pick an image");
       return;
     }
-    setImage(result.assets[0]);
-  }
-
-  const onProfilePicSubmit: SubmitHandler<any> = async (data): Promise<void> => {
-    await openGallery();
-    if (!image) {
-      setError("Please select an image");
-      return;
-    }
+    let img = result.assets[0];
+    
     try {
       setLoading(true);
       const formData = new FormData();
-      console.log(storedUsername);
       formData.append('username', storedUsername!);
       formData.append('file', {
-        uri: image?.uri,
-        name: image?.fileName || "upload.jpg",
-        type: image?.mimeType || "image/jpeg"
+        uri: img?.uri,
+        name: img?.fileName || "upload.jpg",
+        type: img?.mimeType || "image/jpeg"
       } as any);
       const response = await fetch(`http://10.0.2.2:8080/user/upload`, {
         method: "PUT",
@@ -102,7 +94,7 @@ export default function ProfileScreen() {
         throw new Error("Something went wrong uploading the image and name");
       }
       
-      setProfilePic(image.uri);
+      setProfilePic(img.uri);
       setSuccess("Successfully uploaded name and profile");
     } catch (e: any) {
       console.error(e);
@@ -159,7 +151,11 @@ export default function ProfileScreen() {
             <View style={style.profileInfo}>
                 {/* if no profile pic then use the default */}
                 <TouchableOpacity onPress={handleSubmitProfilePic(onProfilePicSubmit)}>
-                  <Image source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} style={{ width: 120, height: 120 }} />
+                  <Image 
+                    source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
+                    style={{ width: 120, height: 120, borderRadius: 100 }} 
+                    cachePolicy={'none'}
+                  />
                 </TouchableOpacity>
                 <Text style={style.username}>{storedUsername}</Text>
             </View>
@@ -203,7 +199,6 @@ const style = StyleSheet.create({
     width: '100%',
     paddingBottom: 40,
     gap: 10,
-    
   },
   profileInfo: {
     display: 'flex',
