@@ -76,7 +76,8 @@ router.put("/password", async (req: Request, res: Response, next: NextFunction) 
             throw new AppError("All fields are required", 400);
         }
     
-        const user = await User.findOne({ username });
+        // make sure that the password is included in the query
+        const user = await User.findOne({ username }).select('+password');
     
         if (!user) {
             throw new AppError("User not found", 404);
@@ -88,9 +89,8 @@ router.put("/password", async (req: Request, res: Response, next: NextFunction) 
             throw new AppError("Incorrect old password", 400);
         }
     
-        // Hash new password
-        const salt = await bcrypt.genSalt(12);
-        user.password = await bcrypt.hash(newPassword, salt);
+        // Password will be hashed automatically before saving in the pre-save of the User model
+        user.password = newPassword;
     
         await user.save();
         res.json({ status: "success", message: "Password updated successfully" });

@@ -60,7 +60,11 @@ describe("User API", () => {
     });
 
     it("should update user password on PUT /api/user/password", async () => {
-        findOneStub.resolves({ username: "john", password: "hashedpassword", save: sinon.stub().resolves() });
+        findOneStub.returns({
+            select: sinon.stub().resolves({ 
+                username: "john", password: "hashedpassword", save: sinon.stub().resolves() 
+            }),
+        });
         sinon.stub(bcrypt, "compare").resolves(true);
 
         const response = await request(app)
@@ -73,7 +77,11 @@ describe("User API", () => {
     });
 
     it("should return 400 if old password is incorrect on PUT /api/user/password", async () => {
-        findOneStub.resolves({ username: "john", password: "hashedpassword" });
+        findOneStub.returns({
+            select: sinon.stub().resolves({ 
+                username: "john", password: "hashedpassword", save: sinon.stub().resolves() 
+            }),
+        });
         sinon.stub(bcrypt, "compare").resolves(false);
 
         const response = await request(app)

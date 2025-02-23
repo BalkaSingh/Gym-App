@@ -6,10 +6,10 @@ import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useSession } from "@/components/auth/ctx";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { StyleSheet, View, Text } from "react-native";
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 
 type LoginFormData = {
   username: string;
@@ -26,13 +26,24 @@ export default function LoginScreen() {
   const { 
     control, 
     handleSubmit, 
-    formState: { errors } 
+    formState: { errors },
+    reset
   } = useForm<LoginFormData>({
     defaultValues: {
       username: "",
       password: "",
     },
   });
+
+  // Clear the form when page is focused to prevent leaks
+  useFocusEffect(
+    useCallback(() => {
+      reset({ username: "", password: "" });
+      setError("");
+      setSuccess("");
+      setLoading(false);
+    }, [])
+  );
 
   const onSubmit = async (data: LoginFormData): Promise<void> => {
     setError("");

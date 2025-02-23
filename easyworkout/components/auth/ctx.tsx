@@ -1,6 +1,6 @@
 // from https://docs.expo.dev/router/reference/authentication/
 import { useContext, createContext, type PropsWithChildren } from 'react';
-import { useStorageState } from '@/hooks/useStorageState';
+import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
 
 type LoginFormData = {
   username: string;
@@ -43,7 +43,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       value={{
         signIn: async (data: LoginFormData) => {
           // Perform sign-in logic here
-          const response = await fetch("http://10.0.2.2:8080/auth/login", {
+          const response = await fetch("http://10.0.2.2:8080/auth/signin", {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -58,7 +58,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
           if (response.status !== 200) {
             throw new Error("Invalid credentials (username or password)");
           }
+          console.log(json);
           
+          setStorageItemAsync('username', json.data.user.username);
+          setStorageItemAsync('profilePic', json.data.user.profilePic);
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
@@ -77,6 +80,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
             throw new Error(json.message);
           }
 
+          setStorageItemAsync('username', json.data.user.username);
+          setStorageItemAsync('profilePic', json.data.user.profilePic);
           setSession(json.token);
         },
         signOut: async () => {
@@ -87,6 +92,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
             }
           });
           
+          setStorageItemAsync('username', null);
+          setStorageItemAsync('profilePic', null);
           setSession(null);
         },
         session,

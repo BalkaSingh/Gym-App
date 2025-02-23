@@ -1,7 +1,7 @@
 import express from "express";
 import index from "./routers/index.router";
 import auth from "./routers/auth.router";
-// import { protect } from "./routers/auth.router";
+import user from "./routers/user.router";
 import { errorHandler } from "./middleware/error.middleware";
 import cors from "cors";
 import path from "path";
@@ -25,6 +25,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api", index);
 app.use("/auth", auth);
+app.use("/user", user);
 app.use(errorHandler);
 
 // Serve index.html on the root route

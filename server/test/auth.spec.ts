@@ -57,12 +57,12 @@ describe("POST /auth/register", () => {
   });
 });
 
-describe("POST /auth/login", () => {
+describe("POST /auth/signin", () => {
   it("Should return 400 cause user not found", async () => {
     sinon.stub(User, "findOne").returns({
       select: sinon.stub().returns(Promise.resolve(undefined))
     } as any);
-    const response = await supertest(app).post("/auth/login").send({
+    const response = await supertest(app).post("/auth/signin").send({
       username: "no-exist",
       password: "password"
     });
@@ -81,7 +81,7 @@ describe("POST /auth/login", () => {
     sinon.stub(User, "findOne").returns({
       select: sinon.stub().returns(Promise.resolve(user))
     } as any);
-    const response = await supertest(app).post("/auth/login").send({
+    const response = await supertest(app).post("/auth/signin").send({
       username: "exists",
       password: "wrong-password"
     });
@@ -93,7 +93,7 @@ describe("POST /auth/login", () => {
   it("Should catch internal server errors", async () => {
     sinon.stub(console, "error");    
     sinon.stub(User, "findOne").throws(new Error("Database broke"));
-    const response = await supertest(app).post("/auth/login").send({
+    const response = await supertest(app).post("/auth/signin").send({
       username: "exists",
       password: "wrong-password"
     });
@@ -102,7 +102,7 @@ describe("POST /auth/login", () => {
     sinon.restore();
   });
 
-  it("Should login user properly", async () => {
+  it("Should signin user properly", async () => {
     const user = {
       id: '12345',
       username: 'username',
@@ -113,7 +113,7 @@ describe("POST /auth/login", () => {
     sinon.stub(User, "findOne").returns({
       select: sinon.stub().resolves(user)
     } as any);
-    const response = await supertest(app).post("/auth/login").send({
+    const response = await supertest(app).post("/auth/signin").send({
       username: "username",
       password: "password"
     });
