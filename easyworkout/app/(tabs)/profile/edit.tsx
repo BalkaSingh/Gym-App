@@ -52,7 +52,7 @@ export default function ProfileScreen() {
     },
   });
 
-  if (loading) {
+  if (loading || usernameIsLoading || profilePicIsLoading) {
     return <Loading size="large" color="#000000"/>
   }  
   
@@ -64,6 +64,7 @@ export default function ProfileScreen() {
   }
 
   const openGallery = async (): Promise<void> => {
+    setError("");
     const result: ImagePickerResult = await launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
@@ -74,11 +75,9 @@ export default function ProfileScreen() {
       return;
     }
     setImage(result.assets[0]);
-    setError('');
   }
 
   const onProfilePicSubmit: SubmitHandler<any> = async (data): Promise<void> => {
-    setError("");
     await openGallery();
     if (!image) {
       setError("Please select an image");

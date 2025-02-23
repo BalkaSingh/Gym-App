@@ -59,7 +59,7 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-router.post('/login', async (req, res, next) => {
+router.post('/signin', async (req, res, next) => {
   try {
     const { username, password } = req.body;
     const user = await User.findOne({ username }).select('+password');

@@ -5,12 +5,11 @@ import PageHeading from "@/components/ui/PageHeading";
 import Container from "@/components/ui/Container";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import ErrorMessage from "@/components/ui/ErrorMessage";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { StyleSheet, View, Text } from "react-native";
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSession } from "@/components/auth/ctx";
-
 
 type RegisterFormData = {
   username: string;
@@ -27,13 +26,24 @@ export default function RegisterScreen() {
   const { 
     control, 
     handleSubmit, 
-    formState: { errors } 
+    formState: { errors },
+    reset
   } = useForm<RegisterFormData>({
     defaultValues: {
       username: "",
       password: "",
     },
   });
+
+  // Clear the form when page is focused to prevent leaks
+  useFocusEffect(
+    useCallback(() => {
+      reset({ username: "", password: "" });
+      setError("");
+      setSuccess("");
+      setLoading(false);
+    }, [])
+  );
 
   const onSubmit = async (data: RegisterFormData): Promise<void> => {
     setError("");
