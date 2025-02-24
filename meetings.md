@@ -103,6 +103,7 @@ We did a workshop today so we didn't really work on the project while in the lab
 **Pair-Programming**:
 _
 
+---
 ### Meeting : 2025-02-18 11:00 AM (10 minutes)
 
 #### Participants 
@@ -130,3 +131,33 @@ We discussed on what every member has been doing and what tasks are still left t
 Balkaran Singh Khosa, Prabhjot Aulakh
 
 ___
+### Meeting : 2025-02-23 6:30 PM (2 hours)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+We tested the app together to make sure that everything works properly and is ready for the in class demo happening tomorrow. 
+We also prepared our next sprint and divided the tasks that we are planning to do. We talked about styling and UI and how to make the app cleaner.
+
+#### Tasks Done/Ongoing:
+This meeting was for sprint planning and submitting so there are no tasks.
+- **Balkaran Singh Khosa**: 
+- **Prabhjot Aulakh**: 
+- **Kristian Garkov**: 
+- **Johakim Fontaine Barboza**: 
+
+#### Tasks decided:
+The tasks have been created inside issues.
+- **Balkaran Singh Khosa**: Make homepage and help with workout page
+- **Prabhjot Aulakh**: Updating exercise UI
+- **Kristian Garkov**: Fix styling and little details left over from sprint 1
+- **Johakim Fontaine Barboza**: Make workout page
+**Pair-Programming**:
+Balkaran, Johakim
+
+---
