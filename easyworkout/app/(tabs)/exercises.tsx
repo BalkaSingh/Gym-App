@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import FormInput from "../../components/ui/FormInput";
 import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
+import { API_HOST } from "@/api.config";
 
 type Exercise = {
   _id: string;
@@ -56,7 +57,7 @@ export default function Exercises() {
       setLoading(true);
 
       try {
-        const response = await fetch("http://10.0.2.2:8080/api/exercises/random");
+        const response = await fetch(`${API_HOST}/api/exercises/random`);
 
         if (!response.ok) {
           throw new Error("Error getting exercises.");
@@ -89,7 +90,7 @@ export default function Exercises() {
     page.current = 1;
     try {
       setLoading(true);
-      const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
+      const response = await fetch(`${API_HOST}/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
 
       if (!response.ok) {
         throw new Error("Error getting exercises.");
@@ -108,7 +109,7 @@ export default function Exercises() {
     page.current = page.current + 1;
     try {
       setLoading(true);
-      const response = await fetch(`http://10.0.2.2:8080/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
+      const response = await fetch(`${API_HOST}/api/exercises?title=${data.exerciseTitle}&type=${type}&bodyPart=${bodyPart}&equipment=${equipment}&level=${level}&page=${page.current}&limit=20`);
       
       if (!response.ok) {
         throw new Error("Error getting exercises.");
