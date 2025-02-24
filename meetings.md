@@ -161,3 +161,30 @@ The tasks have been created inside issues.
 Balkaran, Johakim
 
 ---
+### Meeting : 2025-02-24 4 PM (30 minutes)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+We started working on sprint 2 and we also talked about which champion feature each team member is going to do.
+
+#### Tasks Done/Ongoing:
+This meeting was for starting the sprint 2 (tasks decided) and discussing the champion features.
+- **Balkaran Singh Khosa**: 
+- **Prabhjot Aulakh**: 
+- **Kristian Garkov**: 
+- **Johakim Fontaine Barboza**: 
+
+#### Tasks decided:
+The tasks have been created inside issues. The champion features are using AI to build workouts, accessibility, 2-factor authentication, and making the app work on web.
+- **Balkaran Singh Khosa**: Make homepage and help with workout page
+- **Prabhjot Aulakh**: Updating exercise UI
+- **Kristian Garkov**: Fix styling and little details left over from sprint 1
+- **Johakim Fontaine Barboza**: Make workout page
+**Pair-Programming**:
+Balkaran, Johakim
