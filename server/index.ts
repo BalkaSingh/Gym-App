@@ -7,16 +7,27 @@ import cors from "cors";
 import path from "path";
 import cookieParser from "cookie-parser";
 import { BlobServiceClient} from '@azure/storage-blob';
+import nodemailer from "nodemailer";
+import "dotenv/config";
 
+// Azure blob setup
 const sasToken = process.env.AZURE_SAS;
 const containerName = process.env.AZURE_BLOB_CONTAINER || "helloblob";
 const storageAccountName = process.env.AZURE_STORAGE_ACCOUNT || "620gymapp";
 const blobPublicUrl = `https://${storageAccountName}.blob.core.windows.net/${containerName}/`;
-
-const blobService = new BlobServiceClient(
-    `https://${storageAccountName}.blob.core.windows.net/?${sasToken}`
-);
+const blobService = new BlobServiceClient(`https://${storageAccountName}.blob.core.windows.net/?${sasToken}`);
 const containerClient = blobService.getContainerClient(containerName);
+
+// email setup
+const transport = nodemailer.createTransport({
+    port: 465,
+    host: "smtp.gmail.com",
+    auth: {
+        user: process.env.GMAIL_USERNAME,
+        pass: process.env.GMAIL_PASSWORD
+    }, 
+    secure: true
+});
 
 const app = express();
 
@@ -33,4 +44,4 @@ app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-export {app, containerClient, blobPublicUrl};
+export {app, containerClient, blobPublicUrl, transport};
