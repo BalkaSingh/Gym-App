@@ -214,8 +214,5 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
-  },
-  error: {
-    color: 'red'
   }
 });
