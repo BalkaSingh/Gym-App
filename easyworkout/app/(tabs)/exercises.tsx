@@ -11,6 +11,7 @@ import FormInput from "../../components/ui/FormInput";
 import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 
 type Exercise = {
   _id: string;
@@ -87,6 +88,8 @@ export default function Exercises() {
   }
 
   const onSearch = async (data: ExerciseTitleSearchData) => {
+    setError("");
+
     page.current = 1;
     try {
       setLoading(true);
@@ -106,6 +109,8 @@ export default function Exercises() {
   }
 
   const loadMore = async (data: ExerciseTitleSearchData) => {
+    setError("");
+
     page.current = page.current + 1;
     try {
       setLoading(true);
@@ -122,10 +127,6 @@ export default function Exercises() {
     } finally {
       setLoading(false);
     }
-  }
-
-  if (loading) {
-    return <Loading size="large" color="#000000" />
   }
   
   return (
@@ -167,24 +168,30 @@ export default function Exercises() {
 
         <Button text="Search by name" onPress={handleSubmit(onSearch)}/>
 
-        <View style={style.individualExercisesContainer}>
-          {
-            exercises.map((exercise) => {
-              return <SingleExercise
-                key={exercise._id}
-                title={exercise.title}
-                description={exercise.description}
-                type={exercise.type}
-                bodyPart={exercise.bodyPart}
-                equipment={exercise.equipment}
-                level={exercise.level}
-                onClick={openYoutube}
-              />
-            })
-          }
-        </View>
+        {
+          error ? <ErrorMessage message={error} /> : 
+          <View style={style.individualExercisesContainer}>
+            {
+              exercises.map((exercise) => {
+                return <SingleExercise
+                  key={exercise._id}
+                  title={exercise.title}
+                  description={exercise.description}
+                  type={exercise.type}
+                  bodyPart={exercise.bodyPart}
+                  equipment={exercise.equipment}
+                  level={exercise.level}
+                  onClick={openYoutube}
+                />
+              })
+            }
+          </View>
+        }
 
-        {/* Maybe show the first 5 inside the list of state variable, then show the next 5 when they click this button ? */}
+        {
+          loading ? <Loading size="large" color="#000000" /> : <></>
+        }
+
         <Button text="Load more" onPress={handleSubmit(loadMore)}/>
       </View>
     </Container>
@@ -207,5 +214,8 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
+  },
+  error: {
+    color: 'red'
   }
 });
