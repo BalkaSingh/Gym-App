@@ -31,6 +31,7 @@ const transport = nodemailer.createTransport({
 
 const app = express();
 
+
 app.use(cookieParser());
 app.use(cors());
 app.use(express.json());
@@ -39,9 +40,15 @@ app.use("/auth", auth);
 app.use("/user", user);
 app.use(errorHandler);
 
-// Serve index.html on the root route
+// static files to server
+app.use(express.static('public'));
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
+    res.sendFile(path.join(__dirname, "public/index.html"));
 });
+
+app.get("/confirm-email", (req, res) => {
+    res.sendFile(path.join(__dirname, "public/confirm-email.html"));
+});
+
 
 export {app, containerClient, blobPublicUrl, transport};
