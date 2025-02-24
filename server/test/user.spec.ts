@@ -1,0 +1,94 @@
+import request from "supertest";
+import { expect } from "chai";
+import sinon from "sinon";
+import {app} from "../index";
+import User from "../models/user";
+import { containerClient } from "../index";
+import bcrypt from "bcrypt";
+
+describe("User API", () => {
+    let findOneStub: sinon.SinonStub;
+    let updateStub: sinon.SinonStub;
+
+    beforeEach(() => {
+        findOneStub = sinon.stub(User, "findOne");
+        updateStub = sinon.stub(User, "findOneAndUpdate");
+        sinon.stub(containerClient, "getBlockBlobClient").returns({
+            uploadData: sinon.stub().resolves(),
+        } as never);
+        sinon.stub(bcrypt, "hash").resolves("hashedpassword");
+    });
+
+    afterEach(() => {
+        sinon.restore();
+    });
+
+    it("should return user data on GET /api/user", async () => {
+        findOneStub.resolves({ username: "john", imageUrl: "http://example.com/image.jpg" });
+
+        const response = await request(app).get("/api/user").query({ username: "john" });
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.have.property("status", "success");
+        expect(response.body.data).to.have.property("username", "john");
+        expect(response.body.data).to.have.property("imageUrl", "http://example.com/image.jpg");
+    });
+
+    it("should return 400 if username is missing in GET /api/user", async () => {
+        const response = await request(app).get("/api/user");
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("message", "Username is required");
+    });
+
+    it("should update user profile image on PUT /api/user/upload", async () => {
+        updateStub.resolves({ username: "john", imageUrl: "http://example.com/image.jpg" });
+        
+        const response = await request(app)
+            .put("/api/user/upload")
+            .field("username", "john")
+            .attach("file", Buffer.from("fake image data"), "image.png");
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.have.property("status", "success");
+        expect(response.body).to.have.property("imageUrl");
+    });
+
+    it("should return 400 if no file uploaded on PUT /api/user/upload", async () => {
+        const response = await request(app).put("/api/user/upload").send({ username: "john" });
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("message", "No file uploaded");
+    });
+
+    it("should update user password on PUT /api/user/password", async () => {
+        findOneStub.returns({
+            select: sinon.stub().resolves({ 
+                username: "john", password: "hashedpassword", save: sinon.stub().resolves() 
+            }),
+        });
+        sinon.stub(bcrypt, "compare").resolves(true);
+
+        const response = await request(app)
+            .put("/api/user/password")
+            .send({ username: "john", oldPassword: "oldpass", newPassword: "newpass" });
+
+        expect(response.status).to.equal(200);
+        expect(response.body).to.have.property("status", "success");
+        expect(response.body).to.have.property("message", "Password updated successfully");
+    });
+
+    it("should return 400 if old password is incorrect on PUT /api/user/password", async () => {
+        findOneStub.returns({
+            select: sinon.stub().resolves({ 
+                username: "john", password: "hashedpassword", save: sinon.stub().resolves() 
+            }),
+        });
+        sinon.stub(bcrypt, "compare").resolves(false);
+
+        const response = await request(app)
+            .put("/api/user/password")
+            .send({ username: "john", oldPassword: "wrongpass", newPassword: "newpass" });
+
+        expect(response.status).to.equal(400);
+        expect(response.body).to.have.property("message", "Incorrect old password");
+    });
+});

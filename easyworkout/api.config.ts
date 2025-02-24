@@ -1,0 +1,1 @@
+export const API_HOST = "https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net";

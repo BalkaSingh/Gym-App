@@ -1,0 +1,186 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+import express, { Response, NextFunction, Request } from "express";
+import Workout from "../models/workout";
+import {AppError} from "../middleware/error.middleware";
+import { protect, AuthRequest } from "./auth.router";
+import User from "../models/user";
+import mongoose from "mongoose";
+
+const router = express.Router();
+
+// search for workouts
+router.get("/search", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { bodyPart, type, name, page = 1, limit = {} } = req.query;
+    const _page = parseInt(page as string);
+    const _limit = parseInt(limit as string)
+    const workoutFilter: any = { isPublic: true };
+    const exerciseFilter: any = {};
+    const skip = (_page - 1) * _limit;
+    
+    if (typeof name === "string") 
+      workoutFilter.name = { $regex: new RegExp(name as string, "i") };
+    if (typeof bodyPart === "string") 
+      exerciseFilter.bodyPart = { $regex: new RegExp(bodyPart as string, "i") };
+    if (typeof type === "string")
+      exerciseFilter.type = { $regex: new RegExp(type as string, "i") };
+
+    const workouts = await Workout.aggregate([
+      // join with exercises collection as 'ex'
+      {
+        $lookup: {
+          from: 'exercises',               
+          localField: 'exercises.exercise',
+          foreignField: '_id',
+          as: 'ex'
+        }
+      },
+      // find workouts with matching filters (name + isPublic)
+      { $match: workoutFilter },
+      // if any exerciseFilters, match joined 'ex' collection to that as well.
+      ...(
+          Object.keys(exerciseFilter).length !== 0 ? 
+          [
+            {
+              $match: { 'ex': { $elemMatch: exerciseFilter } }
+            }
+          ]
+          : 
+          []
+        ),
+        // skip and limit with pagination
+      { $skip: skip },
+      { $limit: _limit }
+    ]);
+    res.status(200).json(workouts);
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+// get all PUBLIC workouts of another user
+router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const anotherUserId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(anotherUserId)) {
+      throw new AppError("ID is not valid", 400);
+    }
+    const user = await User.findById(anotherUserId);
+    if (!user) {
+      throw new AppError("user ID not found", 404);
+    }
+    const filter = {
+      user: anotherUserId,
+      isPublic: true
+    };
+    const publicWorkoutsOfUser = await Workout.find(filter).populate('exercises.exercise');
+    res.status(200).json(publicWorkoutsOfUser);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// protect is here, anything above is open
+router.use(protect);
+
+// gets a workout by ID
+router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const id  = req.user?._id;
+    const { workoutId } = req.params;
+    const workout = await Workout.findById(workoutId);
+    if (!workout) {
+      throw new AppError("Workout not found", 404);
+    }
+    if (workout.user !== id && !workout.isPublic) {
+      throw new AppError("Workout does not belong to user, and is marked as private", 401);
+    }
+    res.status(200).json(workout);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// gets workouts for an authenticated user
+// use the token to extract a user ID
+router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?._id;
+    const filter = { user: userId };
+    const workouts = await Workout.find(filter);
+    res.status(200).json(workouts);
+  } catch (error) {
+    next(error)
+  }
+});
+
+// Create a new workout
+router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { name, exercises } = req.body;
+    const userId = req.user?._id;
+
+    if (!name || !Array.isArray(exercises)) {
+      throw new AppError("Name and exercises are required",400)  
+    }
+
+    const newWorkout = new Workout({ name, exercises, user: userId  });
+    await newWorkout.save();
+
+    res.status(200).json(newWorkout );
+  } catch (e) {
+    next(e)
+  }
+});
+
+// Update an existing workout
+router.put("/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { name, exercises } = req.body;
+    const { id } = req.params;
+    const userId = req.user?._id;
+
+    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, exercises, user: userId  }, { new: true });
+
+    if (!updatedWorkout) {
+      throw new AppError("Workout not found",404)
+    }
+
+    res.status(200).json( updatedWorkout );
+  } catch (e) {
+    next(e);
+  }
+});
+
+// Update workout with adding an exercise
+router.put("/:id/exercise", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const { exercise } = req.body;
+    const { id } = req.params;
+    const userId = req.user?._id; 
+
+    if (!exercise) {
+      throw new AppError("Exercise is required", 400);
+    }
+
+    const updatedWorkout = await Workout.findByIdAndUpdate(
+      { _id: id, user: userId },
+      { $push: { exercises: exercise } },
+      { new: true }
+    );
+
+    if (!updatedWorkout) {
+      throw new AppError("Workout not found",404)
+    }
+
+    res.status(200).json(updatedWorkout );
+  } catch (e) {
+    next(e);
+  }
+});
+
+
+
+export default router;

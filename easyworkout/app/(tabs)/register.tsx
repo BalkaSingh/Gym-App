@@ -1,0 +1,115 @@
+import FormInput from "@/components/ui/FormInput";
+import Loading from "@/components/ui/Loading";
+import Button from "@/components/ui/Button";
+import PageHeading from "@/components/ui/PageHeading";
+import Container from "@/components/ui/Container";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import { useState, useCallback } from "react";
+import { useForm } from "react-hook-form";
+import { StyleSheet, View, Text } from "react-native";
+import { useRouter, useFocusEffect } from 'expo-router';
+import { useSession } from "@/components/auth/ctx";
+
+type RegisterFormData = {
+  username: string;
+  password: string;
+}
+
+export default function RegisterScreen() {
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [success, setSuccess] = useState<string>("");
+  const { register } = useSession();
+  const router = useRouter();
+
+  const { 
+    control, 
+    handleSubmit, 
+    formState: { errors },
+    reset
+  } = useForm<RegisterFormData>({
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  // Clear the form when page is focused to prevent leaks
+  useFocusEffect(
+    useCallback(() => {
+      reset({ username: "", password: "" });
+      setError("");
+      setSuccess("");
+      setLoading(false);
+    }, [])
+  );
+
+  const onSubmit = async (data: RegisterFormData): Promise<void> => {
+    setError("");
+    setLoading(true);
+    try {
+      await register(data);
+      setSuccess("Successfully registered user");
+      router.replace('/')
+    } catch (error: any) {
+      if (error as Error) {
+        setError(error.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <Loading size="large" color="#000000"/>
+  }
+
+  return (
+    <Container>
+      <View style={style.registerContainer}>
+        <PageHeading text="Register"/>
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Enter username"
+          name="username"
+          secureTextEntry={false}
+        />
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Enter password"
+          name="password"
+          secureTextEntry={true}
+        />
+        <Button text="Register" onPress={handleSubmit(onSubmit)} />
+        { errors.username && <ErrorMessage message="Username is required" /> }
+        { errors.password && <ErrorMessage message="Password is required" /> }
+        { error && <ErrorMessage message={error} /> } 
+        { success && <SuccessMessage message="Successfully registered user"/>}
+        <Text
+          style={style.text}
+          onPress={() => {
+            router.replace('/login')
+          }}>
+          Already have an account? <Text style={{color: "blue"}}>Login</Text>
+      </Text>
+    </View>
+  </Container>
+  );
+}
+
+const style = StyleSheet.create({
+  registerContainer: {
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+  },
+  text: {
+    color: "gray",
+    fontSize: 15
+  }
+});
