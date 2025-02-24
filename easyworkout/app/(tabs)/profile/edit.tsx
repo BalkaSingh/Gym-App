@@ -12,6 +12,7 @@ import FormInput from "@/components/ui/FormInput";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { Redirect } from "expo-router";
 import { ImagePickerAsset, ImagePickerResult, launchImageLibraryAsync } from "expo-image-picker"
+import { API_HOST } from "@/api.config";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -85,7 +86,7 @@ export default function ProfileScreen() {
         name: img?.fileName || "upload.jpg",
         type: img?.mimeType || "image/jpeg"
       } as any);
-      const response = await fetch(`http://10.0.2.2:8080/user/upload`, {
+      const response = await fetch(`${API_HOST}/user/upload`, {
         method: "PUT",
         body: formData
       });
@@ -119,7 +120,7 @@ export default function ProfileScreen() {
       newPassword: data.newPassword
     };
     try {
-      const response = await fetch("http://10.0.2.2:8080/user/password", {
+      const response = await fetch(`${API_HOST}/user/password`, {
         method: "PUT",
         body: JSON.stringify(params),
         headers: {

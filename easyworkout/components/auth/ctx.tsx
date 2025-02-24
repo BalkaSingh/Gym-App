@@ -1,6 +1,7 @@
 // from https://docs.expo.dev/router/reference/authentication/
 import { useContext, createContext, type PropsWithChildren } from 'react';
 import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
+import { API_HOST } from '@/api.config';
 
 type LoginFormData = {
   username: string;
@@ -43,7 +44,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       value={{
         signIn: async (data: LoginFormData) => {
           // Perform sign-in logic here
-          const response = await fetch("http://10.0.2.2:8080/auth/signin", {
+          const response = await fetch(`${API_HOST}/auth/signin`, {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -65,7 +66,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
-          const response = await fetch("http://10.0.2.2:8080/auth/register", {
+          const response = await fetch(`${API_HOST}/auth/register`, {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -85,7 +86,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         signOut: async () => {
-          await fetch("http://10.0.2.2:8080/auth/logout", {
+          await fetch(`${API_HOST}/auth/logout`, {
             method: "GET",
             headers: {
               "Content-type": "application/json"
