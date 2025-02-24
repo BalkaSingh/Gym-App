@@ -27,6 +27,7 @@ ___
 - Helping each other as much as possible
 - Good and Fast communication
 - Re-assigning tasks depending on circumstances happened smoothly
+- Good ammount of work without being too much
 
 #### What did not go well
 
@@ -34,4 +35,4 @@ ___
 
 #### Things to change in next sprint
 
-- Make sure everyone does some of both,frontend and backend 
+- Make sure everyone does some of both,frontend and backend
