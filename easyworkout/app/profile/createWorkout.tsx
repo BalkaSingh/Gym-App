@@ -10,18 +10,18 @@ import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { StyleSheet, View, Text } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
+import { API_HOST } from "@/api.config";
 
-type WorkoutFormData = {
+type CreateWorkoutFormData = {
   name: string;
   description: string;
   isPublic: boolean;
 }
 
-export default function LoginScreen() {
+export default function CreateWorkoutScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
-  const { signIn } = useSession();
   const router = useRouter();
 
   const { 
@@ -29,29 +29,37 @@ export default function LoginScreen() {
     handleSubmit, 
     formState: { errors },
     reset
-  } = useForm<LoginFormData>({
+  } = useForm<CreateWorkoutFormData>({
     defaultValues: {
-      username: "",
-      password: "",
+      name: "",
+      description: "",
+      isPublic: true,
     },
   });
 
-  // Clear the form when page is focused to prevent leaks
+  // Clear the form when page is focused so that it is fresh every time
   useFocusEffect(
     useCallback(() => {
-      reset({ username: "", password: "" });
+      reset({ name: "", description: "", isPublic: true, });
       setError("");
       setSuccess("");
       setLoading(false);
     }, [])
   );
 
-  const onSubmit = async (data: LoginFormData): Promise<void> => {
+  const onSubmit = async (data: CreateWorkoutFormData): Promise<void> => {
     setError("");
     setLoading(true);
     try {
-      await signIn(data);
-      setSuccess("Login successful");
+      // Create the workout
+      const response = await fetch(`${API_HOST}/auth/register`, {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: {
+          "Content-type": "application/json"
+        }
+      });
+      setSuccess("Workout created successfully");
       router.replace('/')
     } catch (error: any) {
       if (error as Error) {
