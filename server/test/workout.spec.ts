@@ -225,7 +225,7 @@ describe("Workouts api", () => {
       .post("/api/workouts")
       .send({ name: "Upper Body Strength", exercises: [] })
       .set('Authorization', `Bearer token`);
-    expect(response.status).to.equal(200);
+    expect(response.status).to.equal(201);
     expect(response.body).to.have.property("name", "Upper Body Strength");
   });
 

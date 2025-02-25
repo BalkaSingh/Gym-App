@@ -31,8 +31,24 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
         <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="+not-found" />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
+          <Stack.Screen 
+            name="profile/edit" 
+            options={{ 
+              presentation: 'modal',
+              title: 'Edit Profile',
+          }} />
+          <Stack.Screen 
+            name="profile/createWorkout" 
+            options={{ 
+              presentation: 'modal',
+              title: 'Create Workout',
+          }} />
+          <Stack.Screen 
+            name="+not-found" 
+            options={{
+            presentation: 'modal',
+        }} />
         </Stack>
         <StatusBar style="auto" />
       </SessionProvider>
