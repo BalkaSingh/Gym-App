@@ -8,7 +8,7 @@ import FormInput from "../../components/ui/FormInput";
 import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 // import { API_HOST } from "@/api.config";
-import { useRouter} from 'expo-router';
+import SingleWorkout from "@/components/ui/SingleWorkout";
 
 type Workout = {
   _id: string;
@@ -44,7 +44,6 @@ export default function HomeScreen() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
-  const router = useRouter();
 
   let page = useRef(1);
 
@@ -230,24 +229,8 @@ export default function HomeScreen() {
         {error && <Text style={style.errorText}>{error}</Text>}
 
         <View style={style.workoutsContainer}>
-          {workouts.map((workout) => (
-            <View key={workout._id} style={style.workoutItem}>
-              <Text style={style.workoutName}>{workout.name}</Text>
-              <a href="null">User: {workout.user}</a>
-              {workout.exercises.map((exercise) => (
-                <View key={exercise.exercise._id} style={style.exerciseItem}>
-                  <Text style={style.exerciseTitle}>{exercise.exercise.title}</Text>
-                  <Text style={style.exerciseDetails}>
-                    {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
-                    {exercise.weight && `, Weight: ${exercise.weight}`}
-                  </Text>
-                </View>
-              ))}
-              <Button
-                text="View Details"
-                onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
-              />
-            </View>
+          {mockWorkouts.map((workout) => (
+            <SingleWorkout key={workout._id} workout={workout} />
           ))}
         </View>
 

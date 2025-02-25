@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Button from "../../components/ui/Button";
-import SingleWorkout from "@/components/ui/SingleWorkout";
+import SingleWorkoutPage from "@/components/ui/SingleWorkoutPage";
 
 type Workout = {
   _id: string;
@@ -93,7 +93,7 @@ export default function WorkoutScreen() {
     return <Text style={styles.errorText}>Workout not found.</Text>;
   }
 
-  return <SingleWorkout name={workout.name} exercises={workout.exercises} />;
+  return <SingleWorkoutPage name={workout.name} exercises={workout.exercises} />;
 }
 
 const styles = StyleSheet.create({

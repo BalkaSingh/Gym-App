@@ -1,87 +1,70 @@
-import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
-import Button from "../../components/ui/Button";
-import SingleExercise from "./SingleExercise";
+import { View, Text, StyleSheet } from "react-native";
+import { Link, useRouter } from "expo-router";
+import Button from "./Button";
+import ReverseButton from "./ReverseButton";
 
 type SingleWorkoutProps = {
-  name: string;
-  exercises: {
-    exercise: {
-      _id: string;
-      title: string;
-      description: string;
-      type: string;
-      bodyPart: string;
-      equipment: string;
-      level: string;
-    };
-    sets: number;
-    reps: number;
-    weight?: number;
-  }[];
+  workout: {
+    _id: string;
+    name: string;
+    user: string;
+    exercises: {
+      exercise: {
+        _id: string;
+        title: string;
+      };
+      sets: number;
+      reps: number;
+      weight?: number;
+    }[];
+  };
 };
 
-const openYoutube = async (query: string) => {
-    const encodedQuery = encodeURIComponent(query);
-    const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
-    const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
-
-    const supported = await Linking.canOpenURL(appURL);
-    if (supported) {
-        await Linking.openURL(appURL);
-    } else {
-        await Linking.openURL(webURL);
-    }
-}
-
-export default function SingleWorkout({ name, exercises }: SingleWorkoutProps) {
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{name}</Text>
-      {exercises.map(({ exercise, sets, reps, weight }) => (
-        <View key={exercise._id} style={styles.exerciseContainer}>
-          <SingleExercise
-            title={exercise.title}
-            description={exercise.description}
-            type={exercise.type}
-            bodyPart={exercise.bodyPart}
-            equipment={exercise.equipment}
-            level={exercise.level}
-            onClick={openYoutube}
-          />
-          <Text style={styles.setsReps}>Sets: {sets}, Reps: {reps}</Text>
-          {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}
+export default function SingleWorkout({ workout }: SingleWorkoutProps) {
+    const router = useRouter();
+    return (
+        <View style={styles.workoutItem}>
+        <Text style={styles.workoutName}>{workout.name}</Text>
+        <Link href="./index">User: {workout.user}</Link>
+        {workout.exercises.map((exercise) => (
+            <View key={exercise.exercise._id}>
+                <Text style={styles.exerciseTitle}>{exercise.exercise.title}</Text>
+                <Text style={styles.exerciseDetails}>
+                    {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
+                    {exercise.weight && `, Weight: ${exercise.weight}`}
+                </Text>
+            </View>
+        ))}
+        <ReverseButton
+            text="View Details"
+            onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
+        />
         </View>
-      ))}
-    </ScrollView>
-  );
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: "#f4f4f4",
+  workoutName: {
+    fontSize: 22,
+    fontWeight: "bold",
+    marginBottom: 10,
   },
-  title: {
-    fontSize: 26,
-    fontWeight: "700",
-    marginBottom: 15,
-    color: "#333",
-    textAlign: "center",
-  },
-  exerciseContainer: {
-    backgroundColor: "#fff",
-    padding: 15,
-    marginBottom: 20,
+  workoutItem: {
+    marginTop: 10,
+    width:"100%",
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "#ddd",
     borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    backgroundColor: "#fff",
   },
-  setsReps: {
-    fontSize: 16,
-    color: "#555",
-    marginTop: 5,
+  exerciseTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  exerciseDetails: {
+    fontSize: 14,
+    color: "#666",
+    marginVertical: 5,
   },
 });
