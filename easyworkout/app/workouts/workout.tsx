@@ -94,6 +94,7 @@ export default function WorkoutScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{workout.name}</Text>
+      <Text style={styles.user}>{workout.user}</Text>
 
       {workout.exercises.map(({ exercise, sets, reps, weight }) => (
         <View key={exercise._id} style={styles.exerciseItem}>
@@ -125,6 +126,12 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     color: "#333", 
   },
+  user: {
+    fontSize: 22,
+    fontWeight: "700",
+    marginBottom: 15,
+    color: "#444", 
+  },
   exerciseItem: {
     backgroundColor: "#fff", 
     padding: 15,
@@ -137,7 +144,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   exerciseTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "600",
     color: "#333",
     marginBottom: 5,

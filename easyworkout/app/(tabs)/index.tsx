@@ -233,6 +233,7 @@ export default function HomeScreen() {
           {workouts.map((workout) => (
             <View key={workout._id} style={style.workoutItem}>
               <Text style={style.workoutName}>{workout.name}</Text>
+              <a href="null">User: {workout.user}</a>
               {workout.exercises.map((exercise) => (
                 <View key={exercise.exercise._id} style={style.exerciseItem}>
                   <Text style={style.exerciseTitle}>{exercise.exercise.title}</Text>
