@@ -33,11 +33,18 @@ router.post('/generate-email-verification-code', async (req, res, next) => {
     if (usr) {
       throw new AppError("Username or email is already taken", 400);
     }
-    const vc = await VerifCode.create({ 
-      code: random4digitCode(), 
-      email: email, 
-      expiry: new Date().getTime() + 60 * 60 * 1000 // this is 1 hour from now
-    });
+    const code = random4digitCode();
+    let vc = await VerifCode.findOne({ email: email });
+    if (vc) {
+      vc.code = code;
+      vc.updateOne();
+    } else {
+      vc = await VerifCode.create({ 
+        code: random4digitCode(), 
+        email: email, 
+        expiry: new Date().getTime() + 60 * 60 * 1000 // this is 1 hour from now
+      });
+    }
     await transport.sendMail({
       from: process.env.EMAIL_USER,
       to: email,
@@ -58,10 +65,10 @@ router.post('/verify-email-verification-code', async (req,res,next) => {
     }
     const vc = await VerifCode.findOne({ email });
     if (!vc) throw new AppError(`No code available for email ${email}`, 404);
-    if (vc.expiry > new Date()) throw new AppError("Verification code is expired", 401);
-    if (vc !== code) throw new AppError("Verification code is not valid", 400);
-    vc.deleteOne();
-    res.redirect('/register');
+    if (vc.expiry.getTime() < new Date().getTime()) throw new AppError("Verification code is expired", 401);
+    if (vc.code !== parseInt(code)) throw new AppError("Verification code is not valid", 400);
+    await VerifCode.findByIdAndDelete(vc._id);
+    res.status(200).json({ message: "email validation was successful" });
   } catch(e){
     next(e);
   }
