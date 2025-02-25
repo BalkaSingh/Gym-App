@@ -115,7 +115,7 @@ export const protect = async (req : AuthRequest, res : Response, next : NextFunc
       token = req.cookies.token;
     }
     else {
-      res.status(401).send('Unauthorized');
+      res.status(401).json({ message: 'Unauthorized' });
       return;
     }
 
@@ -125,7 +125,7 @@ export const protect = async (req : AuthRequest, res : Response, next : NextFunc
     const user = await User.findById(decoded.userId);
 
     if (!user) {
-      res.status(401).send('User not found or does not exist');
+      res.status(401).json({ message: 'User not found or does not exist' });
       return;
     }
 

@@ -58,7 +58,7 @@ export default function CreateWorkoutScreen() {
       // Create the workout
       const response = await fetch(`${API_HOST}/api/workouts/`, {
         method: "POST",
-        body: JSON.stringify(data),
+        body: JSON.stringify(dataWithExercises),
         headers: {
           "Content-type": "application/json",
           "Authorization": `Bearer ${session}`
@@ -69,8 +69,10 @@ export default function CreateWorkoutScreen() {
       if (response.status === 201) {
         setSuccess("Workout created successfully");
       }
-      setError(json.message);
-     
+      else {
+        setError(json.message);
+      }
+
       // TODO: When the workout page is created, redirect to it 
       // similar to how Spotify redirects you to the playlist page after creating a playlist
     } catch (error: any) {
