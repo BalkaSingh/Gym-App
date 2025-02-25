@@ -25,6 +25,7 @@ type Workout = {
 export default function WorkoutScreen() {
   const { id } = useLocalSearchParams();
 
+  // Mock workout data
   const mockWorkouts: Workout[] = [
     {
       _id: "mock1",
@@ -42,7 +43,6 @@ export default function WorkoutScreen() {
           },
           sets: 3,
           reps: 12,
-          weight: undefined,
         },
         {
           exercise: {
@@ -56,7 +56,6 @@ export default function WorkoutScreen() {
           },
           sets: 4,
           reps: 10,
-          weight: undefined,
         },
       ],
       user: "mockUser1",
@@ -84,28 +83,6 @@ export default function WorkoutScreen() {
       user: "mockUser2",
       isPublic: true,
     },
-    // {
-    //   _id: "mock3",
-    //   name: "Lower Body Strength",
-    //   exercises: [
-    //     {
-    //       exercise: {
-    //         _id: "mockEx4",
-    //         title: "Weighted Squat",
-    //         description: "A lower body exercise using a barbell.",
-    //         type: "Strength",
-    //         bodyPart: "Legs",
-    //         equipment: "Barbell",
-    //         level: "Intermediate",
-    //       },
-    //       sets: 3,
-    //       reps: 8,
-    //       weight: 135,
-    //     },
-    //   ],
-    //   user: "mockUser3",
-    //   isPublic: true,
-    // },
   ];
 
   const workout = mockWorkouts.find((w) => w._id === id);
@@ -117,26 +94,71 @@ export default function WorkoutScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{workout.name}</Text>
-      {workout.exercises.map((exercise) => (
-        <View key={exercise.exercise._id} style={styles.exerciseItem}>
-          <Text style={styles.exerciseTitle}>{exercise.exercise.title}</Text>
-          <Text>Description: {exercise.exercise.description}</Text>
-          <Text>Type: {exercise.exercise.type}</Text>
-          <Text>Body Part: {exercise.exercise.bodyPart}</Text>
-          <Text>Equipment: {exercise.exercise.equipment}</Text>
-          <Text>Level: {exercise.exercise.level}</Text>
-          <Text>Sets: {exercise.sets}, Reps: {exercise.reps}</Text>
-          {exercise.weight && <Text>Weight: {exercise.weight} lbs</Text>}
+
+      {workout.exercises.map(({ exercise, sets, reps, weight }) => (
+        <View key={exercise._id} style={styles.exerciseItem}>
+          <Text style={styles.exerciseTitle}>{exercise.title}</Text>
+          <Text style={styles.exerciseDescription}>{exercise.description}</Text>
+          <View style={styles.detailsContainer}>
+            <Text style={styles.detailsText}>Type: {exercise.type}</Text>
+            <Text style={styles.detailsText}>Body Part: {exercise.bodyPart}</Text>
+            <Text style={styles.detailsText}>Equipment: {exercise.equipment}</Text>
+            <Text style={styles.detailsText}>Level: {exercise.level}</Text>
+            <Text style={styles.detailsText}>Sets: {sets}, Reps: {reps}</Text>
+            {weight && <Text style={styles.detailsText}>Weight: {weight} lbs</Text>}
+          </View>
         </View>
       ))}
     </ScrollView>
   );
 }
 
+// Styles
 const styles = StyleSheet.create({
-  container: { padding: 20 },
-  title: { fontSize: 24, fontWeight: "bold", marginBottom: 10 },
-  exerciseItem: { marginBottom: 15 },
-  exerciseTitle: { fontSize: 18, fontWeight: "600" },
-  errorText: { fontSize: 18, color: "red", textAlign: "center" },
+  container: {
+    padding: 20,
+    backgroundColor: "#f4f4f4",
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "700",
+    marginBottom: 15,
+    color: "#333", 
+  },
+  exerciseItem: {
+    backgroundColor: "#fff", 
+    padding: 15,
+    marginBottom: 20,
+    borderRadius: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  exerciseTitle: {
+    fontSize: 20,
+    fontWeight: "600",
+    color: "#333",
+    marginBottom: 5,
+  },
+  exerciseDescription: {
+    fontSize: 16,
+    color: "#666",
+    marginBottom: 10,
+  },
+  detailsContainer: {
+    paddingLeft: 10,
+  },
+  detailsText: {
+    fontSize: 14,
+    color: "#444",
+    marginBottom: 5,
+  },
+  errorText: {
+    fontSize: 18,
+    color: "red",
+    textAlign: "center",
+    marginTop: 50,
+  },
 });
