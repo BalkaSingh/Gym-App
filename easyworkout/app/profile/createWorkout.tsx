@@ -7,8 +7,8 @@ import PageHeading from "@/components/ui/PageHeading";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useSession } from "@/components/auth/ctx";
 import { useState, useCallback } from "react";
-import { useForm } from "react-hook-form";
-import { StyleSheet, View, Text } from "react-native";
+import { Controller, set, useForm } from "react-hook-form";
+import { StyleSheet, View, Text, Switch } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
 
@@ -23,6 +23,7 @@ export default function CreateWorkoutScreen() {
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
   const router = useRouter();
+  const { session } = useSession();
 
   const { 
     control, 
@@ -51,16 +52,27 @@ export default function CreateWorkoutScreen() {
     setError("");
     setLoading(true);
     try {
+      // add empty exercises array to the data
+      const dataWithExercises = { ...data, exercises: [] };
+      console.log(dataWithExercises);
       // Create the workout
-      const response = await fetch(`${API_HOST}/auth/register`, {
+      const response = await fetch(`${API_HOST}/api/workouts/`, {
         method: "POST",
         body: JSON.stringify(data),
         headers: {
-          "Content-type": "application/json"
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
         }
       });
-      setSuccess("Workout created successfully");
-      router.replace('/')
+      const json = await response.json();
+      
+      if (response.status === 201) {
+        setSuccess("Workout created successfully");
+      }
+      setError(json.message);
+     
+      // TODO: When the workout page is created, redirect to it 
+      // similar to how Spotify redirects you to the playlist page after creating a playlist
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -77,33 +89,40 @@ export default function CreateWorkoutScreen() {
   return (
     <Container>
       <View style={style.loginContainer}>
-        <PageHeading text="Login"/>
+        <PageHeading text="Create Workout"/>
         <FormInput 
           control={control}
           rules={{ required: true }}
-          placeholder="Enter username"
-          name="username"
+          placeholder="Name"
+          name="name"
           secureTextEntry={false}
         />
         <FormInput 
           control={control}
-          rules={{ required: true }}
-          placeholder="Enter password"
-          name="password"
-          secureTextEntry={true}
+          rules={{ required: false }}
+          placeholder="Description"
+          name="description"
+          secureTextEntry={false}
         />
-        <Button text="Login" onPress={handleSubmit(onSubmit)} />
-        { errors.username && <ErrorMessage message="Username is required"/> }
-        { errors.password && <ErrorMessage message="Username is required"/> }
+        <View style={style.switchContainer}>
+          <Text style={style.switchText}>Public</Text>
+          <Controller
+            control={control}
+            name="isPublic"
+            render={({ field: { value, onChange } }) => (
+              <Switch
+                value={value}
+                onValueChange={(val) => onChange(val)}
+                thumbColor={value ? "blue" : "red"}
+                trackColor={{ false: "gray", true: "gray" }}
+              />
+            )}
+          />
+        </View>
+        <Button text="Create" onPress={handleSubmit(onSubmit)} />
+        { errors.name && <ErrorMessage message="Name is required"/> }
         { error && <ErrorMessage message={error}/> } 
-        { success && <SuccessMessage message="Successfully logged in user"/>}
-        <Text
-          style={style.text}
-          onPress={() => {
-            router.replace('/register')
-          }}>
-          Don't have an account yet? <Text style={{color: "blue"}}>Register</Text>
-        </Text>
+        { success && <SuccessMessage message="Successfully created workout"/>}
       </View>
     </Container>
   );
@@ -121,5 +140,17 @@ const style = StyleSheet.create({
   text: {
     color: "gray",
     fontSize: 15
+  },
+  switchContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    width: '100%',
+    gap: 10,
+  },
+  switchText: {
+    fontSize: 20,
+    fontWeight: 'bold',
   }
 });
