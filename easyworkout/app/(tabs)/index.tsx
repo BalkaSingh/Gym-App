@@ -8,6 +8,7 @@ import FormInput from "../../components/ui/FormInput";
 import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 // import { API_HOST } from "@/api.config";
+import { useRouter} from 'expo-router';
 
 type Workout = {
   _id: string;
@@ -43,6 +44,7 @@ export default function HomeScreen() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
+  const router = useRouter();
 
   let page = useRef(1);
 
@@ -238,14 +240,12 @@ export default function HomeScreen() {
                     {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
                     {exercise.weight && `, Weight: ${exercise.weight}`}
                   </Text>
-                  <Button
-                    text="View Details"
-                    onPress={() => {
-                      window.location.href = `../workouts/workout.tsx?id=${workout._id}`;
-                    }}
-                  />
                 </View>
               ))}
+              <Button
+                text="View Details"
+                onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
+              />
             </View>
           ))}
         </View>
@@ -299,7 +299,7 @@ const style = StyleSheet.create({
   },
   exerciseDetails: {
     fontSize: 14,
-    color: 'red',
+    color: '#555',
   },
   errorText: {
     color: 'red',

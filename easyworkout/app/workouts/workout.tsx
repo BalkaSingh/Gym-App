@@ -1,24 +1,38 @@
 import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 
-function getQueryParam(param: string) {
-  if (typeof window !== "undefined") {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get(param);
-  }
-  return null;
-}
+type Workout = {
+  _id: string;
+  name: string;
+  exercises: {
+    exercise: {
+      _id: string;
+      title: string;
+      description: string;
+      type: string;
+      bodyPart: string;
+      equipment: string;
+      level: string;
+    };
+    sets: number;
+    reps: number;
+    weight?: number;
+  }[];
+  user: string;
+  isPublic: boolean;
+};
 
 export default function WorkoutScreen() {
-  const workoutId = getQueryParam("id");
+  const { id } = useLocalSearchParams();
 
-  const mockWorkouts = [
+  const mockWorkouts: Workout[] = [
     {
       _id: "mock1",
       name: "Full Body Workout",
       exercises: [
         {
           exercise: {
-            _id: "ex1",
+            _id: "mockEx1",
             title: "Push-ups",
             description: "A classic bodyweight exercise.",
             type: "Strength",
@@ -28,8 +42,25 @@ export default function WorkoutScreen() {
           },
           sets: 3,
           reps: 12,
+          weight: undefined,
+        },
+        {
+          exercise: {
+            _id: "mockEx2",
+            title: "Squats",
+            description: "A lower body exercise.",
+            type: "Strength",
+            bodyPart: "Legs",
+            equipment: "Bodyweight",
+            level: "Beginner",
+          },
+          sets: 4,
+          reps: 10,
+          weight: undefined,
         },
       ],
+      user: "mockUser1",
+      isPublic: true,
     },
     {
       _id: "mock2",
@@ -37,7 +68,7 @@ export default function WorkoutScreen() {
       exercises: [
         {
           exercise: {
-            _id: "ex2",
+            _id: "mockEx3",
             title: "Bench Press",
             description: "A chest exercise using a barbell.",
             type: "Strength",
@@ -50,10 +81,34 @@ export default function WorkoutScreen() {
           weight: 135,
         },
       ],
+      user: "mockUser2",
+      isPublic: true,
     },
+    // {
+    //   _id: "mock3",
+    //   name: "Lower Body Strength",
+    //   exercises: [
+    //     {
+    //       exercise: {
+    //         _id: "mockEx4",
+    //         title: "Weighted Squat",
+    //         description: "A lower body exercise using a barbell.",
+    //         type: "Strength",
+    //         bodyPart: "Legs",
+    //         equipment: "Barbell",
+    //         level: "Intermediate",
+    //       },
+    //       sets: 3,
+    //       reps: 8,
+    //       weight: 135,
+    //     },
+    //   ],
+    //   user: "mockUser3",
+    //   isPublic: true,
+    // },
   ];
 
-  const workout = mockWorkouts.find((w) => w._id === workoutId);
+  const workout = mockWorkouts.find((w) => w._id === id);
 
   if (!workout) {
     return <Text style={styles.errorText}>Workout not found.</Text>;
@@ -71,7 +126,7 @@ export default function WorkoutScreen() {
           <Text>Equipment: {exercise.exercise.equipment}</Text>
           <Text>Level: {exercise.exercise.level}</Text>
           <Text>Sets: {exercise.sets}, Reps: {exercise.reps}</Text>
-          {exercise.weight !== undefined && <Text>Weight: {exercise.weight} lbs</Text>}
+          {exercise.weight && <Text>Weight: {exercise.weight} lbs</Text>}
         </View>
       ))}
     </ScrollView>
