@@ -65,7 +65,10 @@ router.post('/verify-email-verification-code', async (req,res,next) => {
     }
     const vc = await VerifCode.findOne({ email });
     if (!vc) throw new AppError(`No code available for email ${email}`, 404);
-    if (vc.expiry.getTime() < new Date().getTime()) throw new AppError("Verification code is expired", 401);
+    if (vc.expiry.getTime() < new Date().getTime()) {
+      await VerifCode.findByIdAndDelete(vc._id);
+      throw new AppError("Verification code is expired", 401);
+    }
     if (vc.code !== parseInt(code)) throw new AppError("Verification code is not valid", 400);
     await VerifCode.findByIdAndDelete(vc._id);
     res.status(200).json({ message: "email validation was successful" });
