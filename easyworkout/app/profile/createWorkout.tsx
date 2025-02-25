@@ -11,6 +11,7 @@ import { Controller, set, useForm } from "react-hook-form";
 import { StyleSheet, View, Text, Switch } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
+import DescriptionInput from "@/components/ui/DescriptionInput";
 
 type CreateWorkoutFormData = {
   name: string;
@@ -99,7 +100,7 @@ export default function CreateWorkoutScreen() {
           name="name"
           secureTextEntry={false}
         />
-        <FormInput 
+        <DescriptionInput 
           control={control}
           rules={{ required: false }}
           placeholder="Description"
