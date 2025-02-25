@@ -24,6 +24,7 @@ export default function RegisterScreen() {
   const [success, setSuccess] = useState<string>("");
   const [verificationCodeSent, setVerificationCodeSent] = useState<boolean>(false);
   const [emailIsVerified, setEmailIsVerified] = useState<boolean>(false);
+  const [emailAndUsernameIsEditable, setEmailAndUsernameIsEditable] = useState<boolean>(true);
   const { register, getEmailCode, verifyEmailCode } = useSession();
   const router = useRouter();
 
@@ -93,6 +94,7 @@ export default function RegisterScreen() {
       await verifyEmailCode(data.email, data.code);
       setSuccess("Email verification has been successful, you may now set a password");
       setEmailIsVerified(true);
+      setEmailAndUsernameIsEditable(false);
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);
@@ -116,6 +118,7 @@ export default function RegisterScreen() {
           placeholder="Enter your email"
           name="email"
           secureTextEntry={false}
+          enabled={emailAndUsernameIsEditable}
         />
         <FormInput 
           control={control}
@@ -123,6 +126,7 @@ export default function RegisterScreen() {
           placeholder="Enter username"
           name="username"
           secureTextEntry={false}
+          enabled={emailAndUsernameIsEditable}
         />
         { emailIsVerified && (
           <>
