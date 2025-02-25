@@ -223,7 +223,7 @@ export default function HomeScreen() {
           options={typesOptions} 
         />
 
-        <Button text="Search by name" onPress={handleSubmit(onSearch)} />
+        <Button text="Search" onPress={handleSubmit(onSearch)} />
 
         {error && <Text style={style.errorText}>{error}</Text>}
 
@@ -238,6 +238,12 @@ export default function HomeScreen() {
                     {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
                     {exercise.weight && `, Weight: ${exercise.weight}`}
                   </Text>
+                  <Button
+                    text="View Details"
+                    onPress={() => {
+                      window.location.href = `../workouts/workout.tsx?id=${workout._id}`;
+                    }}
+                  />
                 </View>
               ))}
             </View>
