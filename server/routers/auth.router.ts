@@ -46,7 +46,7 @@ router.post('/generate-email-verification-code', async (req, res, next) => {
       });
     }
     await transport.sendMail({
-      from: process.env.EMAIL_USER,
+      from: process.env.EMAIL,
       to: email,
       subject: 'Email verification code',
       text: `Your EasyWorkout email 1-hour verification code is ${vc.code}`

@@ -23,8 +23,8 @@ const transport = nodemailer.createTransport({
     port: 587,
     host: "smtp-relay.brevo.com",
     auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
+        user: process.env.BREVO_LOGIN_CRED,
+        pass: process.env.BREVO_PASS_CRED
     }, 
     secure: false
 });
