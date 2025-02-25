@@ -37,7 +37,7 @@ router.post('/generate-email-verification-code', async (req, res, next) => {
     let vc = await VerifCode.findOne({ email: email });
     if (vc) {
       vc.code = code;
-      vc.updateOne();
+      VerifCode.updateOne(vc);
     } else {
       vc = await VerifCode.create({ 
         code: random4digitCode(), 

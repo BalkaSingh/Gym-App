@@ -18,6 +18,7 @@ type AuthContextData = {
   register: (data: LoginFormData) => Promise<void>;
   signOut: () => Promise<void>;
   getEmailCode: (email: string, username: string) => Promise<void>
+  verifyEmailCode: (email: string, code: string) => Promise<void>
   session?: string | null;
   isLoading: boolean;
 };
@@ -109,6 +110,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
           if (!response.ok) {
             throw new Error((await response.json()).message);
           }          
+        },
+        verifyEmailCode: async (email: string, code: string) => {
+          const response = await fetch(`${API_HOST}/auth/verify-email-verification-code`, {
+            method: "POST",
+            headers: {
+              "Content-type": "application/json"
+            },
+            body: JSON.stringify({email: email, code: code})
+          });
+          if (!response.ok) {
+            throw new Error((await response.json()).message);
+          } 
         },
         session,
         isLoading,

@@ -24,7 +24,7 @@ export default function RegisterScreen() {
   const [success, setSuccess] = useState<string>("");
   const [verificationCodeSent, setVerificationCodeSent] = useState<boolean>(false);
   const [emailIsVerified, setEmailIsVerified] = useState<boolean>(false);
-  const { register, getEmailCode } = useSession();
+  const { register, getEmailCode, verifyEmailCode } = useSession();
   const router = useRouter();
 
   const { 
@@ -45,7 +45,7 @@ export default function RegisterScreen() {
   // Clear the form when page is focused to prevent leaks
   useFocusEffect(
     useCallback(() => {
-      reset({ username: "", password: "" });
+      reset({ username: "", password: "", email: "", code: "" });
       setError("");
       setSuccess("");
       setLoading(false);
@@ -86,6 +86,22 @@ export default function RegisterScreen() {
     }
   }
 
+  const validateEmailCode = async (data: RegisterFormData) => {
+    setError("");
+    setLoading(true);
+    try {
+      await verifyEmailCode(data.email, data.code);
+      setSuccess("Email verification has been successful, you may now set a password");
+      setEmailIsVerified(true);
+    } catch (error: any) {
+      if (error as Error) {
+        setError(error.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
   if (loading) {
     return <Loading size="large" color="#000000"/>
   }
@@ -108,15 +124,18 @@ export default function RegisterScreen() {
           name="username"
           secureTextEntry={false}
         />
-        { emailIsVerified && 
-          <FormInput 
-            control={control} 
-            rules={{ required: true }}
-            placeholder="Enter password"
-            name="password"
-            secureTextEntry={true}
-          />
-        }
+        { emailIsVerified && (
+          <>
+            <FormInput 
+              control={control} 
+              rules={{ required: true }}
+              placeholder="Enter password"
+              name="password"
+              secureTextEntry={true}
+            />
+            <Button text="Register" onPress={handleSubmit(onSubmit)} />
+          </>
+        )}
         { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} /> }
         { verificationCodeSent && (
           <>
@@ -127,11 +146,9 @@ export default function RegisterScreen() {
               name="code"
               secureTextEntry={false}
             />
-            <Button text="Validate Code" onPress={() => {}}/>
+            <Button text="Validate Code" onPress={handleSubmit(validateEmailCode)}/>
           </>
         )}
-
-        { emailIsVerified && <Button text="Register" onPress={handleSubmit(onSubmit)} /> }
         { errors.username && <ErrorMessage message="Username is required" /> }
         { errors.password && <ErrorMessage message="Password is required" /> }
         { error && <ErrorMessage message={error} /> } 
