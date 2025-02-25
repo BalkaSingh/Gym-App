@@ -1,5 +1,7 @@
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import Button from "../../components/ui/Button";
+import SingleWorkout from "@/components/ui/SingleWorkout";
 
 type Workout = {
   _id: string;
@@ -91,77 +93,10 @@ export default function WorkoutScreen() {
     return <Text style={styles.errorText}>Workout not found.</Text>;
   }
 
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{workout.name}</Text>
-      <Text style={styles.user}>{workout.user}</Text>
-
-      {workout.exercises.map(({ exercise, sets, reps, weight }) => (
-        <View key={exercise._id} style={styles.exerciseItem}>
-          <Text style={styles.exerciseTitle}>{exercise.title}</Text>
-          <Text style={styles.exerciseDescription}>{exercise.description}</Text>
-          <View style={styles.detailsContainer}>
-            <Text style={styles.detailsText}>Type: {exercise.type}</Text>
-            <Text style={styles.detailsText}>Body Part: {exercise.bodyPart}</Text>
-            <Text style={styles.detailsText}>Equipment: {exercise.equipment}</Text>
-            <Text style={styles.detailsText}>Level: {exercise.level}</Text>
-            <Text style={styles.detailsText}>Sets: {sets}, Reps: {reps}</Text>
-            {weight && <Text style={styles.detailsText}>Weight: {weight} lbs</Text>}
-          </View>
-        </View>
-      ))}
-    </ScrollView>
-  );
+  return <SingleWorkout name={workout.name} exercises={workout.exercises} />;
 }
 
-// Styles
 const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: "#f4f4f4",
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "700",
-    marginBottom: 15,
-    color: "#333", 
-  },
-  user: {
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 15,
-    color: "#444", 
-  },
-  exerciseItem: {
-    backgroundColor: "#fff", 
-    padding: 15,
-    marginBottom: 20,
-    borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  exerciseTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 5,
-  },
-  exerciseDescription: {
-    fontSize: 16,
-    color: "#666",
-    marginBottom: 10,
-  },
-  detailsContainer: {
-    paddingLeft: 10,
-  },
-  detailsText: {
-    fontSize: 14,
-    color: "#444",
-    marginBottom: 5,
-  },
   errorText: {
     fontSize: 18,
     color: "red",
