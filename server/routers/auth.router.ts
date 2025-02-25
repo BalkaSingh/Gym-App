@@ -1,6 +1,6 @@
 import { NextFunction, Router } from "express";
 import User from "../models/user";
-import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
+import jwt, { TokenExpiredError } from "jsonwebtoken";
 import "dotenv/config";
 import bcrypt from "bcrypt";
 import { AppError } from "../middleware/error.middleware";

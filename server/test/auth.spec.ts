@@ -15,14 +15,16 @@ describe("POST /auth/register", () => {
     sinon.stub(User, "findOne").resolves({ 
       _id: 0, 
       username: "username", 
-      password: "password" 
+      password: "password",
+      email: "email"
     });
     const response = await supertest(app).post("/auth/register").send({
       username: "username",
-      password: "password"
+      password: "password",
+      email: "email"
     });
     expect(response.status).to.eq(400);
-    expect(response.body.message).to.eq("User already exists");
+    expect(response.body.message).to.eq("User with username or email already exists");
     sinon.restore();
   });
 
@@ -31,7 +33,8 @@ describe("POST /auth/register", () => {
     sinon.stub(User, "findOne").throwsException(new Error("Data has broken"));
     const response = await supertest(app).post("/auth/register").send({
       username: "username",
-      password: "password"
+      password: "password",
+      email: "email"
     });
     expect(response.status).to.eq(500);
     expect(response.body.message).to.eq("internal server error");
@@ -49,7 +52,8 @@ describe("POST /auth/register", () => {
     } as any);
     const response = await supertest(app).post("/auth/register").send({
       username: "username",
-      password: "password"
+      password: "password",
+      email: "email"
     });
     expect(response.status).to.be.equal(201);
     expect(response.body.data.user).to.haveOwnProperty("username", "username");
@@ -64,7 +68,8 @@ describe("POST /auth/signin", () => {
     } as any);
     const response = await supertest(app).post("/auth/signin").send({
       username: "no-exist",
-      password: "password"
+      password: "password",
+      email: "email"
     });
     expect(response.status).to.eq(400);
     expect(response.body.message).to.eq("Invalid username or password");
