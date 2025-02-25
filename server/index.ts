@@ -20,13 +20,13 @@ const containerClient = blobService.getContainerClient(containerName);
 
 // email setup
 const transport = nodemailer.createTransport({
-    port: 465,
-    host: "smtp.gmail.com",
+    port: 587,
+    host: "smtp-relay.brevo.com",
     auth: {
-        user: process.env.GMAIL_USERNAME,
-        pass: process.env.GMAIL_PASSWORD
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
     }, 
-    secure: true
+    secure: false
 });
 
 const app = express();

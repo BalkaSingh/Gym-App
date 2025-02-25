@@ -6,6 +6,8 @@ import bcrypt from "bcrypt";
 import { AppError } from "../middleware/error.middleware";
 import { Request, Response } from "express";
 import { IUser } from "../models/user";
+import { transport } from "..";
+import VerifCode from "../models/VerifCode";
 
 // this is to add the user to the request object
 export interface AuthRequest extends Request {
@@ -15,23 +17,72 @@ export interface AuthRequest extends Request {
 
 const router = Router();
 
+const random4digitCode = (): number => Math.floor(1000 + Math.random() * 9000);
+
 router.get('/', (req, res) => {
     res.status(200).json({ message: 'reached auth' });
 });
 
+router.post('/generate-email-verification-code', async (req, res, next) => {
+  const { email, username } = req.body;
+  try {
+    if (!email) {
+      throw new AppError("Email is required", 400);
+    }
+    const usr = await User.findOne({ $or: [{username: username}, {email: email}]});
+    if (usr) {
+      throw new AppError("Username or email is already taken", 400);
+    }
+    const vc = await VerifCode.create({ 
+      code: random4digitCode(), 
+      email: email, 
+      expiry: new Date().getTime() + 60 * 60 * 1000 // this is 1 hour from now
+    });
+    await transport.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: 'Email verification code',
+      text: `Your EasyWorkout email 1-hour verification code is ${vc.code}`
+    });
+    res.status(200).json({ message: "email has been sent" });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post('/verify-email-verification-code', async (req,res,next) => {
+  const {email,code} = req.body;
+  try{
+    if (!email || !code){
+      throw new AppError("Missing email or code", 400);
+    }
+    const vc = await VerifCode.findOne({ email });
+    if (!vc) throw new AppError(`No code available for email ${email}`, 404);
+    if (vc.expiry > new Date()) throw new AppError("Verification code is expired", 401);
+    if (vc !== code) throw new AppError("Verification code is not valid", 400);
+    vc.deleteOne();
+    res.redirect('/register');
+  } catch(e){
+    next(e);
+  }
+});
+
 router.post('/register', async (req, res, next) => {
     try {
-      const { username, password } = req.body;
+      const { username, password, email } = req.body;
+      if (!username || !password || !email){
+        throw new AppError("Missing username, password and/or email", 400);
+      }
 
       // Check for existing user
-      const existingUser = await User.findOne({ username });
+      const existingUser = await User.findOne({$or: [{ username: username }, { email: email }] });
+
       if (existingUser) {
-        throw new AppError("User already exists", 400);
+        throw new AppError("User with username or email already exists", 400);
       } 
 
-      const user = await User.create({ username, password });
+      const user = await User.create({ username, password, email });
       const token = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET));
-
 
       res.cookie('token', token, { 
         httpOnly: true,
