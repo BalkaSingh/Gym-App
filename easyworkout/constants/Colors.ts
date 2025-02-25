@@ -3,35 +3,19 @@
  * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
  */
 
-const white = '#FFFFFF';
-const black = '#000000';
-
-const darkModeColors = {
-  darkblue: '#14213D',
-  orange: '#FCA311',
-  grey: '#E5E5E5',
-  white: '#FFFFFF',
-}
-
-const lightModeColors = {
-
-}
-
 export const Colors = {
+  white: '#FFFFFF',
+  black: '#000000',
+  
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: darkModeColors.orange,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: darkModeColors.orange,
+    charcoal: '#2F4550',
+    paynegrey: '#586F7C',
+    lightblue: '#B8DBD9',
+    ghostwhite: '#F4F4F9'
   },
   dark: {
-    text: '#ECEDEE',
-    background: darkModeColors.darkblue,
-    tint: darkModeColors.orange,
-    icon: '#000000',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: black,
+    oxfordblue: '#14213D',
+    orange: '#FCA311',
+    platinum: '#E5E5E5'
   },
 };
