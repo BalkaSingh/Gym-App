@@ -2,27 +2,7 @@ import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Button from "../../components/ui/Button";
 import SingleWorkoutPage from "@/components/ui/SingleWorkoutPage";
-
-type Workout = {
-  _id: string;
-  name: string;
-  exercises: {
-    exercise: {
-      _id: string;
-      title: string;
-      description: string;
-      type: string;
-      bodyPart: string;
-      equipment: string;
-      level: string;
-    };
-    sets: number;
-    reps: number;
-    weight?: number;
-  }[];
-  user: string;
-  isPublic: boolean;
-};
+import {Workout} from "@/constants/Workout";
 
 export default function WorkoutScreen() {
   const { id } = useLocalSearchParams();

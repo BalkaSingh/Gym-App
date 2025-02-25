@@ -9,27 +9,7 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 // import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-
-type Workout = {
-  _id: string;
-  name: string;
-  exercises: {
-    exercise: {
-      _id: string;
-      title: string;
-      description: string;
-      type: string;
-      bodyPart: string;
-      equipment: string;
-      level: string;
-    };
-    sets: number;
-    reps: number;
-    weight?: number;
-  }[];
-  user: string;
-  isPublic: boolean;
-};
+import {Workout} from "@/constants/Workout";
 
 type WorkoutSearchData = {
   workoutName: string;
