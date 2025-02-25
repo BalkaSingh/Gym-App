@@ -119,14 +119,14 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
 // Create a new workout
 router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { name, exercises } = req.body;
+    const { name, description, exercises } = req.body;
     const userId = req.user?._id;
 
     if (!name || !Array.isArray(exercises)) {
       throw new AppError("Name and exercises are required",400)  
     }
 
-    const newWorkout = new Workout({ name, exercises, user: userId  });
+    const newWorkout = new Workout({ name, description, exercises, user: userId  });
     await newWorkout.save();
 
     res.status(200).json(newWorkout );
@@ -138,11 +138,11 @@ router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => 
 // Update an existing workout
 router.put("/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { name, exercises } = req.body;
+    const { name, description, exercises } = req.body;
     const { id } = req.params;
     const userId = req.user?._id;
 
-    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, exercises, user: userId  }, { new: true });
+    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, description, exercises, user: userId  }, { new: true });
 
     if (!updatedWorkout) {
       throw new AppError("Workout not found",404)

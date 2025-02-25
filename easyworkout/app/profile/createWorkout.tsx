@@ -1,58 +1,117 @@
-import PageHeading from "@/components/ui/PageHeading";
-import { StyleSheet, View, Text } from "react-native";
-import { useSession } from "@/components/auth/ctx";
-import { Image } from 'expo-image';
-import { useStorageState } from "@/hooks/useStorageState";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 import Button from "@/components/ui/Button";
-import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
-import { Redirect, router } from "expo-router";
-import Loading from '@/components/ui/Loading';
-import PlusButton from "@/components/ui/PlusButton";
+import FormInput from "@/components/ui/FormInput";
+import Loading from "@/components/ui/Loading";
+import PageHeading from "@/components/ui/PageHeading";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+import { useSession } from "@/components/auth/ctx";
+import { useState, useCallback } from "react";
+import { useForm } from "react-hook-form";
+import { StyleSheet, View, Text } from "react-native";
+import { useRouter, useFocusEffect } from 'expo-router';
 
+type WorkoutFormData = {
+  name: string;
+  description: string;
+  isPublic: boolean;
+}
 
-export default function CreateWorkoutScreen() {
-    return (
-        <View style={style.container}>
-            <Text style={style.sectionHeading}>Create a Workout</Text>
-            <Container>
-            <Text>Workout creation form will be displayed here.</Text>
-            </Container>
-        </View>
-    );
+export default function LoginScreen() {
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [success, setSuccess] = useState<string>("");
+  const { signIn } = useSession();
+  const router = useRouter();
+
+  const { 
+    control, 
+    handleSubmit, 
+    formState: { errors },
+    reset
+  } = useForm<LoginFormData>({
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  // Clear the form when page is focused to prevent leaks
+  useFocusEffect(
+    useCallback(() => {
+      reset({ username: "", password: "" });
+      setError("");
+      setSuccess("");
+      setLoading(false);
+    }, [])
+  );
+
+  const onSubmit = async (data: LoginFormData): Promise<void> => {
+    setError("");
+    setLoading(true);
+    try {
+      await signIn(data);
+      setSuccess("Login successful");
+      router.replace('/')
+    } catch (error: any) {
+      if (error as Error) {
+        setError(error.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <Loading size="large" color="#000000"/>
+  }
+
+  return (
+    <Container>
+      <View style={style.loginContainer}>
+        <PageHeading text="Login"/>
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Enter username"
+          name="username"
+          secureTextEntry={false}
+        />
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Enter password"
+          name="password"
+          secureTextEntry={true}
+        />
+        <Button text="Login" onPress={handleSubmit(onSubmit)} />
+        { errors.username && <ErrorMessage message="Username is required"/> }
+        { errors.password && <ErrorMessage message="Username is required"/> }
+        { error && <ErrorMessage message={error}/> } 
+        { success && <SuccessMessage message="Successfully logged in user"/>}
+        <Text
+          style={style.text}
+          onPress={() => {
+            router.replace('/register')
+          }}>
+          Don't have an account yet? <Text style={{color: "blue"}}>Register</Text>
+        </Text>
+      </View>
+    </Container>
+  );
 }
 
 const style = StyleSheet.create({
-    container: {
-      width: '100%',
-      height: '100%',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 50
-    },
-    profile: {
-      display: 'flex',
-      width: '100%',
-      paddingBottom: 40,
-      gap: 10,
-      
-    },
-    profileInfo: {
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      
-    },
-    username: {
-      display: 'flex',
-      fontSize: 25,
-      fontWeight: 'bold',
-    },
-    sectionHeading: {
-      display: 'flex',
-      fontSize: 20,
-      fontWeight: 'bold',
-    }
-})
+  loginContainer: {
+    height: '100%',
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+  },
+  text: {
+    color: "gray",
+    fontSize: 15
+  }
+});

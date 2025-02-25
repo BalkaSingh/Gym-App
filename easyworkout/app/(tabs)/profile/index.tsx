@@ -9,6 +9,7 @@ import Container from "@/components/ui/Container";
 import { Redirect, router } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
+import { navigate } from "expo-router/build/global-state/routing";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -47,7 +48,7 @@ export default function ProfileScreen() {
         <Container>
           <Text>Favorite workouts will be displayed here.</Text>
         </Container>
-        <PlusButton onPress={() => {}} />
+        <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
     </View>
   );
 }
