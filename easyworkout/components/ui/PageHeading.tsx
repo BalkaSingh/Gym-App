@@ -1,8 +1,8 @@
 import { Text, StyleSheet } from "react-native";
 
-export default function PageHeading({ text }: { text: string}) {
+export default function PageHeading({ text, styles }: { text: string, styles?: { color: string } }) {
   return (
-    <Text style={style.heading}>{text}</Text>
+    <Text style={[style.heading, styles]}>{text}</Text>
   );
 }
 
