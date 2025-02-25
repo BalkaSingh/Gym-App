@@ -137,7 +137,7 @@ export default function RegisterScreen() {
           </>
         )}
         { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} /> }
-        { verificationCodeSent && (
+        { verificationCodeSent && !emailIsVerified && (
           <>
             <FormInput 
               control={control}
