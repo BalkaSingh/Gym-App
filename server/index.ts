@@ -40,15 +40,8 @@ app.use("/auth", auth);
 app.use("/user", user);
 app.use(errorHandler);
 
-// static files to server
-app.use(express.static('public'));
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public/index.html"));
 });
-
-app.get("/confirm-email", (req, res) => {
-    res.sendFile(path.join(__dirname, "public/confirm-email.html"));
-});
-
 
 export {app, containerClient, blobPublicUrl, transport};

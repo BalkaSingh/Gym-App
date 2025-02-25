@@ -1,6 +1,6 @@
 import { NextFunction, Router } from "express";
 import User from "../models/user";
-import jwt from "jsonwebtoken";
+import jwt, { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
 import "dotenv/config";
 import bcrypt from "bcrypt";
 import { AppError } from "../middleware/error.middleware";
@@ -8,6 +8,7 @@ import { Request, Response } from "express";
 import { IUser } from "../models/user";
 import { transport } from "..";
 import VerifCode from "../models/VerifCode";
+import path from "path";
 
 // this is to add the user to the request object
 export interface AuthRequest extends Request {
@@ -151,6 +152,71 @@ router.post('/signin', async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+});
+
+router.post('/reset-password-email', async (req, res, next) => {
+  const { email } = req.body;
+  try {
+    if (!email) {
+      throw new AppError('Email is required', 400);
+    }
+    const user = await User.findOne({ email: email });
+    if (!user) {
+      throw new AppError('Email not found', 404);
+    }
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET as string, { expiresIn: "15min" });
+    const resetLink = `http://localhost:8080/auth/reset-password-page?token=${token}`; // change to azure when in prod
+    await transport.sendMail({
+      from: process.env.EMAIL,
+      to: email,
+      subject: 'EasyWorkout password reset request',
+      html: `
+        <h1>Password reset request</h1>
+        <p>The following link is good for 15 minutes, click it to reset your password</p>
+        <a href=${resetLink}>${resetLink}</a>
+      `
+    });
+    res.status(200).json({ message: "Sent password reset email" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/reset-password-page', async (req, res, next) => {
+  const { token } = req.query;
+  try {
+    if (!token) {
+      throw new AppError("Missing token", 400);
+    }
+    jwt.verify(token as string, process.env.JWT_SECRET as string);
+    res.sendFile(path.resolve(__dirname, '..', 'public', 'reset-password.html'));
+  } catch (error) {
+    if (error as TokenExpiredError) {
+      next(new AppError("Password reset session expired, please get another link", 401));
+    } else {
+      next(error);
+    }
+  }
+});
+
+router.post("/reset-password-page", async (req, res, next) => {
+  try {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) throw new AppError("Missing fields", 400);
+    const decoded = jwt.verify(token, String(process.env.JWT_SECRET)) as { userId: string };
+    if (!decoded) throw new AppError("Invalid token", 401);
+    const user = await User.findById(decoded.userId);
+    if (!user) throw new AppError("User not found", 404);
+    user.password = newPassword;
+    await user.save();
+    res.status(200).json({ message: "password reset was successful" });
+  } catch (error) {
+    if (error as TokenExpiredError) {
+      next(new AppError("Password reset session expired, please get another link", 401));
+    } else {
+      next(error);
+    }
   }
 });
 
