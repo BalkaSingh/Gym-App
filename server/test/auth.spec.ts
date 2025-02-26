@@ -8,7 +8,7 @@ import {app, transport} from "../index";
 import User from "../models/user";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { TokenExpiredError } from "jsonwebtoken";
 import VerifCode from "../models/VerifCode";
 
 describe("POST /auth/register", () => {
@@ -264,4 +264,56 @@ describe("POST reset-password-email", () => {
     expect(response.body.message).to.eq("Sent password reset email");
     sinon.assert.calledOnce(e);
   });
-})
+});
+
+describe("POST reset-password-page", async () => {
+  afterEach(() => {
+    sinon.restore();
+  })
+  it("Should return 400 if token or new password is missing", async () => {
+    const response = await supertest(app).post("/auth/reset-password-page");
+    expect(response.status).to.eq(400);
+    expect(response.body.message).to.eq("Missing token or new password");
+  });
+
+  it("Should return 401 if token is not valid", async () => {
+    sinon.stub(jwt, "verify").returns(undefined);
+    const response = await supertest(app).
+      post("/auth/reset-password-page").
+      send({ newPassword: "np", token: "token" });
+    expect(response.status).to.eq(401);
+    expect(response.body.message).to.eq("Invalid token");
+  });
+
+  it("Should return 401 if token is expired", async () => {
+    sinon.stub(jwt, "verify").throws(new TokenExpiredError("jwt expired", new Date()));
+    const response = await supertest(app).
+      post("/auth/reset-password-page").
+      send({ newPassword: "np", token: "token" });
+    expect(response.status).to.eq(401);
+    expect(response.body.message).to.eq("Password reset session expired, please get another link");
+  });
+
+  it("Should return 404 if user is not found", async () => {
+    sinon.stub(jwt, "verify").returns({ userId: "abc123" } as any);
+    sinon.stub(User, "findById").resolves(null);
+    const response = await supertest(app)
+      .post("/auth/reset-password-page")
+      .send({ newPassword: "np", token: "validToken" });
+    expect(response.status).to.eq(404);
+    expect(response.body.message).to.eq("User not found");
+  });
+
+  it("Should reset the password", async () => {
+    const user = { id: "userId", password: "oldPassword", save: sinon.stub().resolves() };
+    sinon.stub(jwt, "verify").returns({ userId: user.id} as any);
+    sinon.stub(User, "findById").resolves(user);
+    const response = await supertest(app)
+      .post("/auth/reset-password-page")
+      .send({ newPassword: "newSecurePassword", token: "validToken" });
+      console.log(response)
+    expect(response.status).to.eq(200);
+    expect(response.body.message).to.eq("password reset was successful");
+    sinon.assert.calledOnce(user.save);
+  });
+});

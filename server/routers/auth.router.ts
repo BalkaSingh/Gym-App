@@ -192,7 +192,7 @@ router.get('/reset-password-page', async (req, res, next) => {
     jwt.verify(token as string, process.env.JWT_SECRET as string);
     res.sendFile(path.resolve(__dirname, '..', 'public', 'reset-password.html'));
   } catch (error) {
-    if (error as TokenExpiredError) {
+    if (error instanceof TokenExpiredError) {
       next(new AppError("Password reset session expired, please get another link", 401));
     } else {
       next(error);
@@ -203,7 +203,8 @@ router.get('/reset-password-page', async (req, res, next) => {
 router.post("/reset-password-page", async (req, res, next) => {
   try {
     const { token, newPassword } = req.body;
-    if (!token || !newPassword) throw new AppError("Missing token or new password", 400);
+    if (!token || !newPassword) 
+      throw new AppError("Missing token or new password", 400);
 
     const decoded = jwt.verify(token, String(process.env.JWT_SECRET)) as { userId: string };
     if (!decoded) throw new AppError("Invalid token", 401);
@@ -216,11 +217,15 @@ router.post("/reset-password-page", async (req, res, next) => {
     
     res.status(200).json({ message: "password reset was successful" });
   } catch (error) {
-    if (error as TokenExpiredError) {
+    if (error instanceof TokenExpiredError) {
       next(new AppError("Password reset session expired, please get another link", 401));
-    } else {
+      return;
+    } 
+    if (error instanceof AppError) {
       next(error);
+      return;
     }
+    next(error);
   }
 });
 
