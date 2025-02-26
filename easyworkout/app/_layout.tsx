@@ -45,6 +45,12 @@ export default function RootLayout() {
               title: 'Create Workout',
           }} />
           <Stack.Screen 
+            name="workouts/workout" 
+            options={{ 
+              presentation: 'modal',
+              title: 'Workout Details',
+          }} />
+          <Stack.Screen 
             name="+not-found" 
             options={{
             presentation: 'modal',
