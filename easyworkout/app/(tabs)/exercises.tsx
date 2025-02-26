@@ -165,7 +165,7 @@ export default function Exercises() {
           options={equipmentsOptions} 
         />
 
-        <Button text="Search by name" onPress={handleSubmit(onSearch)}/>
+        <Button text="Search" onPress={handleSubmit(onSearch)}/>
 
         <View style={style.individualExercisesContainer}>
           {
