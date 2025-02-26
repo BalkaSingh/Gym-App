@@ -178,3 +178,57 @@ describe("POST /generate-email-verification-code", () => {
     sinon.assert.calledOnce(e);
   });
 });
+
+describe("POST /verify-email-verification-code", () => {
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  it("Should return 400 if email or code is missing", async () => {
+    const response = await supertest(app).post("/auth/verify-email-verification-code");
+    expect(response.status).to.eq(400);
+    expect(response.body.message).to.eq("Missing email or code");
+  });
+
+  it("Should return 404 if email has no verification code", async () => {
+    sinon.stub(VerifCode, "findOne").resolves(null);
+    const response = await supertest(app)
+      .post("/auth/verify-email-verification-code")
+      .send({ email: "email", code: 4044 });
+    expect(response.status).to.eq(404);
+    expect(response.body.message).to.eq("No code available for email email");
+  });
+
+  it("Should return 401 if verification code is expired and deletes the code", async () => {
+    sinon.stub(VerifCode, "findOne").resolves({ expiry: new Date() });
+    const c = sinon.stub(VerifCode, "findByIdAndDelete").resolves();
+    const response = await supertest(app)
+      .post("/auth/verify-email-verification-code")
+      .send({ email: "email", code: 4044 });
+    expect(response.status).to.eq(401);
+    expect(response.body.message).to.eq("Verification code is expired");
+    sinon.assert.calledOnce(c);
+  });
+
+  it("Should return 400 if code is wrong", async () => {
+    const date = new Date();
+    sinon.stub(VerifCode, "findOne").resolves({ code: 3, expiry: new Date(date.getTime() + 60 * 60 * 1000) });
+    const response = await supertest(app)
+      .post("/auth/verify-email-verification-code")
+      .send({ email: "email", code: 4044 });
+    expect(response.status).to.eq(400);
+    expect(response.body.message).to.eq("Verification code is not valid");
+  });
+
+  it("Should validate an email", async () => {
+    const date = new Date();
+    sinon.stub(VerifCode, "findOne").resolves({ code: 4044, expiry: new Date(date.getTime() + 60 * 60 * 1000) });
+    const c = sinon.stub(VerifCode, "findByIdAndDelete").resolves();
+    const response = await supertest(app)
+      .post("/auth/verify-email-verification-code")
+      .send({ email: "email", code: 4044 });
+    expect(response.status).to.eq(200);
+    expect(response.body.message).to.eq("email validation was successful");
+    sinon.assert.calledOnce(c);
+  });
+});

@@ -203,13 +203,17 @@ router.get('/reset-password-page', async (req, res, next) => {
 router.post("/reset-password-page", async (req, res, next) => {
   try {
     const { token, newPassword } = req.body;
-    if (!token || !newPassword) throw new AppError("Missing fields", 400);
+    if (!token || !newPassword) throw new AppError("Missing token or new password", 400);
+
     const decoded = jwt.verify(token, String(process.env.JWT_SECRET)) as { userId: string };
     if (!decoded) throw new AppError("Invalid token", 401);
+    
     const user = await User.findById(decoded.userId);
     if (!user) throw new AppError("User not found", 404);
+    
     user.password = newPassword;
     await user.save();
+    
     res.status(200).json({ message: "password reset was successful" });
   } catch (error) {
     if (error as TokenExpiredError) {
