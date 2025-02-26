@@ -232,3 +232,36 @@ describe("POST /verify-email-verification-code", () => {
     sinon.assert.calledOnce(c);
   });
 });
+
+describe("POST reset-password-email", () => {
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  it("Should return 400 if email is missing", async () => {
+    const response = await supertest(app).post("/auth/reset-password-email");
+    expect(response.status).to.eq(400);
+    expect(response.body.message).to.eq("Email is required");
+  });
+
+  it("Should return 404 if email is not found", async () => {
+    sinon.stub(User, "findOne").resolves(null);
+    const response = await supertest(app)
+      .post("/auth/reset-password-email")
+      .send({ email: "email" });
+    expect(response.status).to.eq(404);
+    expect(response.body.message).to.eq("Email not found");
+  });
+
+  it("Should send email link", async () => {
+    sinon.stub(User, "findOne").resolves({});
+    sinon.stub(jwt, "sign").resolves("token");
+    const e = sinon.stub(transport, "sendMail").resolves();
+    const response = await supertest(app)
+      .post("/auth/reset-password-email")
+      .send({ email: "email" });
+    expect(response.status).to.eq(200);
+    expect(response.body.message).to.eq("Sent password reset email");
+    sinon.assert.calledOnce(e);
+  });
+})
