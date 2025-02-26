@@ -82,13 +82,6 @@ export default function TabLayout() {
             key={"profile"}
           />,
           <Tabs.Screen
-            name="profile/edit"
-            options={{
-              href: null,
-            }}
-            key={"profileEdit"}
-          />,
-          <Tabs.Screen
             name="login"
             options={{
               href: null,
@@ -139,13 +132,6 @@ export default function TabLayout() {
               href: null,
             }}
             key={"profile"}
-          />,
-          <Tabs.Screen
-            name="profile/edit"
-            options={{
-              href: null,
-            }}
-            key={"profileEdit"}
           />,
           <Tabs.Screen
             name="login"

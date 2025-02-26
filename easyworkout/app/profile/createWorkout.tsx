@@ -1,0 +1,159 @@
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import Button from "@/components/ui/Button";
+import Container from "@/components/ui/Container";
+import FormInput from "@/components/ui/FormInput";
+import Loading from "@/components/ui/Loading";
+import PageHeading from "@/components/ui/PageHeading";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+import { useSession } from "@/components/auth/ctx";
+import { useState, useCallback } from "react";
+import { Controller, set, useForm } from "react-hook-form";
+import { StyleSheet, View, Text, Switch } from "react-native";
+import { useRouter, useFocusEffect } from 'expo-router';
+import { API_HOST } from "@/api.config";
+import DescriptionInput from "@/components/ui/DescriptionInput";
+
+type CreateWorkoutFormData = {
+  name: string;
+  description: string;
+  isPublic: boolean;
+}
+
+export default function CreateWorkoutScreen() {
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [success, setSuccess] = useState<string>("");
+  const router = useRouter();
+  const { session } = useSession();
+
+  const { 
+    control, 
+    handleSubmit, 
+    formState: { errors },
+    reset
+  } = useForm<CreateWorkoutFormData>({
+    defaultValues: {
+      name: "",
+      description: "",
+      isPublic: true,
+    },
+  });
+
+  // Clear the form when page is focused so that it is fresh every time
+  useFocusEffect(
+    useCallback(() => {
+      reset({ name: "", description: "", isPublic: true, });
+      setError("");
+      setSuccess("");
+      setLoading(false);
+    }, [])
+  );
+
+  const onSubmit = async (data: CreateWorkoutFormData): Promise<void> => {
+    setError("");
+    setLoading(true);
+    try {
+      // add empty exercises array to the data
+      const dataWithExercises = { ...data, exercises: [] };
+      console.log(dataWithExercises);
+      // Create the workout
+      const response = await fetch(`${API_HOST}/api/workouts/`, {
+        method: "POST",
+        body: JSON.stringify(dataWithExercises),
+        headers: {
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
+        }
+      });
+      const json = await response.json();
+      
+      if (response.status === 201) {
+        setSuccess("Workout created successfully");
+      }
+      else {
+        setError(json.message);
+      }
+
+      // TODO: When the workout page is created, redirect to it 
+      // similar to how Spotify redirects you to the playlist page after creating a playlist
+    } catch (error: any) {
+      if (error as Error) {
+        setError(error.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <Loading size="large" color="#000000"/>
+  }
+
+  return (
+    <Container>
+      <View style={style.loginContainer}>
+        <PageHeading text="Create Workout"/>
+        <FormInput 
+          control={control}
+          rules={{ required: true }}
+          placeholder="Name"
+          name="name"
+          secureTextEntry={false}
+        />
+        <DescriptionInput 
+          control={control}
+          rules={{ required: false }}
+          placeholder="Description"
+          name="description"
+          secureTextEntry={false}
+        />
+        <View style={style.switchContainer}>
+          <Text style={style.switchText}>Public</Text>
+          <Controller
+            control={control}
+            name="isPublic"
+            render={({ field: { value, onChange } }) => (
+              <Switch
+                value={value}
+                onValueChange={(val) => onChange(val)}
+                thumbColor={value ? "blue" : "red"}
+                trackColor={{ false: "gray", true: "gray" }}
+              />
+            )}
+          />
+        </View>
+        <Button text="Create" onPress={handleSubmit(onSubmit)} />
+        { errors.name && <ErrorMessage message="Name is required"/> }
+        { error && <ErrorMessage message={error}/> } 
+        { success && <SuccessMessage message="Successfully created workout"/>}
+      </View>
+    </Container>
+  );
+}
+
+const style = StyleSheet.create({
+  loginContainer: {
+    height: '100%',
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+  },
+  text: {
+    color: "gray",
+    fontSize: 15
+  },
+  switchContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    width: '100%',
+    gap: 10,
+  },
+  switchText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  }
+});
