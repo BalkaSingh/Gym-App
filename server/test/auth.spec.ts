@@ -4,11 +4,12 @@ import { expect } from "chai";
 import sinon from "sinon";
 import supertest  from "supertest";
 import { describe, it } from "mocha";
-import {app} from "../index";
+import {app, transport} from "../index";
 import User from "../models/user";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import VerifCode from "../models/VerifCode";
 
 describe("POST /auth/register", () => {
   it("Should return 400 if user already exists", async () => {
@@ -126,5 +127,54 @@ describe("POST /auth/signin", () => {
     expect(response.body).to.haveOwnProperty("token");
     expect(response.body.data.user).to.haveOwnProperty("username");
     sinon.restore();
+  });
+});
+
+describe("POST /generate-email-verification-code", () => {
+  afterEach(() => {
+    sinon.restore();
+  })
+
+  it("Should return 400 if email is not present", async () => {
+    const response = await supertest(app).post("/auth/generate-email-verification-code");
+    expect(response.status).to.eq(400);
+    expect(response.body.message).to.eq("Email is required");
+  });
+
+  it("Should return 400 if email or username is already taken", async () => {
+    sinon.stub(User, "findOne").resolves({});
+    const response = await supertest(app)
+      .post("/auth/generate-email-verification-code")
+      .send({ email: "email", username: "username" });
+    expect(response.status).to.eq(400);
+    expect(response.body.message).to.eq("Username or email is already taken");
+  });
+
+  it("Should create verifification code if email doesn't have one, and sends email", async () => {
+    sinon.stub(User, "findOne").resolves(undefined);
+    sinon.stub(VerifCode, "findOne").resolves(undefined);
+    const c = sinon.stub(VerifCode, "create").resolves({ code: 1234, email: "email", expiry: new Date() } as any);
+    const e = sinon.stub(transport, "sendMail").resolves();
+    const response = await supertest(app)
+      .post("/auth/generate-email-verification-code")
+      .send({ email: "email", username: "username" });
+    expect(response.status).to.eq(200);
+    expect(response.body.message).to.eq("email has been sent");
+    sinon.assert.calledOnce(c);
+    sinon.assert.calledOnce(e);
+  });
+
+  it("Should update verifification code if email has one, and sends email", async () => {
+    sinon.stub(User, "findOne").resolves(undefined);
+    sinon.stub(VerifCode, "findOne").resolves({});
+    const c = sinon.stub(VerifCode, "updateOne").resolves();
+    const e = sinon.stub(transport, "sendMail").resolves();
+    const response = await supertest(app)
+      .post("/auth/generate-email-verification-code")
+      .send({ email: "email", username: "username" });
+    expect(response.status).to.eq(200);
+    expect(response.body.message).to.eq("email has been sent");
+    sinon.assert.calledOnce(c);
+    sinon.assert.calledOnce(e);
   });
 });
