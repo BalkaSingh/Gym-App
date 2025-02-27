@@ -70,13 +70,13 @@ export default function WorkoutScreen() {
   const workout = mockWorkouts.find((w) => w._id === id);
 
   if (!workout) {
-    return <Text style={styles.errorText}>Workout not found.</Text>;
+    return <Text style={style.errorText}>Workout not found.</Text>;
   }
 
   return <SingleWorkoutPage name={workout.name} exercises={workout.exercises} />;
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
   errorText: {
     fontSize: 18,
     color: "red",

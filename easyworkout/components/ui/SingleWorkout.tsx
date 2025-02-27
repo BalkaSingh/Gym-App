@@ -23,13 +23,13 @@ type SingleWorkoutProps = {
 export default function SingleWorkout({ workout }: SingleWorkoutProps) {
     const router = useRouter();
     return (
-        <View style={styles.workoutItem}>
-        <Text style={styles.workoutName}>{workout.name}</Text>
+        <View style={style.workoutItem}>
+        <Text style={style.workoutName}>{workout.name}</Text>
         <Link href="./index">User: {workout.user}</Link>
         {workout.exercises.map((exercise) => (
             <View key={exercise.exercise._id}>
-                <Text style={styles.exerciseTitle}>{exercise.exercise.title}</Text>
-                <Text style={styles.exerciseDetails}>
+                <Text style={style.exerciseTitle}>{exercise.exercise.title}</Text>
+                <Text style={style.exerciseDetails}>
                     {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
                     {exercise.weight && `, Weight: ${exercise.weight}`}
                 </Text>
@@ -43,7 +43,7 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
     );
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
   workoutName: {
     fontSize: 22,
     fontWeight: "bold",

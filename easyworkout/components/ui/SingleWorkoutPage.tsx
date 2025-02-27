@@ -35,10 +35,10 @@ const openYoutube = async (query: string) => {
 
 export default function SingleWorkoutPage({ name, exercises }: SingleWorkoutProps) {
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{name}</Text>
+    <ScrollView contentContainerStyle={style.container}>
+      <Text style={style.title}>{name}</Text>
       {exercises.map(({ exercise, sets, reps, weight }) => (
-        <View key={exercise._id} style={styles.exerciseContainer}>
+        <View key={exercise._id} style={style.exerciseContainer}>
           <SingleExercise
             title={exercise.title}
             description={exercise.description}
@@ -48,15 +48,15 @@ export default function SingleWorkoutPage({ name, exercises }: SingleWorkoutProp
             level={exercise.level}
             onClick={openYoutube}
           />
-          <Text style={styles.setsReps}>Sets: {sets}, Reps: {reps}</Text>
-          {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}
+          <Text style={style.setsReps}>Sets: {sets}, Reps: {reps}</Text>
+          {weight && <Text style={style.setsReps}>Weight: {weight} lbs</Text>}
         </View>
       ))}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
   container: {
     padding: 20,
     backgroundColor: "#f4f4f4",
