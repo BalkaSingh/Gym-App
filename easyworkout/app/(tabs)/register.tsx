@@ -15,6 +15,7 @@ type RegisterFormData = {
   email: string;
   username: string;
   password: string;
+  retypePassword: string;
   code: string;
 }
 
@@ -32,12 +33,14 @@ export default function RegisterScreen() {
     control, 
     handleSubmit, 
     formState: { errors },
-    reset
+    reset,
+    watch
   } = useForm<RegisterFormData>({
     defaultValues: {
       email: "",
       username: "",
       password: "",
+      retypePassword: "",
       code: ""
     },
   });
@@ -46,12 +49,12 @@ export default function RegisterScreen() {
   // Clear the form when page is focused to prevent leaks
   useFocusEffect(
     useCallback(() => {
-      reset({ username: "", password: "", email: "", code: "" });
+      reset({ username: "", password: "", email: "", code: "", retypePassword: "" });
       setError("");
       setSuccess("");
       setLoading(false);
-      setVerificationCodeSent(false);
-      setEmailIsVerified(false);
+      setVerificationCodeSent(true);
+      setEmailIsVerified(true);
     }, [])
   );
 
@@ -107,7 +110,7 @@ export default function RegisterScreen() {
   if (loading) {
     return <Loading size="large" color="#000000"/>
   }
-
+  
   return (
     <Container>
       <View style={style.registerContainer}>
@@ -137,7 +140,27 @@ export default function RegisterScreen() {
               name="password"
               secureTextEntry={true}
             />
-            <Button text="Register" onPress={handleSubmit(onSubmit)} />
+            <FormInput 
+              control={control}
+              rules={{ 
+                required: true, 
+                validate: (value) => value === watch('password') || "Passwords do not match" 
+              }}
+              placeholder="Retype password"
+              name="retypePassword"
+              secureTextEntry={true}
+            />
+            <Button 
+              text="Register" 
+              onPress={handleSubmit(onSubmit)} 
+              disabled={
+                watch('email') === '' ||
+                watch('username') === '' ||
+                watch('password') === '' || 
+                watch('retypePassword') === '' ||
+                watch('password') !== watch('retypePassword')
+              }
+            />
           </>
         )}
         { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} /> }
