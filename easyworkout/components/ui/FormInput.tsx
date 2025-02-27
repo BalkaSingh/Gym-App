@@ -7,6 +7,7 @@ type FormInputProps = {
   placeholder: string;
   secureTextEntry: boolean
   rules: RegisterOptions
+  enabled?: boolean
 }
 
 export default function FormInput({
@@ -14,7 +15,8 @@ export default function FormInput({
   name, 
   placeholder, 
   secureTextEntry, 
-  rules
+  rules,
+  enabled=true
 }: FormInputProps) {
   return (
     <Controller 
@@ -22,12 +24,13 @@ export default function FormInput({
       rules={rules} 
       render={({ field: { onChange, onBlur, value } }) => (
         <TextInput
-          style={style.input}
+          style={enabled ? style.input : style.disabled}
           placeholder={placeholder}
           onBlur={onBlur}
           secureTextEntry={secureTextEntry}
           onChangeText={onChange}
           value={value}
+          editable={enabled}
         />
       )}
       name={name}
@@ -45,4 +48,13 @@ const style = StyleSheet.create({
     paddingHorizontal: 10,
     marginBottom: 10
   },
+  disabled: {
+    width: '100%',
+    height: 50,
+    backgroundColor: '#d3d3d3',
+    fontSize: 16,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    marginBottom: 10
+  }
 });

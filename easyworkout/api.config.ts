@@ -11,5 +11,4 @@ const getApiHost = () => {
     return "https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net";
 }
 
-
 export const API_HOST = getApiHost();
