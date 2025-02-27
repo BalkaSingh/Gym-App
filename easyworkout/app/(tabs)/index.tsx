@@ -1,6 +1,6 @@
 import PageHeading from "@/components/ui/PageHeading";
 import { Colors } from "@/constants/Colors";
-import { StyleSheet, useColorScheme, View, Text, ScrollView } from "react-native";
+import { StyleSheet, View, Text, ScrollView } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
@@ -27,10 +27,6 @@ export default function HomeScreen() {
   const [type, setType] = useState<string>("");
 
   let page = useRef(1);
-  const colorScheme = useColorScheme();
-
-  const background = colorScheme === "light" ? style.lightTheme : style.darkTheme;
-  const text = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const { 
     control, 
@@ -237,18 +233,6 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     padding: 20,
-  },
-  lightTheme: {
-    backgroundColor: Colors.light.ghostwhite
-  },
-  darkTheme: {
-    backgroundColor: Colors.dark.oxfordblue
-  },
-  lightThemeText: {
-    color: Colors.black
-  },
-  darkThemeText: {
-    color: Colors.white
   },
   workoutsContainer: {
     marginVertical: 25,
