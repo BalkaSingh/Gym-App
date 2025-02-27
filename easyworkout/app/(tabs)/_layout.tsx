@@ -32,6 +32,13 @@ export default function TabLayout() {
       }}>
       { session ? (
         [
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+            }}
+            key="passwordReset"
+          />,
           <Tabs.Screen 
             name="index" 
             options={{ 
@@ -73,13 +80,6 @@ export default function TabLayout() {
               ),
             }}
             key={"profile"}
-          />,
-          <Tabs.Screen
-            name="profile/edit"
-            options={{
-              href: null,
-            }}
-            key={"profileEdit"}
           />,
           <Tabs.Screen
             name="login"
@@ -132,13 +132,6 @@ export default function TabLayout() {
               href: null,
             }}
             key={"profile"}
-          />,
-          <Tabs.Screen
-            name="profile/edit"
-            options={{
-              href: null,
-            }}
-            key={"profileEdit"}
           />,
           <Tabs.Screen
             name="login"

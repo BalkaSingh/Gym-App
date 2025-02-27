@@ -3,12 +3,20 @@ import bcrypt from 'bcrypt';
 import { Document } from 'mongoose';
 
 export interface IUser extends Document {
+    email: string;
     username: string;
     password: string;
     imageUrl?: string;
 }
 
 const UserSchema = new Schema<IUser>({
+    email: {
+        type: String, 
+        unique: [true, 'Email already exists'], 
+        required: [true, 'Email is required'],
+        trim: true,
+        lowercase: true,
+    },
     username: { 
         type: String, 
         unique: [true, 'Username already exists'], 
