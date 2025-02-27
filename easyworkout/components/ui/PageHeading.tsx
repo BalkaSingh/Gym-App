@@ -1,8 +1,13 @@
-import { Text, StyleSheet } from "react-native";
+import { Colors } from "@/constants/Colors";
+import { Text, StyleSheet, useColorScheme } from "react-native";
 
-export default function PageHeading({ text, styles }: { text: string, styles?: { color: string } }) {
+export default function PageHeading({ text }: { text: string }) {
+  const colorScheme = useColorScheme();
+
+  const textColor = colorScheme === "light" ? style.lightText : style.darkText;
+
   return (
-    <Text style={[style.heading, styles]}>{text}</Text>
+    <Text style={[style.heading, textColor]}>{text}</Text>
   );
 }
 
@@ -11,5 +16,11 @@ const style = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
     fontSize: 36
+  },
+  lightText: {
+    color: Colors.light.charcoal
+  },
+  darkText: {
+    color: Colors.dark.platinum
   }
 });
