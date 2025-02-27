@@ -24,7 +24,7 @@ export default function PasswordResetPage() {
     setLoading(true);
     try {
       await sendPasswordResetEmail(data.email);
-      setSuccess("Check your inbox for the passwor reset link")
+      setSuccess("Check your inbox for the password reset link")
     } catch (e) {
       setError((e as Error).message);
     } finally {
