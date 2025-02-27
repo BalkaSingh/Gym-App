@@ -7,7 +7,12 @@ type SingleWorkoutProps = {
   workout: {
     _id: string;
     name: string;
-    user: string;
+    user: {
+      _id: string;
+      username: string;
+      email: string;
+      imageUrl?: string;
+    };
     exercises: {
       exercise: {
         _id: string;
@@ -25,7 +30,7 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
     return (
         <View style={styles.workoutItem}>
         <Text style={styles.workoutName}>{workout.name}</Text>
-        <Link href="./index">User: {workout.user}</Link>
+        <Link href="./index">User: {workout.user.username}</Link>
         {workout.exercises.map((exercise) => (
             <View key={exercise.exercise._id}>
                 <Text style={styles.exerciseTitle}>{exercise.exercise.title}</Text>

@@ -67,6 +67,20 @@ export default function TabLayout() {
             }}
             key={"exercises"}
           />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{ 
+              title: 'My Workouts',
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons 
+                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  color={color} 
+                  size={24} 
+                />
+              ),
+            }}
+            key={"exercises"}
+          />,
           <Tabs.Screen
             name="profile/index"
             options={{
