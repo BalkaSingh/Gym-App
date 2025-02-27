@@ -95,6 +95,13 @@ export default function TabLayout() {
             }}
             key={"register"}
           />,
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+            }}
+            key={"passwordReset"}
+          />,
         ]
       ) : (
         [
@@ -153,6 +160,13 @@ export default function TabLayout() {
               href: null,
             }}
             key={"register"}
+          />,
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+            }}
+            key={"passwordReset"}
           />,
         ]
       )}
