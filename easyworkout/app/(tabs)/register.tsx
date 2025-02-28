@@ -53,8 +53,8 @@ export default function RegisterScreen() {
       setError("");
       setSuccess("");
       setLoading(false);
-      setVerificationCodeSent(true);
-      setEmailIsVerified(true);
+      setVerificationCodeSent(false);
+      setEmailIsVerified(false);
     }, [])
   );
 
@@ -117,7 +117,14 @@ export default function RegisterScreen() {
         <PageHeading text="Register"/>
         <FormInput
           control={control}
-          rules={{ required: true }}
+          rules={{ 
+            required: true,
+            pattern: {
+              // regex for email validation found online
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: "Invalid email address"
+            }
+          }}
           placeholder="Enter your email"
           name="email"
           secureTextEntry={false}
@@ -174,10 +181,12 @@ export default function RegisterScreen() {
               secureTextEntry={false}
             />
             <Button text="Validate Code" onPress={handleSubmit(validateEmailCode)}/>
+            
           </>
         )}
         { errors.username && <ErrorMessage message="Username is required" /> }
         { errors.password && <ErrorMessage message="Password is required" /> }
+        { errors.email && <ErrorMessage message={errors.email.message || "Email is required"} /> }
         { error && <ErrorMessage message={error} /> } 
         { success && <SuccessMessage message={success}/>}
         <Text
