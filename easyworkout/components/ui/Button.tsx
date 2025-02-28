@@ -3,12 +3,13 @@ import { StyleSheet, TouchableOpacity, Text } from "react-native";
 
 type ButtonProps = {
   text: string;
-  onPress: () => void; 
+  onPress: () => void;
+  disabled?: boolean;
 }
 
-export default function Button({text, onPress}: ButtonProps) {
+export default function Button({text, onPress, disabled=false}: ButtonProps) {
   return (
-    <TouchableOpacity style={style.submit} onPress={onPress}>
+    <TouchableOpacity style={disabled ? style.disabled : style.submit} onPress={onPress} disabled={disabled}>
       <Text style={style.login}>{text}</Text>
     </TouchableOpacity>
   );
@@ -19,6 +20,17 @@ const style = StyleSheet.create({
     width: '100%',
     height: 40,
     backgroundColor: 'blue',
+    color: 'white',
+    borderRadius: 10,
+    textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: {
+    width: '100%',
+    height: 40,
+    backgroundColor: 'gray',
     color: 'white',
     borderRadius: 10,
     textAlign: 'center',
