@@ -32,6 +32,7 @@ export default function SingleExercise({
   );
 }
 
+// TODO: fix the dark theme
 const style = StyleSheet.create({
   exerciseCard: {
     padding: 20,
