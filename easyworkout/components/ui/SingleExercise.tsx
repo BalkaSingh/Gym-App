@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useColorScheme } from "react-native";
 import Button from "./Button";
+import { Colors } from "@/constants/Colors";
 
 type SingleExerciseProps = {
   title: string;
@@ -14,8 +15,12 @@ type SingleExerciseProps = {
 export default function SingleExercise({
   title, description, type, bodyPart, equipment, level, onClick
 }: SingleExerciseProps) {
+  const colorScheme = useColorScheme();
+
+  const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+
   return (
-    <View style={style.exerciseCard}>
+    <View style={[style.exerciseCard, exerciseTheme]}>
       <Text style={style.exerciseTitle}>{title}</Text>
       <Text style={style.exerciseDescription}>{description}</Text>
       <Text style={style.exerciseInfo}>Type: {type}</Text>
@@ -29,7 +34,6 @@ export default function SingleExercise({
 
 const style = StyleSheet.create({
   exerciseCard: {
-    backgroundColor: '#007bff',
     padding: 20,
     borderRadius: 12,
     width: '100%',
@@ -42,17 +46,25 @@ const style = StyleSheet.create({
   exerciseTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: 'white',
+    color: 'black',
     marginBottom: 6
   },
   exerciseDescription: {
     fontSize: 14,
-    color: 'white',
+    color: 'black',
     marginTop: 6,
   },
   exerciseInfo: {
     fontSize: 14,
-    color: 'white',
+    color: 'black',
     marginBottom: 6,
   },
+  lightTheme: {
+    backgroundColor: Colors.light.lightblue,
+    boxShadow: "0px 0px 10px black"
+  },
+  darkTheme: {
+    backgroundColor: Colors.dark.orange,
+    boxShadow: "0px 0px 10px black"
+  }
 });
