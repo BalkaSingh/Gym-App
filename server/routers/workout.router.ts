@@ -82,6 +82,26 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
   }
 });
 
+
+// GET a random public workout
+router.get("/public/random", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const randomWorkout = await Workout.aggregate([
+      { $match: { isPublic: true } },
+      { $sample: { size: 1 } }
+    ]);
+
+    if (!randomWorkout.length || randomWorkout.length == 0) {
+      throw new AppError("No public workouts found", 404);
+    }
+
+    res.status(200).json(randomWorkout[0]);
+  } catch (error) {
+    next(error);
+  }
+});
+
+
 // protect is here, anything above is open
 router.use(protect);
 

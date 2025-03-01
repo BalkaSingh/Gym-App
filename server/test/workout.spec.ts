@@ -250,4 +250,39 @@ describe("Workouts api", () => {
       .set('Authorization', `Bearer token`);
     expect(response.status).to.equal(200);
   });
+
+  it("Should return a random public workout", async () => {
+    const publicWorkoutMock = {
+      _id: "random123",
+      name: "Full Body",
+      isPublic: true,
+      exercises: [
+        {
+          exercise: new mongoose.Types.ObjectId(),
+          sets: 4,
+          reps: 12,
+          weight: 50
+        }
+      ]
+    };
+    
+    workoutAggregateStub.resolves([publicWorkoutMock]);
+    
+    const response = await supertest(app).get("/api/workouts/public/random");
+    
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("object");
+    expect(response.body).to.have.property("name", "Full Body");
+    expect(response.body).to.have.property("isPublic", true);
+    expect(response.body.exercises).to.be.an("array").that.has.length(1);
+  });
+
+  it('should return 404 if no workouts are available', async () => {
+    workoutAggregateStub.resolves([]);
+    const response = await supertest(app).get('/api/workouts/public/random');
+    
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("No public workouts found");
+  });
+
 });
