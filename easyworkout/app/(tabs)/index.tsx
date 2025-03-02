@@ -194,18 +194,20 @@ export default function HomeScreen() {
             rules={{}}
           />
           
-          <DropDown 
-            dropDownLabel="Pick a body part"
-            value={bodyPart} 
-            setValue={setBodyPart} 
-            options={bodyPartsOptions} 
-          />
-          <DropDown 
-            dropDownLabel="Pick a type"
-            value={type} 
-            setValue={setType} 
-            options={typesOptions} 
-          />
+          <View style={style.filters}>
+            <DropDown 
+              dropDownLabel="Body Part"
+              value={bodyPart} 
+              setValue={setBodyPart} 
+              options={bodyPartsOptions}
+            />
+            <DropDown 
+              dropDownLabel="Type"
+              value={type} 
+              setValue={setType} 
+              options={typesOptions} 
+            />
+          </View>
 
           <Button text="Search" onPress={handleSubmit(onSearch)} />
 
@@ -236,6 +238,11 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     padding: 20,
+  },
+  filters : {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: '10px'
   },
   workoutsContainer: {
     marginVertical: 25,
