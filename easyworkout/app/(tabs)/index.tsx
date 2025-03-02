@@ -182,46 +182,44 @@ export default function HomeScreen() {
   }
 
   return (
-    <Container>
-      <ScrollView contentContainerStyle={style.scrollContainer}> 
-        <View style={style.container}>
-          <PageHeading text="Workouts" />
-          <FormInput
-            control={control}
-            name="workoutName"
-            placeholder="Enter workout name"
-            secureTextEntry={false}
-            rules={{}}
+    <Container> 
+      <View style={style.container}>
+        <PageHeading text="Workouts" />
+        <FormInput
+          control={control}
+          name="workoutName"
+          placeholder="Enter workout name"
+          secureTextEntry={false}
+          rules={{}}
+        />
+        
+        <View style={style.filters}>
+          <DropDown 
+            dropDownLabel="Body Part"
+            value={bodyPart} 
+            setValue={setBodyPart} 
+            options={bodyPartsOptions}
           />
-          
-          <View style={style.filters}>
-            <DropDown 
-              dropDownLabel="Body Part"
-              value={bodyPart} 
-              setValue={setBodyPart} 
-              options={bodyPartsOptions}
-            />
-            <DropDown 
-              dropDownLabel="Type"
-              value={type} 
-              setValue={setType} 
-              options={typesOptions} 
-            />
-          </View>
-
-          <Button text="Search" onPress={handleSubmit(onSearch)} />
-
-          {error && <Text style={style.errorText}>{error}</Text>}
-
-          <View style={style.workoutsContainer}>
-            {mockWorkouts.map((workout) => (
-              <SingleWorkout key={workout._id} workout={workout} />
-            ))}
-          </View>
-
-          <Button text="Load more" onPress={handleSubmit(loadMore)} />
+          <DropDown 
+            dropDownLabel="Type"
+            value={type} 
+            setValue={setType} 
+            options={typesOptions} 
+          />
         </View>
-      </ScrollView>
+
+        <Button text="Search" onPress={handleSubmit(onSearch)} />
+
+        {error && <Text style={style.errorText}>{error}</Text>}
+
+        <View style={style.workoutsContainer}>
+          {mockWorkouts.map((workout) => (
+            <SingleWorkout key={workout._id} workout={workout} />
+          ))}
+        </View>
+
+        <Button text="Load more" onPress={handleSubmit(loadMore)} />
+      </View>
     </Container>
   );
 }
