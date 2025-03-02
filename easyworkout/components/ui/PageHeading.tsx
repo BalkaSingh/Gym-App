@@ -18,7 +18,7 @@ const style = StyleSheet.create({
     fontSize: 36
   },
   lightText: {
-    color: Colors.light.charcoal
+    color: Colors.black
   },
   darkText: {
     color: Colors.dark.platinum
