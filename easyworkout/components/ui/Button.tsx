@@ -31,14 +31,15 @@ const style = StyleSheet.create({
     justifyContent: 'center',
   },
   login: {
-    fontSize: 15
+    fontSize: 15,
+    fontWeight: 'bold'
   },
   error: {
     color: 'red',
     fontSize: 15
   },
   lightThemeContainer: {
-    backgroundColor: Colors.light.paynegrey
+    backgroundColor: Colors.light.button
   },
   darkThemeContainer: {
     backgroundColor: Colors.dark.orange
