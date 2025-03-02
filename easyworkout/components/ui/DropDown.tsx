@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { Text, View, StyleSheet, useColorScheme } from 'react-native';
+import { Colors } from '@/constants/Colors';
 
 export type DropDownItem = {
   label: string;
@@ -19,7 +20,7 @@ export default function DropDown({ value, setValue, options, dropDownLabel }: Dr
 
   const colorScheme = useColorScheme();
 
-  const drobDownTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const dropDownTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
 
   return (
     <View style={style.container}>
@@ -31,8 +32,8 @@ export default function DropDown({ value, setValue, options, dropDownLabel }: Dr
         setOpen={setOpen}
         setValue={setValue}
         dropDownDirection="TOP"
-        style={style.dropdown}
-        dropDownContainerStyle={style.dropdownContainer}
+        style={[style.dropdown, dropDownTheme]}
+        dropDownContainerStyle={[style.dropdownContainer, dropDownTheme]}
         textStyle={style.text}
         labelStyle={style.labelStyle}
         placeholderStyle={style.placeholder}
@@ -50,22 +51,21 @@ const style = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 6,
     color: '#333',
+    textAlign: 'center'
   },
   dropdown: {
     backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#007bff',
+    borderWidth: 2,
     borderRadius: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 10
   },
   dropdownContainer: {
     backgroundColor: '#f8f9fa',
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#007bff',
+    borderWidth: 2
   },
   lightTheme: {
-
+    borderColor: Colors.light.tint,
   },
   darkTheme: {
 
@@ -76,8 +76,7 @@ const style = StyleSheet.create({
   },
   labelStyle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#007bff',
+    fontWeight: '600'
   },
   placeholder: {
     color: '#888',
