@@ -24,7 +24,7 @@ const style = StyleSheet.create({
     paddingHorizontal: 25
   },
   lightTheme: {
-    backgroundColor: Colors.light.ghostwhite
+    backgroundColor: Colors.white
   },
   darkTheme: {
     backgroundColor: Colors.dark.oxfordblue
