@@ -11,6 +11,7 @@ import Loading from "@/components/ui/Loading";
 // import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import {Workout} from "@/constants/Workout";
+import Container from "@/components/ui/Container";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -181,43 +182,45 @@ export default function HomeScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={style.scrollContainer}> 
-      <View style={style.container}>
-        <PageHeading text="Workouts" />
-        <FormInput
-          control={control}
-          name="workoutName"
-          placeholder="Enter workout name"
-          secureTextEntry={false}
-          rules={{}}
-        />
-        
-        <DropDown 
-          dropDownLabel="Pick a body part"
-          value={bodyPart} 
-          setValue={setBodyPart} 
-          options={bodyPartsOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick a type"
-          value={type} 
-          setValue={setType} 
-          options={typesOptions} 
-        />
+    <Container>
+      <ScrollView contentContainerStyle={style.scrollContainer}> 
+        <View style={style.container}>
+          <PageHeading text="Workouts" />
+          <FormInput
+            control={control}
+            name="workoutName"
+            placeholder="Enter workout name"
+            secureTextEntry={false}
+            rules={{}}
+          />
+          
+          <DropDown 
+            dropDownLabel="Pick a body part"
+            value={bodyPart} 
+            setValue={setBodyPart} 
+            options={bodyPartsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a type"
+            value={type} 
+            setValue={setType} 
+            options={typesOptions} 
+          />
 
-        <Button text="Search" onPress={handleSubmit(onSearch)} />
+          <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        {error && <Text style={style.errorText}>{error}</Text>}
+          {error && <Text style={style.errorText}>{error}</Text>}
 
-        <View style={style.workoutsContainer}>
-          {mockWorkouts.map((workout) => (
-            <SingleWorkout key={workout._id} workout={workout} />
-          ))}
+          <View style={style.workoutsContainer}>
+            {mockWorkouts.map((workout) => (
+              <SingleWorkout key={workout._id} workout={workout} />
+            ))}
+          </View>
+
+          <Button text="Load more" onPress={handleSubmit(loadMore)} />
         </View>
-
-        <Button text="Load more" onPress={handleSubmit(loadMore)} />
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </Container>
   );
 }
 
