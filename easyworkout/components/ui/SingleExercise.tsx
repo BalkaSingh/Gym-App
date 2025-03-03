@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, useColorScheme } from "react-native";
-import Button from "./Button";
 import { Colors } from "@/constants/Colors";
+import ReverseButton from "./ReverseButton";
 
 type SingleExerciseProps = {
   title: string;
@@ -9,25 +9,47 @@ type SingleExerciseProps = {
   bodyPart:string;
   equipment: string;
   level: string;
+  sets?: number;
+  reps?: number;
+  weight?: number;
   onClick: (query: string) => void
 }
 
 export default function SingleExercise({
-  title, description, type, bodyPart, equipment, level, onClick
+  title, description, type, bodyPart, equipment, level, sets, reps, weight, onClick
 }: SingleExerciseProps) {
   const colorScheme = useColorScheme();
 
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  let levelColor = "";
+  let weightText = "";
+
+  if (level === "Beginner") levelColor = Colors.green
+  else if (level === "Intermediate") levelColor = Colors.yellow
+  else levelColor = Colors.red
+
+  if (weight) weightText = `| ${weight} lbs`;
 
   return (
     <View style={[style.exerciseCard, exerciseTheme]}>
-      <Text style={style.exerciseTitle}>{title}</Text>
+      <View style={style.topRow}>
+        <Text style={style.exerciseTitle}>{title}</Text>
+        <View style={[style.level, { backgroundColor: levelColor }]}>
+          <Text style={[style.exerciseInfo, style.levelText]}>{level}</Text>
+        </View>
+      </View>
+
+      <View style={style.info}>
+        <Text style={[style.exerciseInfo, style.infoRow]}>{type} | {bodyPart}</Text>
+        <Text style={[style.exerciseInfo, style.infoRow]}>Equipment: {equipment}</Text>
+        {
+          sets || reps || weight ? <Text style={[style.exerciseInfo, style.infoRow]}>{sets} sets | {reps} reps {weightText}</Text> : null
+        }
+      </View>
+
       <Text style={style.exerciseDescription}>{description}</Text>
-      <Text style={style.exerciseInfo}>Type: {type}</Text>
-      <Text style={style.exerciseInfo}>Targets: {bodyPart}</Text>
-      <Text style={style.exerciseInfo}>Equipment: {equipment}</Text>
-      <Text style={style.exerciseInfo}>Level: {level}</Text>
-      <Button text="View Tutorial" onPress={() => onClick(title)}/>
+      
+      <ReverseButton text="View Tutorial" onPress={() => onClick(title)}/>
     </View>
   );
 }
@@ -35,37 +57,62 @@ export default function SingleExercise({
 // TODO: fix the dark theme
 const style = StyleSheet.create({
   exerciseCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
     padding: 20,
     borderRadius: 12,
+    borderWidth: 2,
+    borderColor: "#ddd",
     width: '100%',
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 5,
   },
   exerciseTitle: {
+    flex: 3,
     fontSize: 20,
     fontWeight: 'bold',
     color: 'black',
-    marginBottom: 6
+    fontFamily: 'Satoshi'
   },
   exerciseDescription: {
     fontSize: 14,
-    color: 'black',
-    marginTop: 6,
+    color: 'black'
   },
   exerciseInfo: {
     fontSize: 14,
-    color: 'black',
-    marginBottom: 6,
+    color: 'black'
+  },
+  info: {
+    gap: 1
+  },
+  infoRow: {
+    textAlign: 'center',
+    fontWeight: 'bold'
+  },
+  topRow: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 5
+  },
+  level: {
+    flex: 1,
+    padding: 5,
+    borderRadius: 5,
+    opacity: 0.5
+  },
+  levelText: {
+    textAlign: 'center',
   },
   lightTheme: {
-    backgroundColor: Colors.light.lightblue,
-    boxShadow: "0px 0px 10px black"
+    backgroundColor: Colors.white
   },
   darkTheme: {
-    backgroundColor: Colors.dark.orange,
-    boxShadow: "0px 0px 10px black"
+    backgroundColor: Colors.dark.orange
   }
 });
