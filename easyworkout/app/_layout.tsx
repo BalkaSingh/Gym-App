@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 import { SessionProvider } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '@/constants/Colors';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -28,6 +29,9 @@ export default function RootLayout() {
   if (!loaded) {
     return null;
   }
+
+  DarkTheme.colors.background = Colors.dark.background;
+  DefaultTheme.colors.background = Colors.light.background;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
