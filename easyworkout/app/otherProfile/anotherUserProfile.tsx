@@ -117,39 +117,32 @@ export default function AnotherUserProfile() {
   const { userId } = useLocalSearchParams(); 
   return (
     <Container>
-  <View style={style.container}>
-        <View style={style.profile}>
-            <View style={style.profileInfo}>
-                  <Image 
-                    source={mock.imageUrl} 
-                    style={{ width: 120, height: 120, borderRadius: 100 }} 
-                    cachePolicy={'none'}
-                  />
-                  <Text style={style.username}>{userId}</Text>
-                  {
-                    mock.workouts.map((w) => {
-                      return <SingleWorkout key={w._id} workout={w} />
-                    })
-                  }
-            </View>
-        </View>
-    </View>
+      <View style={style.profileInfo}>
+        <Image 
+          source={mock.imageUrl} 
+          style={{ width: 120, height: 120, borderRadius: 100 }} 
+          cachePolicy={'none'}
+        />
+        <Text style={style.username}>{userId}</Text>
+      </View>
+      {
+        mock.workouts.map((w) => {
+          return <SingleWorkout key={w._id} workout={w} />
+        })
+      }
     </Container>
   );
 }
 
 const style = StyleSheet.create({
-  container: {
-     },
-  profile: {
-   
-  },
   profileInfo: {
-   
-    
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
   },
   username: {
-  },
-  sectionHeading: {
+    fontSize: 32,
+    marginVertical: 10,
+    fontWeight: 'bold'
   }
 })
