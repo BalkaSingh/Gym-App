@@ -1,6 +1,7 @@
 export type Workout = {
     _id: string;
     name: string;
+    description: string;
     exercises: {
         exercise: {
         _id: string;
