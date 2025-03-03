@@ -100,14 +100,7 @@ export default function TabLayout() {
               tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key={"passwordReset"}
-          />,
+          />
         ]
       ) : (
         [
