@@ -39,6 +39,10 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
             text="View Details"
             onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
         />
+        <ReverseButton 
+          text="View Profile"
+          onPress={() => router.push(`./otherProfile/anotherUserProfile?userId=${workout.user}`)}
+        />
         </View>
     );
 }
