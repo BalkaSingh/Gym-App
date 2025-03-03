@@ -3,16 +3,29 @@ import { Link, useRouter } from "expo-router";
 import Button from "./Button";
 import ReverseButton from "./ReverseButton";
 
+type User = {
+  _id: string;
+  username: string;
+  imageUrl?: string;
+};
+
+type Exercise = {
+  _id: string;
+  title: string;
+  description: string;
+  type: string;
+  bodyPart: string;
+  equipment: string;
+  level: string;
+};
+
 type SingleWorkoutProps = {
   workout: {
     _id: string;
     name: string;
-    user: string;
+    user: User;
     exercises: {
-      exercise: {
-        _id: string;
-        title: string;
-      };
+      exercise: string | Exercise; // Can be exercise ID or full exercise object
       sets: number;
       reps: number;
       weight?: number;
@@ -21,26 +34,31 @@ type SingleWorkoutProps = {
 };
 
 export default function SingleWorkout({ workout }: SingleWorkoutProps) {
-    const router = useRouter();
-    return (
-        <View style={styles.workoutItem}>
-        <Text style={styles.workoutName}>{workout.name}</Text>
-        <Link href="./index">User: {workout.user}</Link>
-        {workout.exercises.map((exercise) => (
-            <View key={exercise.exercise._id}>
-                <Text style={styles.exerciseTitle}>{exercise.exercise.title}</Text>
-                <Text style={styles.exerciseDetails}>
-                    {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
-                    {exercise.weight && `, Weight: ${exercise.weight}`}
-                </Text>
-            </View>
-        ))}
-        <ReverseButton
-            text="View Details"
-            onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
-        />
+  const router = useRouter();
+
+  return (
+    <View style={styles.workoutItem}>
+      <Text style={styles.workoutName}>{workout.name}</Text>
+      <Link href="./index">User: {workout.user._id}</Link>
+      {workout.exercises.map((exercise, index) => (
+        <View key={index}>
+          <Text style={styles.exerciseTitle}>
+            {typeof exercise.exercise === "string"
+              ? `Exercise ID: ${exercise.exercise}` // Display the ID if it's a string
+              : exercise.exercise.title} {/* Display the title if it's an object */}
+          </Text>
+          <Text style={styles.exerciseDetails}>
+            {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
+            {exercise.weight && `, Weight: ${exercise.weight}`}
+          </Text>
         </View>
-    );
+      ))}
+      <ReverseButton
+        text="View Details"
+        onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -51,7 +69,7 @@ const styles = StyleSheet.create({
   },
   workoutItem: {
     marginTop: 10,
-    width:"100%",
+    width: "100%",
     padding: 10,
     borderWidth: 1,
     borderColor: "#ddd",

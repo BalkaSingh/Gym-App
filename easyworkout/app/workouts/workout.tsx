@@ -2,78 +2,68 @@ import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Button from "../../components/ui/Button";
 import SingleWorkoutPage from "@/components/ui/SingleWorkoutPage";
-import {Workout} from "@/constants/Workout";
+import { Workout } from "@/constants/Workout";
+import { useEffect, useState } from "react";
+import { API_HOST } from "@/api.config";
+import { useSession } from "@/components/auth/ctx";
+import Loading from "@/components/ui/Loading";
 
 export default function WorkoutScreen() {
   const { id } = useLocalSearchParams();
+  const { session } = useSession();
+  const [workout, setWorkout] = useState<Workout | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
 
-  // Mock workout data
-  const mockWorkouts: Workout[] = [
-    {
-      _id: "mock1",
-      name: "Full Body Workout",
-      exercises: [
-        {
-          exercise: {
-            _id: "mockEx1",
-            title: "Push-ups",
-            description: "A classic bodyweight exercise.",
-            type: "Strength",
-            bodyPart: "Chest",
-            equipment: "Bodyweight",
-            level: "Beginner",
+  useEffect(() => {
+    const fetchWorkouts = async () => {
+      try {
+        // Fetch all workouts for the user
+        const response = await fetch(`${API_HOST}/api/workouts/`, {
+          headers: {
+            Authorization: `Bearer ${session}`,
           },
-          sets: 3,
-          reps: 12,
-        },
-        {
-          exercise: {
-            _id: "mockEx2",
-            title: "Squats",
-            description: "A lower body exercise.",
-            type: "Strength",
-            bodyPart: "Legs",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 4,
-          reps: 10,
-        },
-      ],
-      user: "mockUser1",
-      isPublic: true,
-    },
-    {
-      _id: "mock2",
-      name: "Upper Body Strength",
-      exercises: [
-        {
-          exercise: {
-            _id: "mockEx3",
-            title: "Bench Press",
-            description: "A chest exercise using a barbell.",
-            type: "Strength",
-            bodyPart: "Chest",
-            equipment: "Barbell",
-            level: "Intermediate",
-          },
-          sets: 4,
-          reps: 8,
-          weight: 135,
-        },
-      ],
-      user: "mockUser2",
-      isPublic: true,
-    },
-  ];
+        });
 
-  const workout = mockWorkouts.find((w) => w._id === id);
+        if (!response.ok) {
+          throw new Error("Error fetching workouts.");
+        }
 
-  if (!workout) {
-    return <Text style={styles.errorText}>Workout not found.</Text>;
+        const data = await response.json();
+
+        // Find the workout with the matching ID
+        const matchingWorkout = data.find((w: Workout) => w._id === id);
+        console.log(matchingWorkout);
+
+        if (!matchingWorkout) {
+          throw new Error(`Workout with ID ${id} not found.`);
+        }
+
+        setWorkout(matchingWorkout);
+      } catch (err) {
+        console.error("Error fetching workouts:", err);
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWorkouts();
+  }, [id, session]);
+
+  if (loading) {
+    return <Loading size="large" color="#000000" />;
   }
 
-  return <SingleWorkoutPage name={workout.name} exercises={workout.exercises} />;
+  if (error) {
+    return <Text style={styles.errorText}>{error}</Text>;
+  }
+
+  if (!workout) {
+    return <Text style={styles.errorText}>Workout not found. ID: {id}</Text>;
+  }
+
+  return <SingleWorkoutPage name={workout.name} description={workout.description} exercises={workout.exercises} />;
 }
 
 const styles = StyleSheet.create({

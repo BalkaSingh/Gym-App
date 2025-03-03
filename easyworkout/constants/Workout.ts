@@ -1,8 +1,15 @@
+export type User = {
+    _id: string;
+    username: string;
+    imageUrl?: string;
+};
+  
 export type Workout = {
     _id: string;
     name: string;
+    description?: string;
     exercises: {
-        exercise: {
+        exercise: string | { // Can be either the exercise ID or the full exercise object if populated
         _id: string;
         title: string;
         description: string;
@@ -15,6 +22,6 @@ export type Workout = {
         reps: number;
         weight?: number;
     }[];
-    user: string;
+    user: User; // Full user object
     isPublic: boolean;
 };

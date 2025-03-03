@@ -2,18 +2,21 @@ import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
 
+type Exercise = {
+  _id: string;
+  title: string;
+  description: string;
+  type: string;
+  bodyPart: string;
+  equipment: string;
+  level: string;
+};
+
 type SingleWorkoutProps = {
   name: string;
+  description?: string;
   exercises: {
-    exercise: {
-      _id: string;
-      title: string;
-      description: string;
-      type: string;
-      bodyPart: string;
-      equipment: string;
-      level: string;
-    };
+    exercise: string | Exercise; // Can be exercise ID or full exercise object
     sets: number;
     reps: number;
     weight?: number;
@@ -21,33 +24,39 @@ type SingleWorkoutProps = {
 };
 
 const openYoutube = async (query: string) => {
-    const encodedQuery = encodeURIComponent(query);
-    const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
-    const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
+  const encodedQuery = encodeURIComponent(query);
+  const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
+  const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
 
-    const supported = await Linking.canOpenURL(appURL);
-    if (supported) {
-        await Linking.openURL(appURL);
-    } else {
-        await Linking.openURL(webURL);
-    }
-}
+  const supported = await Linking.canOpenURL(appURL);
+  if (supported) {
+    await Linking.openURL(appURL);
+  } else {
+    await Linking.openURL(webURL);
+  }
+};
 
-export default function SingleWorkoutPage({ name, exercises }: SingleWorkoutProps) {
+export default function SingleWorkoutPage({ name, description, exercises }: SingleWorkoutProps) {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{name}</Text>
-      {exercises.map(({ exercise, sets, reps, weight }) => (
-        <View key={exercise._id} style={styles.exerciseContainer}>
-          <SingleExercise
-            title={exercise.title}
-            description={exercise.description}
-            type={exercise.type}
-            bodyPart={exercise.bodyPart}
-            equipment={exercise.equipment}
-            level={exercise.level}
-            onClick={openYoutube}
-          />
+      {description && <Text>{description}</Text>}
+      {exercises.map(({ exercise, sets, reps, weight }, index) => (
+        <View key={index} style={styles.exerciseContainer}>
+          {/* Handle both string and object cases for exercise */}
+          {typeof exercise === "string" ? (
+            <Text>Exercise ID: {exercise}</Text> // Display the ID if it's a string
+          ) : (
+            <SingleExercise
+              title={exercise.title}
+              description={exercise.description}
+              type={exercise.type}
+              bodyPart={exercise.bodyPart}
+              equipment={exercise.equipment}
+              level={exercise.level}
+              onClick={openYoutube}
+            />
+          )}
           <Text style={styles.setsReps}>Sets: {sets}, Reps: {reps}</Text>
           {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}
         </View>
