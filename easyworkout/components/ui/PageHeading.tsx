@@ -15,7 +15,8 @@ const style = StyleSheet.create({
   heading: {
     textAlign: 'center',
     fontWeight: 'bold',
-    fontSize: 36
+    fontSize: 36,
+    fontFamily: 'Satoshi'
   },
   lightText: {
     color: Colors.black
