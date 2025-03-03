@@ -4,7 +4,7 @@ import { View, Text, StyleSheet } from "react-native";
 import Button from "./Button";
 import { useForm } from "react-hook-form";
 import FormInput from "./FormInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SuccessMessage from "./SuccessMessage";
 import ErrorMessage from "./ErrorMessage";
 import Loading from "./Loading";
@@ -152,6 +152,14 @@ type AddExerciseToWorkoutFormData = {
 }
 
 export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
+  useEffect(() => {
+    (async () => {
+      /**
+       * TODO: fetch all workouts;
+       */
+    })();
+  });
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -165,6 +173,9 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
   });
 
   const addExerciseToWorkout = (data: AddExerciseToWorkoutFormData) => {
+    /***
+     * TODO: add exercises to workouts
+     */
     setSuccess("");
     setError("");
     try {
