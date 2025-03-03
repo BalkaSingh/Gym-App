@@ -57,7 +57,6 @@ export default function Exercises() {
   const [equipment, setEquipment] = useState<string>("");
   const [showAddToWorkoutModal, setShowAddToWorkoutModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
-  const [selectedWorkout, setSelectedWorkout] = useState<Workout | undefined>(undefined);
 
   let page = useRef(1);
 
@@ -152,10 +151,8 @@ export default function Exercises() {
       <Modal visible={showAddToWorkoutModal}>
         <AddToWorkoutModal 
           selectedExercise={selectedExercise} 
-          selectedWorkout={selectedWorkout} 
           onCancel={() => {
             setSelectedExercise(undefined);
-            setSelectedWorkout(undefined);
             setShowAddToWorkoutModal(false);
           }} 
         />

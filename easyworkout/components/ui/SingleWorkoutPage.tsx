@@ -1,6 +1,9 @@
-import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Linking, Modal, Alert } from "react-native";
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
+import { useState } from "react";
+import { Exercise } from "@/app/(tabs)/exercises";
+import AddToWorkoutModal from "./AddToWorkoutModal";
 
 type SingleWorkoutProps = {
   name: string;
@@ -34,12 +37,25 @@ const openYoutube = async (query: string) => {
 }
 
 export default function SingleWorkoutPage({ name, exercises }: SingleWorkoutProps) {
+  const [modalIsVisible, setModalIsVisible] = useState<boolean>(false);
+  const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      <Modal visible={modalIsVisible}>
+        <AddToWorkoutModal 
+          selectedExercise={selectedExercise} 
+          onCancel={() => {
+            setSelectedExercise(undefined);
+            setModalIsVisible(false);
+          }} 
+        />
+      </Modal>
       <Text style={styles.title}>{name}</Text>
       {exercises.map(({ exercise, sets, reps, weight }) => (
         <View key={exercise._id} style={styles.exerciseContainer}>
           <SingleExercise
+            id={exercise._id}
             title={exercise.title}
             description={exercise.description}
             type={exercise.type}
@@ -47,6 +63,10 @@ export default function SingleWorkoutPage({ name, exercises }: SingleWorkoutProp
             equipment={exercise.equipment}
             level={exercise.level}
             onClick={openYoutube}
+            onPlusSignClick={() => {
+              setSelectedExercise(exercise);
+              setModalIsVisible(true);
+            }}
           />
           <Text style={styles.setsReps}>Sets: {sets}, Reps: {reps}</Text>
           {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}

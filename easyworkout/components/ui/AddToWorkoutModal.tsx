@@ -13,7 +13,6 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 
 type Props = {
   selectedExercise?: Exercise;
-  selectedWorkout?: Workout;
   onCancel: () => void;
 }
 
@@ -152,7 +151,7 @@ type AddExerciseToWorkoutFormData = {
   weight: number;
 }
 
-export default function AddToWorkoutModal({selectedExercise, selectedWorkout, onCancel }: Props) {
+export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
