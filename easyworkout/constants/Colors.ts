@@ -8,10 +8,10 @@ export const Colors = {
   black: '#000000',
   
   light: {
-    charcoal: '#2F4550',
-    paynegrey: '#586F7C',
-    lightblue: '#B8DBD9',
-    ghostwhite: '#F4F4F9'
+    background: '#FAFAFA',
+    button: '#3A5A40',
+    tint: '#A3B18A',
+    light: '#bbefba'
   },
   dark: {
     oxfordblue: '#14213D',
