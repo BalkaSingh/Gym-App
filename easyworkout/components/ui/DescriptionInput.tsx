@@ -50,7 +50,6 @@ const style = StyleSheet.create({
     width: '100%',
     height : 200,
     textAlignVertical: 'top',
-    backgroundColor: '#ffffff',
     fontSize: 16,
     borderRadius: 8,
     borderWidth: 2,
@@ -60,9 +59,11 @@ const style = StyleSheet.create({
     fontFamily: 'Outfit'
   },
   lightTheme: {
-    borderColor: Colors.light.tint
+    borderColor: Colors.light.tint,
+    color: Colors.black
   },
   darkTheme: {
-
+    borderColor: Colors.dark.tint,
+    color: Colors.white
   }
 });

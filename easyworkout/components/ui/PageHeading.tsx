@@ -22,6 +22,6 @@ const style = StyleSheet.create({
     color: Colors.black
   },
   darkText: {
-    color: Colors.dark.platinum
+    color: Colors.white
   }
 });

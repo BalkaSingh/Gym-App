@@ -21,10 +21,11 @@ export default function DropDown({ value, setValue, options, dropDownLabel }: Dr
   const colorScheme = useColorScheme();
 
   const dropDownTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const colorTheme = colorScheme === "light" ? "LIGHT" : "DARK";
 
   return (
     <View style={style.container}>
-      <Text style={style.label}>{dropDownLabel}</Text>
+      <Text style={[style.label, dropDownTheme]}>{dropDownLabel}</Text>
       <DropDownPicker
         open={open}
         value={value}
@@ -34,9 +35,10 @@ export default function DropDown({ value, setValue, options, dropDownLabel }: Dr
         dropDownDirection="TOP"
         style={[style.dropdown, dropDownTheme]}
         dropDownContainerStyle={[style.dropdownContainer, dropDownTheme]}
-        textStyle={style.text}
+        textStyle={[style.text, dropDownTheme]}
         labelStyle={style.labelStyle}
         placeholderStyle={style.placeholder}
+        theme={colorTheme}
       />
     </View>
   );
@@ -55,22 +57,24 @@ const style = StyleSheet.create({
     fontFamily: 'Outfit'
   },
   dropdown: {
-    backgroundColor: '#fff',
     borderWidth: 2,
     borderRadius: 8,
     paddingHorizontal: 10,
     fontFamily: 'Outfit'
   },
   dropdownContainer: {
-    backgroundColor: '#f8f9fa',
     borderRadius: 8,
     borderWidth: 2
   },
   lightTheme: {
+    backgroundColor: Colors.light.background,
     borderColor: Colors.light.tint,
+    color: Colors.black
   },
   darkTheme: {
-
+    backgroundColor: Colors.dark.background,
+    borderColor: Colors.dark.tint,
+    color: Colors.white
   },
   text: {
     fontSize: 16,

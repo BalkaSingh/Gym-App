@@ -1,8 +1,9 @@
-import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Linking, useColorScheme } from "react-native";
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
 import Container from "./Container";
 import PageHeading from "./PageHeading";
+import { Colors } from "@/constants/Colors";
 
 type SingleWorkoutProps = {
   name: string;
@@ -37,10 +38,14 @@ const openYoutube = async (query: string) => {
 }
 
 export default function SingleWorkoutPage({ name, exercises, description }: SingleWorkoutProps) {
+  const colorScheme = useColorScheme();
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   return (
     <Container>
       <PageHeading text={name}/>
-      <Text style={style.desc}>{description}</Text>
+      <Text style={[style.desc, textColor]}>{description}</Text>
       {exercises.map(({ exercise, sets, reps, weight }, index) => (
         <View key={exercise._id} style={style.exerciseContainer}>
           <SingleExercise
@@ -81,4 +86,10 @@ const style = StyleSheet.create({
     color: "#555",
     marginTop: 5,
   },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
+  }
 });

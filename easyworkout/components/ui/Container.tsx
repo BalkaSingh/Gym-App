@@ -27,7 +27,7 @@ const style = StyleSheet.create({
     backgroundColor: Colors.light.background
   },
   darkTheme: {
-    backgroundColor: Colors.dark.oxfordblue
+    backgroundColor: Colors.dark.background
   },
   lightThemeText: {
     color: Colors.black

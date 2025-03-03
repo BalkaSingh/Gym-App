@@ -43,12 +43,12 @@ const style = StyleSheet.create({
     backgroundColor: Colors.light.light
   },
   darkTheme: {
-
+    backgroundColor: Colors.dark.light
   },
   lightThemeText: {
     color: Colors.black
   },
   darkThemeText: {
-
+    color: Colors.white
   }
 })

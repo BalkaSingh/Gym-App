@@ -21,6 +21,7 @@ export default function SingleExercise({
   const colorScheme = useColorScheme();
 
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
   let levelColor = "";
   let weightText = "";
 
@@ -33,28 +34,27 @@ export default function SingleExercise({
   return (
     <View style={[style.exerciseCard, exerciseTheme]}>
       <View style={style.topRow}>
-        <Text style={style.exerciseTitle}>{title}</Text>
+        <Text style={[style.exerciseTitle, textColor]}>{title}</Text>
         <View style={[style.level, { backgroundColor: levelColor }]}>
           <Text style={[style.exerciseInfo, style.levelText]}>{level}</Text>
         </View>
       </View>
 
       <View style={style.info}>
-        <Text style={[style.exerciseInfo, style.infoRow]}>{type} | {bodyPart}</Text>
-        <Text style={[style.exerciseInfo, style.infoRow]}>Equipment: {equipment}</Text>
+        <Text style={[style.exerciseInfo, style.infoRow, textColor]}>{type} | {bodyPart}</Text>
+        <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Equipment: {equipment}</Text>
         {
-          sets || reps || weight ? <Text style={[style.exerciseInfo, style.infoRow]}>{sets} sets | {reps} reps {weightText}</Text> : null
+          sets || reps || weight ? <Text style={[style.exerciseInfo, style.infoRow, textColor]}>{sets} sets | {reps} reps {weightText}</Text> : null
         }
       </View>
 
-      <Text style={style.exerciseInfo}>{description}</Text>
+      <Text style={[style.exerciseInfo, textColor]}>{description}</Text>
       
       <ReverseButton text="View Tutorial" onPress={() => onClick(title)}/>
     </View>
   );
 }
 
-// TODO: fix the dark theme
 const style = StyleSheet.create({
   exerciseCard: {
     display: 'flex',
@@ -63,13 +63,7 @@ const style = StyleSheet.create({
     padding: 20,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: "#ddd",
-    width: '100%',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 5,
+    width: '100%'
   },
   exerciseTitle: {
     flex: 2,
@@ -107,9 +101,27 @@ const style = StyleSheet.create({
     textAlign: 'center'
   },
   lightTheme: {
-    backgroundColor: Colors.white
+    backgroundColor: Colors.white,
+    borderColor: Colors.light.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
   },
   darkTheme: {
-    backgroundColor: Colors.dark.orange
+    backgroundColor: Colors.dark.card,
+    borderColor: Colors.dark.border,
+    shadowColor: Colors.white,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
   }
 });

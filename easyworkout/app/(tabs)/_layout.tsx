@@ -18,7 +18,6 @@ export default function TabLayout() {
     return <Loading size='small' color='white' />;
   }
 
-  // TODO: fix the color thing
   return (
     <Tabs
       screenOptions={{

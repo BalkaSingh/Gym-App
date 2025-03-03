@@ -22,6 +22,7 @@ export default function FormInput({
   const colorScheme = useColorScheme();
 
   const inputTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const color = colorScheme === "light" ? "#888" : "#888";
 
   return (
     <Controller 
@@ -31,7 +32,7 @@ export default function FormInput({
         <TextInput
           style={[enabled ? style.input : style.disabled, inputTheme]}
           placeholder={placeholder}
-          placeholderTextColor={"#888"}
+          placeholderTextColor={color}
           onBlur={onBlur}
           secureTextEntry={secureTextEntry}
           onChangeText={onChange}
@@ -48,7 +49,6 @@ const style = StyleSheet.create({
   input: {
     width: '100%',
     height: 50,
-    backgroundColor: '#ffffff',
     fontSize: 16,
     borderRadius: 8,
     borderWidth: 2,
@@ -66,9 +66,11 @@ const style = StyleSheet.create({
     marginBottom: 10
   },
   lightTheme: {
-    borderColor: Colors.light.tint
+    borderColor: Colors.light.tint,
+    color: Colors.black
   },
   darkTheme: {
-    
-  }
+    borderColor: Colors.dark.tint,
+    color: Colors.white
+  },
 });
