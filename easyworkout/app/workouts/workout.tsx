@@ -75,7 +75,7 @@ export default function WorkoutScreen() {
     return <Text style={style.errorText}>Workout not found.</Text>;
   }
 
-  return <SingleWorkoutPage name={workout.name} exercises={workout.exercises} />;
+  return <SingleWorkoutPage name={workout.name} exercises={workout.exercises} description={workout.description} />;
 }
 
 const style = StyleSheet.create({
