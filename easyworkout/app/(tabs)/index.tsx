@@ -45,6 +45,7 @@ export default function HomeScreen() {
     {
       _id: "mock1",
       name: "Full Body Workout",
+      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sollicitudin tincidunt sodales. Cras feugiat in sapien nec molestie. Proin pretium mollis rhoncus. Phasellus sollicitudin tempor dui vel euismod. Cras quis lobortis libero. Sed ultricies orci quis orci blandit malesuada vel a eros. Morbi suscipit venenatis sapien, non semper quam porta et.",
       exercises: [
         {
           exercise: {
@@ -81,6 +82,7 @@ export default function HomeScreen() {
     {
       _id: "mock2",
       name: "Upper Body Strength",
+      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sollicitudin tincidunt sodales. Cras feugiat in sapien nec molestie. Proin pretium mollis rhoncus. Phasellus sollicitudin tempor dui vel euismod. Cras quis lobortis libero. Sed ultricies orci quis orci blandit malesuada vel a eros. Morbi suscipit venenatis sapien, non semper quam porta et.",
       exercises: [
         {
           exercise: {
@@ -103,6 +105,7 @@ export default function HomeScreen() {
     // {
     //   _id: "mock3",
     //   name: "Lower Body Strength",
+    //   description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sollicitudin tincidunt sodales. Cras feugiat in sapien nec molestie. Proin pretium mollis rhoncus. Phasellus sollicitudin tempor dui vel euismod. Cras quis lobortis libero. Sed ultricies orci quis orci blandit malesuada vel a eros. Morbi suscipit venenatis sapien, non semper quam porta et.",
     //   exercises: [
     //     {
     //       exercise: {
