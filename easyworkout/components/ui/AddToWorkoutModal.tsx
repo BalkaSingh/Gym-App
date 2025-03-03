@@ -8,6 +8,8 @@ import { useState } from "react";
 import SuccessMessage from "./SuccessMessage";
 import ErrorMessage from "./ErrorMessage";
 import Loading from "./Loading";
+import { ScrollView } from "react-native";
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 type Props = {
   selectedExercise?: Exercise;
@@ -92,6 +94,56 @@ const usersCurrentWorkouts: Workout[] = [
     ],
     user: "mockUser1",
   },
+  {
+    _id: "mock4",
+    name: "Cardio split",
+    exercises: [
+      {
+        exercise: {
+          _id: "mockEx1",
+          title: "Push-ups",
+        },
+        sets: 3,
+        reps: 12,
+        weight: undefined,
+      },
+      {
+        exercise: {
+          _id: "mockEx2",
+          title: "Squats",
+        },
+        sets: 4,
+        reps: 10,
+        weight: undefined,
+      },
+    ],
+    user: "mockUser1",
+  },
+  {
+    _id: "mock5",
+    name: "Full body quack",
+    exercises: [
+      {
+        exercise: {
+          _id: "mockEx1",
+          title: "Push-ups",
+        },
+        sets: 3,
+        reps: 12,
+        weight: undefined,
+      },
+      {
+        exercise: {
+          _id: "mockEx2",
+          title: "Squats",
+        },
+        sets: 4,
+        reps: 10,
+        weight: undefined,
+      },
+    ],
+    user: "mockUser1",
+  },
 ]
 
 type AddExerciseToWorkoutFormData = {
@@ -105,7 +157,7 @@ export default function AddToWorkoutModal({selectedExercise, selectedWorkout, on
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const { control, handleSubmit } = useForm<AddExerciseToWorkoutFormData>({
+  const { control, handleSubmit, reset } = useForm<AddExerciseToWorkoutFormData>({
     defaultValues: {
       sets: 0,
       reps: 0,
@@ -121,22 +173,27 @@ export default function AddToWorkoutModal({selectedExercise, selectedWorkout, on
         throw new Error("Please ensure you have weights, sets and reps");
       }
       setLoading(true);
-      setTimeout(() => setLoading(false), 3000);
+      setTimeout(() => setLoading(false), 1000);
       setSuccess("Successfully added exercise to workout");
     } catch (e) {
       setError((e as Error).message);
-    } 
+    } finally {
+      reset();
+    }
   }
 
   return (
-    <View style={{ padding: 20 }}>
+    <ScrollView contentContainerStyle={style.modalContainer}>
       {
         loading ? (
           <Loading color="#000000" size="large" />
         ) : (
           <>
-            <Text>{selectedExercise?.title}</Text>
-            <Button text="Cancel" onPress={onCancel}/>
+            <AntDesign onPress={onCancel} name="leftcircle" size={24} color="blue" />
+            <Text style={style.exerciseInfo}>Title: {selectedExercise?.title}</Text>
+            <Text style={style.exerciseInfo}>Type: {selectedExercise?.type}</Text>
+            <Text style={style.exerciseInfo}>Level: {selectedExercise?.level}</Text>
+            <Text style={style.exerciseInfo}>Equipment: {selectedExercise?.equipment}</Text>
             <FormInput
               control={control}
               name="sets"
@@ -162,16 +219,28 @@ export default function AddToWorkoutModal({selectedExercise, selectedWorkout, on
               isNumberInput={true}
             />
             <Text>Please select a workout to add this exercise to:</Text>
+            { success && <SuccessMessage message={success} /> }
+            { error && <ErrorMessage message={error} /> }
             {
               usersCurrentWorkouts.map((e) => {
                 return <Button text={e.name} key={e._id} onPress={handleSubmit(addExerciseToWorkout)}/>
               })
             }
-            { success && <SuccessMessage message={success} /> }
-            { error && <ErrorMessage message={error} /> }
           </>
         )
       }
-    </View>
+    </ScrollView>
   );
 }
+
+const style = StyleSheet.create({
+  modalContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 20,
+    padding: 20
+  },
+  exerciseInfo: {
+    fontSize: 18
+  }
+});
