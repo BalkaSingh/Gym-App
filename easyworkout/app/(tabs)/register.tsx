@@ -16,6 +16,7 @@ type RegisterFormData = {
   email: string;
   username: string;
   password: string;
+  retypePassword: string;
   code: string;
 }
 
@@ -33,12 +34,14 @@ export default function RegisterScreen() {
     control, 
     handleSubmit, 
     formState: { errors },
-    reset
+    reset,
+    watch
   } = useForm<RegisterFormData>({
     defaultValues: {
       email: "",
       username: "",
       password: "",
+      retypePassword: "",
       code: ""
     },
   });
@@ -49,7 +52,7 @@ export default function RegisterScreen() {
   // Clear the form when page is focused to prevent leaks
   useFocusEffect(
     useCallback(() => {
-      reset({ username: "", password: "", email: "", code: "" });
+      reset({ username: "", password: "", email: "", code: "", retypePassword: "" });
       setError("");
       setSuccess("");
       setLoading(false);
@@ -110,14 +113,21 @@ export default function RegisterScreen() {
   if (loading) {
     return <Loading size="large" color="#000000"/>
   }
-
+  
   return (
     <Container>
       <View style={style.registerContainer}>
         <PageHeading text="Register"/>
         <FormInput
           control={control}
-          rules={{ required: true }}
+          rules={{ 
+            required: true,
+            pattern: {
+              // regex for email validation found online
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: "Invalid email address"
+            }
+          }}
           placeholder="Enter your email"
           name="email"
           secureTextEntry={false}
@@ -140,7 +150,27 @@ export default function RegisterScreen() {
               name="password"
               secureTextEntry={true}
             />
-            <Button text="Register" onPress={handleSubmit(onSubmit)} />
+            <FormInput 
+              control={control}
+              rules={{ 
+                required: true, 
+                validate: (value) => value === watch('password') || "Passwords do not match" 
+              }}
+              placeholder="Retype password"
+              name="retypePassword"
+              secureTextEntry={true}
+            />
+            <Button 
+              text="Register" 
+              onPress={handleSubmit(onSubmit)} 
+              disabled={
+                watch('email') === '' ||
+                watch('username') === '' ||
+                watch('password') === '' || 
+                watch('retypePassword') === '' ||
+                watch('password') !== watch('retypePassword')
+              }
+            />
           </>
         )}
         { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} /> }
@@ -154,10 +184,12 @@ export default function RegisterScreen() {
               secureTextEntry={false}
             />
             <Button text="Validate Code" onPress={handleSubmit(validateEmailCode)}/>
+            
           </>
         )}
         { errors.username && <ErrorMessage message="Username is required" /> }
         { errors.password && <ErrorMessage message="Password is required" /> }
+        { errors.email && <ErrorMessage message={errors.email.message || "Email is required"} /> }
         { error && <ErrorMessage message={error} /> } 
         { success && <SuccessMessage message={success}/>}
         <Text
