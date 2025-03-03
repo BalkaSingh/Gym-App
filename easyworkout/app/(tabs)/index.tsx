@@ -252,7 +252,7 @@ const style = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10
+    gap: 20
   },
   workoutItem: {
     width: '90%',
