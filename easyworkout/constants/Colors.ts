@@ -6,6 +6,11 @@
 export const Colors = {
   white: '#FFFFFF',
   black: '#000000',
+
+  // For the exercise difficulties
+  green: '#43ff6b',
+  yellow: '#e9ff43',
+  red: '#ff5443',
   
   light: {
     background: '#FAFAFA',
