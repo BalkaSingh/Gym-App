@@ -231,16 +231,17 @@ const style = StyleSheet.create({
   container: {
     width: '100%',
     height: '100%',
+    borderRadius: 8,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    padding: 20,
+    gap: 10
   },
   filters : {
+    width: '100%',
     display: 'flex',
     flexDirection: 'row',
-    gap: '10px'
+    justifyContent: 'space-evenly',
   },
   workoutsContainer: {
     marginVertical: 25,
@@ -248,7 +249,7 @@ const style = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 20,
+    gap: 10
   },
   workoutItem: {
     width: '90%',
