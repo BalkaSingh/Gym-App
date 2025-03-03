@@ -141,30 +141,32 @@ export default function Exercises() {
           rules={{}}
         />
         
-        <DropDown 
-          dropDownLabel="Pick a level"
-          value={level} 
-          setValue={setLevel} 
-          options={levelsOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick a body part"
-          value={bodyPart} 
-          setValue={setBodyPart} 
-          options={bodyPartsOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick a type"
-          value={type} 
-          setValue={setType} 
-          options={typesOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick equipment"
-          value={equipment} 
-          setValue={setEquipment} 
-          options={equipmentsOptions} 
-        />
+        <View style={style.filters}>
+          <DropDown 
+            dropDownLabel="Pick a level"
+            value={level} 
+            setValue={setLevel} 
+            options={levelsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a body part"
+            value={bodyPart} 
+            setValue={setBodyPart} 
+            options={bodyPartsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a type"
+            value={type} 
+            setValue={setType} 
+            options={typesOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick equipment"
+            value={equipment} 
+            setValue={setEquipment} 
+            options={equipmentsOptions} 
+          />
+        </View>
 
         <Button text="Search" onPress={handleSubmit(onSearch)}/>
 
@@ -204,8 +206,7 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
-    gap: 10,
-    marginVertical: 50
+    gap: 10
   },
   individualExercisesContainer: {
     marginVertical: 25,
@@ -214,5 +215,12 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
+  },
+  filters: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-evenly',
+    alignItems: 'center'
   }
 });
