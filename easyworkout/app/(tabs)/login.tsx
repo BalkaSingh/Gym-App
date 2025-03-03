@@ -99,7 +99,7 @@ export default function LoginScreen() {
           }}>
           Don't have an account yet? <Text style={textColor}>Register</Text>
         </Text>
-        <Text style={style.text} onPress={() => { router.push("/passwordReset")} }>Forgot your password? <Text style={{color: "blue"}}>Reset</Text></Text> 
+        <Text style={style.text} onPress={() => { router.push("/passwordReset")} }>Forgot your password? <Text style={textColor}>Reset</Text></Text> 
       </View> 
     </Container>
   );

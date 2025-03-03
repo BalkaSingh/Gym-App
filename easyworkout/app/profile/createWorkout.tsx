@@ -162,7 +162,7 @@ const style = StyleSheet.create({
     fontFamily: 'Outfit'
   },
   lightThemeText: {
-    color: Colors.white
+    color: Colors.black
   },
   darkThemeText: {
     color: Colors.white
