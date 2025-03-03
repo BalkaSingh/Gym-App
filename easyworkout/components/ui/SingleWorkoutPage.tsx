@@ -1,9 +1,12 @@
 import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
+import Container from "./Container";
+import PageHeading from "./PageHeading";
 
 type SingleWorkoutProps = {
   name: string;
+  description: string;
   exercises: {
     exercise: {
       _id: string;
@@ -33,34 +36,32 @@ const openYoutube = async (query: string) => {
     }
 }
 
-export default function SingleWorkoutPage({ name, exercises }: SingleWorkoutProps) {
+export default function SingleWorkoutPage({ name, exercises, description }: SingleWorkoutProps) {
   return (
-    <ScrollView contentContainerStyle={style.container}>
-      <Text style={style.title}>{name}</Text>
-      {exercises.map(({ exercise, sets, reps, weight }) => (
+    <Container>
+      <PageHeading text={name}/>
+      <Text style={style.desc}>{description}</Text>
+      {exercises.map(({ exercise, sets, reps, weight }, index) => (
         <View key={exercise._id} style={style.exerciseContainer}>
           <SingleExercise
-            title={exercise.title}
+            title={`${++index} - ${exercise.title}`}
             description={exercise.description}
             type={exercise.type}
             bodyPart={exercise.bodyPart}
             equipment={exercise.equipment}
             level={exercise.level}
+            sets={sets}
+            reps={reps}
+            weight={weight}
             onClick={openYoutube}
           />
-          <Text style={style.setsReps}>Sets: {sets}, Reps: {reps}</Text>
-          {weight && <Text style={style.setsReps}>Weight: {weight} lbs</Text>}
         </View>
       ))}
-    </ScrollView>
+    </Container>
   );
 }
 
 const style = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: "#f4f4f4",
-  },
   title: {
     fontSize: 26,
     fontWeight: "700",
@@ -68,16 +69,11 @@ const style = StyleSheet.create({
     color: "#333",
     textAlign: "center",
   },
+  desc: {
+    margin: 10
+  },
   exerciseContainer: {
-    backgroundColor: "#fff",
-    padding: 15,
-    marginBottom: 20,
-    borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    padding: 10,
   },
   setsReps: {
     fontSize: 16,
