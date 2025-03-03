@@ -116,7 +116,7 @@ export default function CreateWorkoutScreen() {
               <Switch
                 value={value}
                 onValueChange={(val) => onChange(val)}
-                thumbColor={value ? "blue" : "red"}
+                thumbColor={value ? "blue" : "gray"}
                 trackColor={{ false: "gray", true: "gray" }}
               />
             )}
@@ -154,6 +154,7 @@ const style = StyleSheet.create({
   },
   switchText: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: '500',
+    fontFamily: 'Outfit'
   }
 });

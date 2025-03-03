@@ -93,9 +93,9 @@ export default function LoginScreen() {
           onPress={() => {
             router.replace('/register')
           }}>
-          Don't have an account yet? <Text style={{color: "blue"}}>Register</Text>
+          Don't have an account yet? <Text style={{color: "black"}}>Register</Text>
         </Text>
-        <Text style={style.text} onPress={() => { router.push("/passwordReset")} }>Forgot your password ?</Text> 
+        <Text style={style.text} onPress={() => { router.push("/passwordReset")} }>Forgot your password?</Text> 
       </View>
     </Container>
   );
@@ -112,6 +112,7 @@ const style = StyleSheet.create({
   },
   text: {
     color: "gray",
-    fontSize: 15
+    fontSize: 15,
+    fontFamily: 'Outfit'
   }
 });

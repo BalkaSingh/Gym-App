@@ -46,7 +46,7 @@ export default function ProfileScreen() {
         </View>
         <Text style={style.sectionHeading}>Favorite Workouts</Text>
         <Container>
-          <Text>Favorite workouts will be displayed here.</Text>
+          <Text style={{ fontFamily: 'Outfit' }}>Favorite workouts will be displayed here.</Text>
         </Container>
         <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
     </View>
@@ -80,10 +80,12 @@ const style = StyleSheet.create({
     display: 'flex',
     fontSize: 25,
     fontWeight: 'bold',
+    fontFamily: 'Outfit'
   },
   sectionHeading: {
     display: 'flex',
     fontSize: 20,
     fontWeight: 'bold',
+    fontFamily: 'Satoshi'
   }
 })

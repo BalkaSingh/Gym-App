@@ -212,10 +212,12 @@ const style = StyleSheet.create({
     display: 'flex',
     fontSize: 25,
     fontWeight: 'bold',
+    fontFamily: 'Outfit'
   },
   sectionHeading: {
     display: 'flex',
     fontSize: 20,
     fontWeight: 'bold',
+    fontFamily: 'Satoshi'
   }
 })

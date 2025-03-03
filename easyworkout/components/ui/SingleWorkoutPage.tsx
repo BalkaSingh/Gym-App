@@ -70,7 +70,8 @@ const style = StyleSheet.create({
     textAlign: "center",
   },
   desc: {
-    margin: 10
+    margin: 10,
+    fontFamily: 'Outfit'
   },
   exerciseContainer: {
     padding: 10,

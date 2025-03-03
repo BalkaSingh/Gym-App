@@ -32,7 +32,8 @@ const style = StyleSheet.create({
   },
   login: {
     fontSize: 15,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
+    fontFamily: 'Outfit'
   },
   error: {
     color: 'red',

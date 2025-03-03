@@ -53,7 +53,8 @@ const style = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 2,
     paddingHorizontal: 10,
-    marginBottom: 10
+    marginBottom: 10,
+    fontFamily: 'Outfit'
   },
   disabled: {
     width: '100%',

@@ -51,13 +51,15 @@ const style = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 6,
     color: '#333',
-    textAlign: 'center'
+    textAlign: 'center',
+    fontFamily: 'Outfit'
   },
   dropdown: {
     backgroundColor: '#fff',
     borderWidth: 2,
     borderRadius: 8,
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+    fontFamily: 'Outfit'
   },
   dropdownContainer: {
     backgroundColor: '#f8f9fa',
@@ -73,6 +75,7 @@ const style = StyleSheet.create({
   text: {
     fontSize: 16,
     color: '#000000',
+    fontFamily: 'Outfit'
   },
   labelStyle: {
     fontSize: 16,
@@ -80,5 +83,6 @@ const style = StyleSheet.create({
   },
   placeholder: {
     color: '#888',
+    fontFamily: 'Outfit'
   },
 });

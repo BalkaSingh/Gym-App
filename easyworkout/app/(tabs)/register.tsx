@@ -162,7 +162,7 @@ export default function RegisterScreen() {
           onPress={() => {
             router.replace('/login')
           }}>
-          Already have an account? <Text style={{color: "blue"}}>Login</Text>
+          Already have an account? <Text style={{color: "black"}}>Login</Text>
       </Text>
     </View>
   </Container>
@@ -179,6 +179,7 @@ const style = StyleSheet.create({
   },
   text: {
     color: "gray",
-    fontSize: 15
+    fontSize: 15,
+    fontFamily: 'Outfit'
   }
 });

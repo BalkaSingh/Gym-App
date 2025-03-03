@@ -47,7 +47,7 @@ export default function SingleExercise({
         }
       </View>
 
-      <Text style={style.exerciseDescription}>{description}</Text>
+      <Text style={style.exerciseInfo}>{description}</Text>
       
       <ReverseButton text="View Tutorial" onPress={() => onClick(title)}/>
     </View>
@@ -72,19 +72,16 @@ const style = StyleSheet.create({
     elevation: 5,
   },
   exerciseTitle: {
-    flex: 3,
+    flex: 2,
     fontSize: 20,
     fontWeight: 'bold',
     color: 'black',
     fontFamily: 'Satoshi'
   },
-  exerciseDescription: {
-    fontSize: 14,
-    color: 'black'
-  },
   exerciseInfo: {
     fontSize: 14,
-    color: 'black'
+    color: 'black',
+    fontFamily: 'Outfit'
   },
   info: {
     gap: 1
@@ -107,7 +104,7 @@ const style = StyleSheet.create({
     opacity: 0.5
   },
   levelText: {
-    textAlign: 'center',
+    textAlign: 'center'
   },
   lightTheme: {
     backgroundColor: Colors.white

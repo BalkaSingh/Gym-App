@@ -32,7 +32,8 @@ const style = StyleSheet.create({
     justifyContent: 'center',
   },
   login: {
-    fontSize: 15
+    fontSize: 15,
+    fontFamily: 'Outfit'
   },
   error: {
     color: 'red',

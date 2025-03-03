@@ -27,11 +27,11 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
     return (
         <View style={style.workoutItem}>
           <Text style={style.workoutName}>{workout.name}</Text>
-          <Link href="./index">Made by <strong>{workout.user}</strong></Link>
+          <Link style={{ fontFamily: 'Outfit' }} href="./index">Made by <strong>{workout.user}</strong></Link>
           <Text style={style.exerciseTitle}>{
             workout.exercises.map((e) => e.exercise.title).join(" | ")
           }</Text>
-          <Text>{workout.description}</Text>
+          <Text style={{ fontFamily: 'Outfit' }}>{workout.description}</Text>
           <ReverseButton
               text="View Details"
               onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
