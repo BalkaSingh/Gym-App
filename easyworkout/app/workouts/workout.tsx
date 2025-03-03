@@ -12,6 +12,7 @@ export default function WorkoutScreen() {
     {
       _id: "mock1",
       name: "Full Body Workout",
+      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sollicitudin tincidunt sodales. Cras feugiat in sapien nec molestie.",
       exercises: [
         {
           exercise: {
@@ -46,6 +47,7 @@ export default function WorkoutScreen() {
     {
       _id: "mock2",
       name: "Upper Body Strength",
+      description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sollicitudin tincidunt sodales. Cras feugiat in sapien nec molestie.",
       exercises: [
         {
           exercise: {
