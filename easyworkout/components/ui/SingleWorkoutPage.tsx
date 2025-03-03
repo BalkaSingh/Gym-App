@@ -2,6 +2,12 @@ import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
 
+type User = {
+  _id: string;
+  username: string;
+  imageUrl?: string;
+};
+
 type Exercise = {
   _id: string;
   title: string;
@@ -15,6 +21,7 @@ type Exercise = {
 type SingleWorkoutProps = {
   name: string;
   description?: string;
+  user: User;
   exercises: {
     exercise: string | Exercise; // Can be exercise ID or full exercise object
     sets: number;
@@ -36,10 +43,11 @@ const openYoutube = async (query: string) => {
   }
 };
 
-export default function SingleWorkoutPage({ name, description, exercises }: SingleWorkoutProps) {
+export default function SingleWorkoutPage({ name, description, user, exercises }: SingleWorkoutProps) {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{name}</Text>
+      <Text>Created by: {user.username}</Text>
       {description && <Text>{description}</Text>}
       {exercises.map(({ exercise, sets, reps, weight }, index) => (
         <View key={index} style={styles.exerciseContainer}>

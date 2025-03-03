@@ -88,7 +88,24 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   try {
     const randomWorkout = await Workout.aggregate([
       { $match: { isPublic: true } },
-      { $sample: { size: 1 } }
+      { $sample: { size: 1 } },
+      // Lookup the related user object
+      {
+        $lookup: {
+          from: "users", 
+          localField: "user",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      { $unwind: "$user" },
+      // exclude sensitive fields from the user object
+      {
+        $project: {
+          "user.password": 0,
+          "user.__v": 0 
+        }
+      }
     ]);
 
     if (!randomWorkout.length || randomWorkout.length == 0) {
@@ -111,8 +128,27 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
     const userId = req.user?._id;
 
     const randomWorkout = await Workout.aggregate([
+      // Match workouts for the authenticated user
       { $match: { user: userId } },
-      { $sample: { size: 1 } }
+      // Get a random workout
+      { $sample: { size: 1 } },
+      // Lookup the related user object
+      {
+        $lookup: {
+          from: "users", 
+          localField: "user",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      { $unwind: "$user" },
+      // exclude sensitive fields from the user object
+      {
+        $project: {
+          "user.password": 0,
+          "user.__v": 0 
+        }
+      }
     ]);
 
     if (!randomWorkout.length || randomWorkout.length == 0) {
@@ -150,7 +186,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?._id;
     const filter = { user: userId };
-    const workouts = await Workout.find(filter);
+    const workouts = await Workout.find(filter).populate("user", "-password -__v");
     res.status(200).json(workouts);
   } catch (error) {
     next(error)

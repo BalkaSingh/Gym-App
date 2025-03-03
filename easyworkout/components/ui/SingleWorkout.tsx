@@ -39,7 +39,7 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
   return (
     <View style={styles.workoutItem}>
       <Text style={styles.workoutName}>{workout.name}</Text>
-      <Link href="./index">User: {workout.user._id}</Link>
+      <Link href="./index">User: {workout.user.username}</Link>
       {workout.exercises.map((exercise, index) => (
         <View key={index}>
           <Text style={styles.exerciseTitle}>

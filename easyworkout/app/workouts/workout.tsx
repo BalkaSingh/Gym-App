@@ -33,7 +33,6 @@ export default function WorkoutScreen() {
 
         // Find the workout with the matching ID
         const matchingWorkout = data.find((w: Workout) => w._id === id);
-        console.log(matchingWorkout);
 
         if (!matchingWorkout) {
           throw new Error(`Workout with ID ${id} not found.`);
@@ -63,7 +62,7 @@ export default function WorkoutScreen() {
     return <Text style={styles.errorText}>Workout not found. ID: {id}</Text>;
   }
 
-  return <SingleWorkoutPage name={workout.name} description={workout.description} exercises={workout.exercises} />;
+  return <SingleWorkoutPage name={workout.name} description={workout.description} user={workout.user} exercises={workout.exercises} />;
 }
 
 const styles = StyleSheet.create({

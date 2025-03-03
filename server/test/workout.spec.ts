@@ -46,9 +46,11 @@ describe("Workouts api", () => {
   });
 
   it("Should get the workout of an authenticated user", async () => {
-    findUserByIdStub.resolves(workoutMock.user); 
+    findUserByIdStub.returns(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
-    findWorkoutStub.resolves([workoutMock, workoutMock, workoutMock]);
+    findWorkoutStub.returns({
+      populate: sinon.stub().resolves([workoutMock, workoutMock, workoutMock])
+    });
     const response = await supertest(app).get("/api/workouts/").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
     expect(response.body).to.be.an("array").that.has.length(3);
