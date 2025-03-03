@@ -8,19 +8,23 @@ export const Colors = {
   black: '#000000',
 
   // For the exercise difficulties
-  green: '#43ff6b',
-  yellow: '#e9ff43',
-  red: '#ff5443',
+  green: '#43FF6B',
+  yellow: '#E9FF43',
+  red: '#FF5443',
   
   light: {
     background: '#FAFAFA',
     button: '#3A5A40',
     tint: '#A3B18A',
-    light: '#bbefba'
+    light: '#BBEFBA',
+    border: '#DDD'
   },
   dark: {
-    oxfordblue: '#14213D',
-    orange: '#FCA311',
-    platinum: '#E5E5E5'
+    background: '#1A1A1D',
+    button: '#6A1E55',
+    tint: '#A64D79',
+    light: '#A64D79',
+    border: '#2F2F33',
+    card: '#1F1E20'
   },
 };
