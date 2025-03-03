@@ -15,7 +15,8 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-    Satoshi: require('../assets/fonts/Satoshi-Regular.otf')
+    Satoshi: require('../assets/fonts/Satoshi-Regular.otf'),
+    Outfit: require('../assets/fonts/Outfit-VariableFont_wght.ttf')
   });
 
   useEffect(() => {
@@ -38,18 +39,21 @@ export default function RootLayout() {
             options={{ 
               presentation: 'modal',
               title: 'Edit Profile',
+              headerTitleStyle: { fontFamily: 'Outfit' }
           }} />
           <Stack.Screen 
             name="profile/createWorkout" 
             options={{ 
               presentation: 'modal',
               title: 'Create Workout',
+              headerTitleStyle: { fontFamily: 'Outfit' }
           }} />
           <Stack.Screen 
             name="workouts/workout" 
             options={{ 
               presentation: 'modal',
               title: 'Workout Details',
+              headerTitleStyle: { fontFamily: 'Outfit' }
           }} />
           <Stack.Screen 
             name="+not-found" 
