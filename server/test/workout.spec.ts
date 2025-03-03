@@ -285,4 +285,28 @@ describe("Workouts api", () => {
     expect(response.body.message).to.eq("No public workouts found");
   });
 
+  it("Should return a random workout for the authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+
+    workoutAggregateStub.resolves([workoutMock, workoutMock, workoutMock]);
+
+    const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(200);
+    expect(response.body).to.have.property("name", "Upper Body Strength");
+    expect(response.body.exercises).to.be.an("array").that.has.length(1);
+  });
+
+  it("Should return 404 if no workouts are found for the authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+    workoutAggregateStub.resolves([]);
+
+    const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("No workouts found for the user");
+  });
+
 });

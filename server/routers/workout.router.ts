@@ -105,6 +105,27 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
 // protect is here, anything above is open
 router.use(protect);
 
+// GET a random workout for the authenticated user
+router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?._id;
+
+    const randomWorkout = await Workout.aggregate([
+      { $match: { user: userId } },
+      { $sample: { size: 1 } }
+    ]);
+
+    if (!randomWorkout.length || randomWorkout.length == 0) {
+      throw new AppError("No workouts found for the user", 404);
+    }
+
+    res.status(200).json(randomWorkout[0]);
+  } catch (error) {
+    next(error);
+  }
+});
+
+
 // gets a workout by ID
 router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
