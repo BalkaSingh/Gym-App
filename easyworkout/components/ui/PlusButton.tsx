@@ -1,3 +1,4 @@
+import { Colors } from "@/constants/Colors";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, TouchableOpacity, Text } from "react-native";
 
@@ -9,7 +10,7 @@ type ButtonProps = {
 export default function Button({onPress}: ButtonProps) {
   return (
     <TouchableOpacity style={style.button} onPress={onPress}>
-        <Ionicons name="add" size={40} color="blue" />
+        <Ionicons name="add" size={40} color={ Colors.light.button } />
     </TouchableOpacity>
   );
 }
