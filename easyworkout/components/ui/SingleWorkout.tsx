@@ -2,12 +2,14 @@ import { View, Text, StyleSheet } from "react-native";
 import { Link, useRouter } from "expo-router";
 import Button from "./Button";
 import ReverseButton from "./ReverseButton";
+import { Colors } from "@/constants/Colors";
 
 type SingleWorkoutProps = {
   workout: {
     _id: string;
     name: string;
     user: string;
+    description: string;
     exercises: {
       exercise: {
         _id: string;
@@ -24,21 +26,16 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
     const router = useRouter();
     return (
         <View style={style.workoutItem}>
-        <Text style={style.workoutName}>{workout.name}</Text>
-        <Link href="./index">User: {workout.user}</Link>
-        {workout.exercises.map((exercise) => (
-            <View key={exercise.exercise._id}>
-                <Text style={style.exerciseTitle}>{exercise.exercise.title}</Text>
-                <Text style={style.exerciseDetails}>
-                    {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
-                    {exercise.weight && `, Weight: ${exercise.weight}`}
-                </Text>
-            </View>
-        ))}
-        <ReverseButton
-            text="View Details"
-            onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
-        />
+          <Text style={style.workoutName}>{workout.name}</Text>
+          <Link href="./index">Made by <strong>{workout.user}</strong></Link>
+          <Text style={style.exerciseTitle}>{
+            workout.exercises.map((e) => e.exercise.title).join(" | ")
+          }</Text>
+          <Text>{workout.description}</Text>
+          <ReverseButton
+              text="View Details"
+              onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
+          />
         </View>
     );
 }
@@ -47,13 +44,15 @@ const style = StyleSheet.create({
   workoutName: {
     fontSize: 22,
     fontWeight: "bold",
-    marginBottom: 10,
+    fontFamily: 'Satoshi'
   },
   workoutItem: {
-    marginTop: 10,
     width:"100%",
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
     padding: 10,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: "#ddd",
     borderRadius: 8,
     backgroundColor: "#fff",
@@ -61,10 +60,11 @@ const style = StyleSheet.create({
   exerciseTitle: {
     fontSize: 18,
     fontWeight: "bold",
+    fontFamily: 'Satoshi'
   },
   exerciseDetails: {
     fontSize: 14,
     color: "#666",
     marginVertical: 5,
-  },
+  }
 });
