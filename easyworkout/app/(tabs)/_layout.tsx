@@ -95,13 +95,6 @@ export default function TabLayout() {
             }}
             key={"register"}
           />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key={"passwordReset"}
-          />,
         ]
       ) : (
         [

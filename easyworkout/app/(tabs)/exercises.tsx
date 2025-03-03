@@ -3,7 +3,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { Linking, StyleSheet, View } from "react-native";
+import { Alert, Linking, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import FormInput from "../../components/ui/FormInput";
 import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
+import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
 
 type Exercise = {
   _id: string;
@@ -39,6 +40,7 @@ export default function Exercises() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
   const [equipment, setEquipment] = useState<string>("");
+  const [showAddToWorkoutModal, setShowAddToWorkoutModal] = useState(false);
 
   let page = useRef(1);
 
@@ -124,6 +126,10 @@ export default function Exercises() {
     }
   }
 
+  const openWorkoutModal = (exerciseIdToAddToAWorkout: string) => {
+    Alert.alert("hell oworld")
+  }
+
   if (loading) {
     return <Loading size="large" color="#000000" />
   }
@@ -171,6 +177,7 @@ export default function Exercises() {
           {
             exercises.map((exercise) => {
               return <SingleExercise
+                id={exercise._id}
                 key={exercise._id}
                 title={exercise.title}
                 description={exercise.description}
@@ -179,6 +186,7 @@ export default function Exercises() {
                 equipment={exercise.equipment}
                 level={exercise.level}
                 onClick={openYoutube}
+                onPlusSignClick={openWorkoutModal}
               />
             })
           }
