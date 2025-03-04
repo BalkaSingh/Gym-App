@@ -25,7 +25,7 @@ type SingleWorkoutProps = {
     name: string;
     user: User;
     exercises: {
-      exercise: string | Exercise; // Can be exercise ID or full exercise object
+      exercise: Exercise; // Can be exercise ID or full exercise object
       sets: number;
       reps: number;
       weight?: number;
