@@ -82,8 +82,85 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
   }
 });
 
+
+// GET a random public workout
+router.get("/public/random", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const randomWorkout = await Workout.aggregate([
+      { $match: { isPublic: true } },
+      { $sample: { size: 1 } },
+      // Lookup the related user object
+      {
+        $lookup: {
+          from: "users", 
+          localField: "user",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      { $unwind: "$user" },
+      // exclude sensitive fields from the user object
+      {
+        $project: {
+          "user.password": 0,
+          "user.__v": 0 
+        }
+      }
+    ]);
+
+    if (!randomWorkout.length || randomWorkout.length == 0) {
+      throw new AppError("No public workouts found", 404);
+    }
+
+    res.status(200).json(randomWorkout[0]);
+  } catch (error) {
+    next(error);
+  }
+});
+
+
 // protect is here, anything above is open
 router.use(protect);
+
+// GET a random workout for the authenticated user
+router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?._id;
+
+    const randomWorkout = await Workout.aggregate([
+      // Match workouts for the authenticated user
+      { $match: { user: userId } },
+      // Get a random workout
+      { $sample: { size: 1 } },
+      // Lookup the related user object
+      {
+        $lookup: {
+          from: "users", 
+          localField: "user",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      { $unwind: "$user" },
+      // exclude sensitive fields from the user object
+      {
+        $project: {
+          "user.password": 0,
+          "user.__v": 0 
+        }
+      }
+    ]);
+
+    if (!randomWorkout.length || randomWorkout.length == 0) {
+      throw new AppError("No workouts found for the user", 404);
+    }
+
+    res.status(200).json(randomWorkout[0]);
+  } catch (error) {
+    next(error);
+  }
+});
+
 
 // gets a workout by ID
 router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -109,7 +186,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?._id;
     const filter = { user: userId };
-    const workouts = await Workout.find(filter);
+    const workouts = await Workout.find(filter).populate("user", "-password -__v");
     res.status(200).json(workouts);
   } catch (error) {
     next(error)
