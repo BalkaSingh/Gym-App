@@ -10,140 +10,12 @@ import ErrorMessage from "./ErrorMessage";
 import Loading from "./Loading";
 import { ScrollView } from "react-native";
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { API_HOST } from "@/api.config";
 
 type Props = {
   selectedExercise?: Exercise;
   onCancel: () => void;
 }
-
-// this is a mock for now, waiting for Balkaran to test his fetches first
-const usersCurrentWorkouts: Workout[] = [
-  {
-    _id: "mock1",
-    name: "push day",
-    exercises: [
-      {
-        exercise: {
-          _id: "mockEx1",
-          title: "Push-ups",
-        },
-        sets: 3,
-        reps: 12,
-        weight: undefined,
-      },
-      {
-        exercise: {
-          _id: "mockEx2",
-          title: "Squats",
-        },
-        sets: 4,
-        reps: 10,
-        weight: undefined,
-      },
-    ],
-    user: "mockUser1",
-  },
-  {
-    _id: "mock2",
-    name: "leg day",
-    exercises: [
-      {
-        exercise: {
-          _id: "mockEx1",
-          title: "Push-ups",
-        },
-        sets: 3,
-        reps: 12,
-        weight: undefined,
-      },
-      {
-        exercise: {
-          _id: "mockEx2",
-          title: "Squats",
-        },
-        sets: 4,
-        reps: 10,
-        weight: undefined,
-      },
-    ],
-    user: "mockUser1",
-  },
-  {
-    _id: "mock3",
-    name: "pull day",
-    exercises: [
-      {
-        exercise: {
-          _id: "mockEx1",
-          title: "Push-ups",
-        },
-        sets: 3,
-        reps: 12,
-        weight: undefined,
-      },
-      {
-        exercise: {
-          _id: "mockEx2",
-          title: "Squats",
-        },
-        sets: 4,
-        reps: 10,
-        weight: undefined,
-      },
-    ],
-    user: "mockUser1",
-  },
-  {
-    _id: "mock4",
-    name: "Cardio split",
-    exercises: [
-      {
-        exercise: {
-          _id: "mockEx1",
-          title: "Push-ups",
-        },
-        sets: 3,
-        reps: 12,
-        weight: undefined,
-      },
-      {
-        exercise: {
-          _id: "mockEx2",
-          title: "Squats",
-        },
-        sets: 4,
-        reps: 10,
-        weight: undefined,
-      },
-    ],
-    user: "mockUser1",
-  },
-  {
-    _id: "mock5",
-    name: "Full body quack",
-    exercises: [
-      {
-        exercise: {
-          _id: "mockEx1",
-          title: "Push-ups",
-        },
-        sets: 3,
-        reps: 12,
-        weight: undefined,
-      },
-      {
-        exercise: {
-          _id: "mockEx2",
-          title: "Squats",
-        },
-        sets: 4,
-        reps: 10,
-        weight: undefined,
-      },
-    ],
-    user: "mockUser1",
-  },
-]
 
 type AddExerciseToWorkoutFormData = {
   sets: number;
@@ -154,15 +26,27 @@ type AddExerciseToWorkoutFormData = {
 export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
   useEffect(() => {
     (async () => {
-      /**
-       * TODO: fetch all workouts;
-       */
+      try {
+        const response: any = await fetch(`${API_HOST}/api/workouts/`, {
+          method: 'GET',
+        })
+        if (!response.ok) {
+          throw new Error(response.message);
+        }
+        const data = await response.json();
+        setWorkouts(data);
+      } catch (error) {
+        setError((error as Error).message);
+      } finally {
+        setLoading(false);
+      }
     })();
-  });
+  }, [selectedExercise]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
 
   const { control, handleSubmit, reset } = useForm<AddExerciseToWorkoutFormData>({
     defaultValues: {
@@ -231,11 +115,9 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
             <Text>Please select a workout to add this exercise to:</Text>
             { success && <SuccessMessage message={success} /> }
             { error && <ErrorMessage message={error} /> }
-            {
-              usersCurrentWorkouts.map((e) => {
-                return <Button text={e.name} key={e._id} onPress={handleSubmit(addExerciseToWorkout)}/>
-              })
-            }
+            {workouts.map((workout) => {
+              return <Button text={workout.name} key={workout._id} onPress={handleSubmit(addExerciseToWorkout)}/>
+            })}
           </>
         )
       }
