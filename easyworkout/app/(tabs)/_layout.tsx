@@ -32,13 +32,6 @@ export default function TabLayout() {
       }}>
       { session ? (
         [
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key="passwordReset"
-          />,
           <Tabs.Screen 
             name="index" 
             options={{ 
