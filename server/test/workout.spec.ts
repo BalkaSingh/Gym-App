@@ -46,9 +46,11 @@ describe("Workouts api", () => {
   });
 
   it("Should get the workout of an authenticated user", async () => {
-    findUserByIdStub.resolves(workoutMock.user); 
+    findUserByIdStub.returns(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
-    findWorkoutStub.resolves([workoutMock, workoutMock, workoutMock]);
+    findWorkoutStub.returns({
+      populate: sinon.stub().resolves([workoutMock, workoutMock, workoutMock])
+    });
     const response = await supertest(app).get("/api/workouts/").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
     expect(response.body).to.be.an("array").that.has.length(3);
@@ -250,4 +252,63 @@ describe("Workouts api", () => {
       .set('Authorization', `Bearer token`);
     expect(response.status).to.equal(200);
   });
+
+  it("Should return a random public workout", async () => {
+    const publicWorkoutMock = {
+      _id: "random123",
+      name: "Full Body",
+      isPublic: true,
+      exercises: [
+        {
+          exercise: new mongoose.Types.ObjectId(),
+          sets: 4,
+          reps: 12,
+          weight: 50
+        }
+      ]
+    };
+    
+    workoutAggregateStub.resolves([publicWorkoutMock]);
+    
+    const response = await supertest(app).get("/api/workouts/public/random");
+    
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("object");
+    expect(response.body).to.have.property("name", "Full Body");
+    expect(response.body).to.have.property("isPublic", true);
+    expect(response.body.exercises).to.be.an("array").that.has.length(1);
+  });
+
+  it('should return 404 if no workouts are available', async () => {
+    workoutAggregateStub.resolves([]);
+    const response = await supertest(app).get('/api/workouts/public/random');
+    
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("No public workouts found");
+  });
+
+  it("Should return a random workout for the authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+
+    workoutAggregateStub.resolves([workoutMock, workoutMock, workoutMock]);
+
+    const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(200);
+    expect(response.body).to.have.property("name", "Upper Body Strength");
+    expect(response.body.exercises).to.be.an("array").that.has.length(1);
+  });
+
+  it("Should return 404 if no workouts are found for the authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+    workoutAggregateStub.resolves([]);
+
+    const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("No workouts found for the user");
+  });
+
 });
