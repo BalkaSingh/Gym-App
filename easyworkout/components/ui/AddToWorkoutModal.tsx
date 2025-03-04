@@ -1,6 +1,6 @@
 import { Exercise } from "@/app/(tabs)/exercises"
 import { Workout } from "@/app/(tabs)/exercises";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Alert } from "react-native";
 import Button from "./Button";
 import { useForm } from "react-hook-form";
 import FormInput from "./FormInput";
@@ -47,6 +47,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [selectedWorkout, setSelectedWorkout] = useState<Workout | undefined>(undefined); 
 
   const { control, handleSubmit, reset } = useForm<AddExerciseToWorkoutFormData>({
     defaultValues: {
@@ -56,23 +57,42 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
     },
   });
 
-  const addExerciseToWorkout = (data: AddExerciseToWorkoutFormData) => {
-    /***
-     * TODO: add exercises to workouts
-     */
+  const addExerciseToWorkout = async (data: AddExerciseToWorkoutFormData) => {
     setSuccess("");
     setError("");
     try {
+      if (selectedWorkout == undefined) {
+        throw new Error("Please select a workout");
+      }
       if (data.sets <= 0 || data.reps <= 0 || data.weight <= 0) {
         throw new Error("Please ensure you have weights, sets and reps");
       }
       setLoading(true);
-      setTimeout(() => setLoading(false), 1000);
+      const requestData = {
+        exercise: {
+          exercise: selectedExercise?._id,
+          sets: data.sets,
+          reps: data.reps,
+          weight: data.weight
+        }
+      }
+      const response: any = await fetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}/exercise`, {
+        method: "PUT",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestData)
+      });
+      if (!response.ok) {
+        throw new Error(response.message);
+      }
       setSuccess("Successfully added exercise to workout");
+      setLoading(false);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       reset();
+      setLoading(false);
     }
   }
 
@@ -116,8 +136,15 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
             { success && <SuccessMessage message={success} /> }
             { error && <ErrorMessage message={error} /> }
             {workouts.map((workout) => {
-              return <Button text={workout.name} key={workout._id} onPress={handleSubmit(addExerciseToWorkout)}/>
+              return (
+                <Button text={workout.name} key={workout._id} onPress={() => {
+                    setSelectedWorkout(workout)
+                  }}
+                />
+              )
             })}
+            <Text>Selected workout: {selectedWorkout?.name}</Text>
+            <Button text="Add exercise to selected workout" onPress={handleSubmit(addExerciseToWorkout)}/>
           </>
         )
       }
