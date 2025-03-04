@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { Text, StyleSheet, View, TouchableOpacity } from "react-native";
+import { Text, StyleSheet, View } from "react-native";
 import { Image } from 'expo-image';
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import Container from "@/components/ui/Container";
