@@ -175,7 +175,7 @@ router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFun
     if (!workout) {
       throw new AppError("Workout not found", 404);
     }
-    if (workout.user !== id) {
+    if (workout.user !== id && !workout.isPublic) {
       throw new AppError("Workout does not belong to user, and is marked as private", 401);
     }
     res.status(200).json(workout);
