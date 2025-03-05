@@ -30,10 +30,11 @@ type SingleWorkoutProps = {
       reps: number;
       weight?: number;
     }[];
-  };
+  },
+  showViewProfile?: boolean
 };
 
-export default function SingleWorkout({ workout }: SingleWorkoutProps) {
+export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
 
   return (
@@ -57,10 +58,12 @@ export default function SingleWorkout({ workout }: SingleWorkoutProps) {
             text="View Details"
             onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
         />
-        <ReverseButton 
-          text="View Profile"
-          onPress={() => router.push(`./otherProfile/anotherUserProfile?userId=${workout.user}`)}
-        />
+        {
+          showViewProfile && <ReverseButton 
+            text="View Profile"
+            onPress={() => router.push(`./otherProfile/anotherUserProfile?userId=${workout.user._id}`)}
+          />
+        }
     </View>
   );
 }

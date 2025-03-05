@@ -55,7 +55,6 @@ export default function CreateWorkoutScreen() {
     try {
       // add empty exercises array to the data
       const dataWithExercises = { ...data, exercises: [] };
-      console.log(dataWithExercises);
       // Create the workout
       const response = await fetch(`${API_HOST}/api/workouts/`, {
         method: "POST",

@@ -11,6 +11,7 @@ import Loading from "./Loading";
 import { ScrollView } from "react-native";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { API_HOST } from "@/api.config";
+import { useSession } from "../auth/ctx";
 
 type Props = {
   selectedExercise?: Exercise;
@@ -24,11 +25,16 @@ type AddExerciseToWorkoutFormData = {
 }
 
 export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
+  const { session } = useSession();
   useEffect(() => {
     (async () => {
       try {
         const response: any = await fetch(`${API_HOST}/api/workouts/`, {
           method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session}`
+          }
         })
         if (!response.ok) {
           throw new Error(response.message);
@@ -79,6 +85,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
       const response: any = await fetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}/exercise`, {
         method: "PUT",
         headers: {
+          'Authorization': `Bearer ${session}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(requestData)

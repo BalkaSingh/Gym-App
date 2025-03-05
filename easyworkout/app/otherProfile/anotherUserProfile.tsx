@@ -1,137 +1,63 @@
 import { useLocalSearchParams } from "expo-router";
 import { Text, StyleSheet, View } from "react-native";
-import { Image } from 'expo-image';
-import SingleWorkout from "@/components/ui/SingleWorkout";
 import Container from "@/components/ui/Container";
-
-const mock = {
-  _id: 'userId',
-  username: 'my_username',
-  imageUrl: 'https://media.istockphoto.com/id/885234758/vector/male-avatar-profile-picture-silhouette-light-shadow.jpg?s=612x612&w=0&k=20&c=A3n5DppIvrBMcrUl_xeJDapWxPp0XnlG-6ySxkinZdU=',
-  workouts: [
-    {
-      _id: "mock1",
-      name: "Full Body Workout",
-      exercises: [
-        {
-          exercise: {
-            _id: "mockEx1",
-            title: "Push-ups",
-            description: "A classic bodyweight exercise.",
-            type: "Strength",
-            bodyPart: "Chest",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 3,
-          reps: 12,
-        },
-        {
-          exercise: {
-            _id: "mockEx2",
-            title: "Squats",
-            description: "A lower body exercise.",
-            type: "Strength",
-            bodyPart: "Legs",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 4,
-          reps: 10,
-        },
-      ],
-      user: "mockUser1",
-      isPublic: true,
-    },{
-      _id: "mock1",
-      name: "Full Body Workout",
-      exercises: [
-        {
-          exercise: {
-            _id: "mockEx1",
-            title: "Push-ups",
-            description: "A classic bodyweight exercise.",
-            type: "Strength",
-            bodyPart: "Chest",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 3,
-          reps: 12,
-        },
-        {
-          exercise: {
-            _id: "mockEx2",
-            title: "Squats",
-            description: "A lower body exercise.",
-            type: "Strength",
-            bodyPart: "Legs",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 4,
-          reps: 10,
-        },
-      ],
-      user: "mockUser1",
-      isPublic: true,
-    },{
-      _id: "mock1",
-      name: "Full Body Workout",
-      exercises: [
-        {
-          exercise: {
-            _id: "mockEx1",
-            title: "Push-ups",
-            description: "A classic bodyweight exercise.",
-            type: "Strength",
-            bodyPart: "Chest",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 3,
-          reps: 12,
-        },
-        {
-          exercise: {
-            _id: "mockEx2",
-            title: "Squats",
-            description: "A lower body exercise.",
-            type: "Strength",
-            bodyPart: "Legs",
-            equipment: "Bodyweight",
-            level: "Beginner",
-          },
-          sets: 4,
-          reps: 10,
-        },
-      ],
-      user: "mockUser1",
-      isPublic: true,
-    },
-  ]
-}
+import { useEffect, useState } from "react";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import { API_HOST } from "@/api.config";
+import { Workout } from "@/constants/Workout";
+import { Image } from "expo-image";
+import Loading from "@/components/ui/Loading";
+import SingleWorkout from "@/components/ui/SingleWorkout";
 
 export default function AnotherUserProfile() {
-  // normally, we do a fetch request, and fetch user info using this ID
   const { userId } = useLocalSearchParams(); 
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const [pfp, setPfp] = useState<string>("");
+  const [uname, setUname] = useState<string>("");
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      try {
+       const resp = await fetch(`${API_HOST}/api/workouts/user/${userId}`);
+       console.log(resp);
+       if (!resp.ok){
+        throw new Error("Failed to fetch user profile");
+       }
+       const data = await resp.json();
+       setPfp(data.pfp);
+       setUname(data.username);
+       setWorkouts(data.workouts);
+      } catch (error){
+        setError((error as Error).message)
+      } finally{
+        setLoading(false);
+      }
+    })();
+  }, [userId]);
+
   return (
     <Container>
-      <View style={style.profileInfo}>
-        <Image 
-          source={mock.imageUrl} 
-          style={{ width: 120, height: 120, borderRadius: 100 }} 
-          cachePolicy={'none'}
-        />
-        <Text style={style.username}>{userId}</Text>
-      </View>
+      { loading && <Loading size="large" color="#000000"/>}
       {
-        mock.workouts.map((w) => {
-          return <SingleWorkout key={w._id} workout={w} />
-        })
+        !loading && error ? <ErrorMessage message={error} /> : (     
+          <View style={style.profileInfo}>
+            <Image 
+              source={pfp} 
+              style={{ width: 120, height: 120, borderRadius: 100 }} 
+              cachePolicy={'none'}
+            />
+            {workouts.map((w) => {
+              return <SingleWorkout workout={w} key={w._id} showViewProfile={false}/>
+            })}
+            <Text style={style.username}>{uname}</Text>
+          </View>
+        )
       }
     </Container>
-  );
+  )
 }
 
 const style = StyleSheet.create({
