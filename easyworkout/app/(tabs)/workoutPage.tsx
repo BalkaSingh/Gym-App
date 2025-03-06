@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View, Text } from "react-native";
-import { Redirect, useRouter } from "expo-router";
+import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import PageHeading from "@/components/ui/PageHeading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import Loading from "@/components/ui/Loading";
@@ -18,28 +18,50 @@ export default function WorkoutPage() {
   const { session } = useSession();
 
   
-  useEffect(() => {
-    (async () => {
-      try {
-        const response = await fetch(`${API_HOST}/api/workouts/`, {
+  // use useFocusEffect instead of useEffect to fetch workouts when the page is focused
+  // on the web, this is basically the same as useEffect
+  useFocusEffect(
+    useCallback(() => {
+      // don't waste a fetch if there is no session
+      if (!session) {
+        return;
+      }
+      const fetchWorkouts = async () => {
+        setLoading(true);
+        try {
+          const response = await fetch(`${API_HOST}/api/workouts/`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${session}`
             },
-        });
-        if (!response.ok) {
-          throw new Error("Failed to fetch workouts.");
+          });
+          
+          if (!response.ok) {
+            throw new Error("Failed to fetch workouts.");
+          }
+          
+          const data = await response.json();
+          setWorkouts(data);
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setLoading(false);
         }
-        const data = await response.json();
-        setWorkouts(data);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        setLoading(false);
+      };
+
+      if (session) {
+        fetchWorkouts();
       }
-    })();
-  }, []);
+      
+      // cleanup
+      return () => {
+        // setWorkouts([]);
+        setError("");
+        setLoading(false);
+      };
+    }, [session])
+  );
 
   // If they are not authenticated, redirect them to the login page
   if (!session) {
