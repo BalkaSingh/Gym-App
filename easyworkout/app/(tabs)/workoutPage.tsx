@@ -53,14 +53,13 @@ export default function WorkoutPage() {
       if (session) {
         fetchWorkouts();
       }
-      
+
       // cleanup
       return () => {
-        // setWorkouts([]);
         setError("");
         setLoading(false);
       };
-    }, [session])
+    }, [session]) // session as a dependency so that it works if you change users
   );
 
   // If they are not authenticated, redirect them to the login page
