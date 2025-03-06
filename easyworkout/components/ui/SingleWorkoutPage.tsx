@@ -1,6 +1,9 @@
-import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Linking, Modal, Alert } from "react-native";
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
+import { useState } from "react";
+import { Exercise } from "@/app/(tabs)/exercises";
+import AddToWorkoutModal from "./AddToWorkoutModal";
 
 type User = {
   _id: string;
@@ -23,7 +26,7 @@ type SingleWorkoutProps = {
   description?: string;
   user: User;
   exercises: {
-    exercise: string | Exercise; // Can be exercise ID or full exercise object
+    exercise: Exercise; // Can be exercise ID or full exercise object
     sets: number;
     reps: number;
     weight?: number;
@@ -44,18 +47,28 @@ const openYoutube = async (query: string) => {
 };
 
 export default function SingleWorkoutPage({ name, description, user, exercises }: SingleWorkoutProps) {
+  const [modalIsVisible, setModalIsVisible] = useState<boolean>(false);
+  const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      <Modal visible={modalIsVisible}>
+        <AddToWorkoutModal 
+          selectedExercise={selectedExercise} 
+          onCancel={() => {
+            setSelectedExercise(undefined);
+            setModalIsVisible(false);
+          }} 
+        />
+      </Modal>
       <Text style={styles.title}>{name}</Text>
-      <Text>Created by: {user.username}</Text>
       {description && <Text>{description}</Text>}
+
+      <Text>Created by: {user.username}</Text>
       {exercises.map(({ exercise, sets, reps, weight }, index) => (
         <View key={index} style={styles.exerciseContainer}>
           {/* Handle both string and object cases for exercise */}
-          {typeof exercise === "string" ? (
-            <Text>Exercise ID: {exercise}</Text> // Display the ID if it's a string
-          ) : (
             <SingleExercise
+              id={exercise._id}
               title={exercise.title}
               description={exercise.description}
               type={exercise.type}
@@ -63,8 +76,11 @@ export default function SingleWorkoutPage({ name, description, user, exercises }
               equipment={exercise.equipment}
               level={exercise.level}
               onClick={openYoutube}
+              onPlusSignClick={() => {
+                setSelectedExercise(exercise);
+                setModalIsVisible(true);
+              }}
             />
-          )}
           <Text style={styles.setsReps}>Sets: {sets}, Reps: {reps}</Text>
           {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}
         </View>

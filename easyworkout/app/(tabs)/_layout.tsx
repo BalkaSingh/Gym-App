@@ -1,4 +1,4 @@
-import { Tabs, Redirect } from 'expo-router';
+import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -101,13 +101,6 @@ export default function TabLayout() {
               href: null,
             }}
             key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key={"passwordReset"}
           />,
         ]
       ) : (

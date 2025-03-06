@@ -166,7 +166,7 @@ router.post('/reset-password-email', async (req, res, next) => {
       throw new AppError('Email not found', 404);
     }
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET as string, { expiresIn: "15min" });
-    const resetLink = `http://localhost:8080/auth/reset-password-page?token=${token}`; // change to azure when in prod
+    const resetLink = `https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net?token=${token}`; // change to azure when in prod
     await transport.sendMail({
       from: process.env.EMAIL,
       to: email,

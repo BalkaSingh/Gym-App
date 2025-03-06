@@ -49,7 +49,9 @@ describe("Workouts api", () => {
     findUserByIdStub.returns(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
     findWorkoutStub.returns({
-      populate: sinon.stub().resolves([workoutMock, workoutMock, workoutMock])
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns([workoutMock, workoutMock, workoutMock])
+      })
     });
     const response = await supertest(app).get("/api/workouts/").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
@@ -86,7 +88,7 @@ describe("Workouts api", () => {
     });
     const response = await supertest(app).get("/api/workouts/user/abcdefg");
     expect(response.status).to.equal(200);
-    expect(response.body).to.be.an("array").of.length(3);
+    expect(response.body.workouts).to.be.an("array").of.length(3);
   }); 
 
   it("Should return 404 if you try to get a workout that doesn't exist", async () => {

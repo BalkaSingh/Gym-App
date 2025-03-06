@@ -33,7 +33,6 @@ export default function HomeScreen() {
   const { 
     control, 
     handleSubmit, 
-    formState: { errors } 
   } = useForm<WorkoutSearchData>({
     defaultValues: {
       workoutName: "",
@@ -41,31 +40,29 @@ export default function HomeScreen() {
   });
 
   useEffect(() => {
-    fetchRandomWorkout();
-  }, []);
-
-  const fetchRandomWorkout = async () => {
-    setLoading(true);
-    try {
-      const endpoint = session ? `${API_HOST}/api/workouts/random` : `${API_HOST}/api/workouts/public/random`;
-      const response = await fetch(endpoint, {
-        headers: {
-          Authorization: `Bearer ${session}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Error fetching random workout.");
+    (async () => {
+      setLoading(true);
+      try {
+        const endpoint = session ? `${API_HOST}/api/workouts/random` : `${API_HOST}/api/workouts/public/random`;
+        const response = await fetch(endpoint, {
+          headers: {
+            Authorization: `Bearer ${session}`,
+          },
+        });
+    
+        if (!response.ok) {
+          throw new Error("Error fetching random workout.");
+        }
+    
+        const data = await response.json();
+        setWorkouts([data]);
+      } catch (err) {
+        setError((err as Error).message);
+      } finally {
+        setLoading(false);
       }
-
-      const data = await response.json();
-      setWorkouts([data]);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    })();
+  }, [session]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     setLoading(true);
