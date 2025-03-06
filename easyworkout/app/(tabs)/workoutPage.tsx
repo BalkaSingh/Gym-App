@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View, Text } from "react-native";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import PageHeading from "@/components/ui/PageHeading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import Loading from "@/components/ui/Loading";
@@ -8,17 +8,26 @@ import PlusButton from "@/components/ui/PlusButton";
 import { API_HOST } from "@/api.config";
 import { Workout } from "@/constants/Workout";
 import Container from "@/components/ui/Container";
+import { useSession } from "@/components/auth/ctx";
 
 export default function WorkoutPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
   const router = useRouter();
+  const { session } = useSession();
 
+  
   useEffect(() => {
-    const fetchWorkouts = async () => {
+    (async () => {
       try {
-        const response = await fetch(`${API_HOST}/api/workouts`);
+        const response = await fetch(`${API_HOST}/api/workouts/`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${session}`
+            },
+        });
         if (!response.ok) {
           throw new Error("Failed to fetch workouts.");
         }
@@ -29,10 +38,15 @@ export default function WorkoutPage() {
       } finally {
         setLoading(false);
       }
-    };
-
-    fetchWorkouts();
+    })();
   }, []);
+
+  // If they are not authenticated, redirect them to the login page
+  if (!session) {
+      // On web, static rendering will stop here as the user is not authenticated
+      // in the headless Node process that the pages are rendered in.
+      return <Redirect href="/login" />;
+  }
 
   if (loading) {
     return <Loading size="large" color="#000000" />;
