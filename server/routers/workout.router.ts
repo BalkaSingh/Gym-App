@@ -76,7 +76,11 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
       isPublic: true
     };
     const publicWorkoutsOfUser = await Workout.find(filter).populate('exercises.exercise');
-    res.status(200).json(publicWorkoutsOfUser);
+    res.status(200).json({
+      workouts: publicWorkoutsOfUser,
+      pfp: user.imageUrl,
+      username: user.username
+    });
   } catch (error) {
     next(error);
   }
@@ -186,7 +190,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?._id;
     const filter = { user: userId };
-    const workouts = await Workout.find(filter).populate("user", "-password -__v");
+    const workouts = await Workout.find(filter).populate("user", "-password -__v").populate('exercises.exercise');
     res.status(200).json(workouts);
   } catch (error) {
     next(error)
@@ -195,16 +199,15 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
 
 // Create a new workout
 router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
-  console.log(req.body);
   try {
-    const { name, description, exercises } = req.body;
+    const { name, description, exercises, isPublic } = req.body;
     const userId = req.user?._id;
 
     if (!name || !Array.isArray(exercises)) {
       throw new AppError("Name and exercises are required",400)  
     }
 
-    const newWorkout = new Workout({ name, description, exercises, user: userId  });
+    const newWorkout = new Workout({ name, description, exercises, user: userId, isPublic: isPublic });
     await newWorkout.save();
 
     res.status(201).json(newWorkout);

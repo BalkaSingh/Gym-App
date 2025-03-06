@@ -1,21 +1,34 @@
 import { StyleSheet, Text, View } from "react-native";
 import Button from "./Button";
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 type SingleExerciseProps = {
+  id: string
   title: string;
   description: string;
   type: string;
   bodyPart:string;
   equipment: string;
   level: string;
-  onClick: (query: string) => void
+  onClick: (query: string) => void;
+  onPlusSignClick: () => void;
 }
 
 export default function SingleExercise({
-  title, description, type, bodyPart, equipment, level, onClick
+  id, 
+  title, 
+  description, 
+  type, 
+  bodyPart, 
+  equipment, 
+  level, 
+  onClick, 
+  onPlusSignClick
 }: SingleExerciseProps) {
+
   return (
     <View style={style.exerciseCard}>
+      <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color="white" />
       <Text style={style.exerciseTitle}>{title}</Text>
       <Text style={style.exerciseDescription}>{description}</Text>
       <Text style={style.exerciseInfo}>Type: {type}</Text>
@@ -38,6 +51,9 @@ const style = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
+  },
+  plusIcon: {
+    alignSelf: 'flex-end'
   },
   exerciseTitle: {
     fontSize: 20,

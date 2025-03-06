@@ -55,6 +55,13 @@ export default function RootLayout() {
             options={{
             presentation: 'modal',
         }} />
+          <Stack.Screen
+            name="otherProfile/anotherUserProfile"
+            options={{ 
+              presentation: 'modal',
+              title: 'Profile' 
+            }}
+          />
         </Stack>
         <StatusBar style="auto" />
       </SessionProvider>

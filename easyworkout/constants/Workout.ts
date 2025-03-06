@@ -9,7 +9,7 @@ export type Workout = {
     name: string;
     description?: string;
     exercises: {
-        exercise: string | { // Can be either the exercise ID or the full exercise object if populated
+        exercise:{ // Can be either the exercise ID or the full exercise object if populated
         _id: string;
         title: string;
         description: string;
