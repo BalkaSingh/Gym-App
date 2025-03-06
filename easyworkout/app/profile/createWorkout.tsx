@@ -68,13 +68,11 @@ export default function CreateWorkoutScreen() {
       
       if (response.status === 201) {
         setSuccess("Workout created successfully");
+        router.replace(`/workouts/workout?id=${json._id}`);
       }
       else {
         setError(json.message);
       }
-
-      // TODO: When the workout page is created, redirect to it 
-      // similar to how Spotify redirects you to the playlist page after creating a playlist
     } catch (error: any) {
       if (error as Error) {
         setError(error.message);

@@ -32,13 +32,6 @@ export default function TabLayout() {
       }}>
       { session ? (
         [
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key="passwordReset"
-          />,
           <Tabs.Screen 
             name="index" 
             options={{ 
@@ -57,6 +50,20 @@ export default function TabLayout() {
             name="exercises" 
             options={{ 
               title: 'Exercises',
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons 
+                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  color={color} 
+                  size={24} 
+                />
+              ),
+            }}
+            key={"exercises"}
+          />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{ 
+              title: 'My Workouts',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
                   name={focused ? 'images-sharp' : 'images-outline'} 

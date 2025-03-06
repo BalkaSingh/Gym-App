@@ -4,6 +4,8 @@ import SingleExercise from "./SingleExercise";
 import { useState } from "react";
 import { Exercise } from "@/app/(tabs)/exercises";
 import AddToWorkoutModal from "./AddToWorkoutModal";
+import ReverseButton from "./ReverseButton";
+import { router } from "expo-router";
 
 type User = {
   _id: string;
@@ -85,6 +87,7 @@ export default function SingleWorkoutPage({ name, description, user, exercises }
           {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}
         </View>
       ))}
+      <ReverseButton text="Find Exercises" onPress={() => {router.push("/exercises")}} />
     </ScrollView>
   );
 }

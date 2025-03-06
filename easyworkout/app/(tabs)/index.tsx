@@ -11,6 +11,7 @@ import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/constants/Workout";
 import { useSession } from "@/components/auth/ctx";
+import Container from "@/components/ui/Container";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -93,7 +94,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={style.scrollContainer}> 
+    <Container> 
       <View style={style.container}>
         <PageHeading text="Workouts" />
         <FormInput
@@ -128,14 +129,11 @@ export default function HomeScreen() {
         </View>
 
       </View>
-    </ScrollView>
+    </Container>
   );
 }
 
 const style = StyleSheet.create({
-  scrollContainer: {
-    flexGrow: 1,
-  },
   container: {
     width: '100%',
     height: '100%',
