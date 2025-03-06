@@ -7,6 +7,7 @@ export interface IUser extends Document {
     username: string;
     password: string;
     imageUrl?: string;
+    favoriteWorkouts: Schema.Types.ObjectId[];
 }
 
 const UserSchema = new Schema<IUser>({
@@ -38,6 +39,7 @@ const UserSchema = new Schema<IUser>({
         type: String,
         default: "",
     },
+    favoriteWorkouts: [{ type: Schema.Types.ObjectId, ref: 'Workout' }],
 });
 
 UserSchema.pre<IUser>('save', async function(next) {
