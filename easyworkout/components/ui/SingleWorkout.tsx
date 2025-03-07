@@ -3,25 +3,10 @@ import { useRouter } from "expo-router";
 import Button from "./Button";
 import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
+import { Exercise, User } from "@/types/Types";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
-
-type User = {
-  _id: string;
-  username: string;
-  imageUrl?: string;
-};
-
-type Exercise = {
-  _id: string;
-  title: string;
-  description: string;
-  type: string;
-  bodyPart: string;
-  equipment: string;
-  level: string;
-};
 
 type SingleWorkoutProps = {
   workout: {
