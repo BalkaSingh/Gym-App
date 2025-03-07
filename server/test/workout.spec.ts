@@ -28,6 +28,8 @@ describe("Workouts api", () => {
   let jwtVerifyStub: sinon.SinonStub;
   let findWorkoutByIdStub: sinon.SinonStub;
   let workoutAggregateStub: sinon.SinonStub;
+  let countDocumentsStub: sinon.SinonStub;
+  let findOneStub: sinon.SinonStub;
 
   beforeEach(() => {
     sinon.stub(mongoose, "connect").resolves();
@@ -39,6 +41,8 @@ describe("Workouts api", () => {
     jwtVerifyStub = sinon.stub(jwt, "verify");
     findWorkoutByIdStub = sinon.stub(Workout, "findById");
     workoutAggregateStub = sinon.stub(Workout, "aggregate");
+    countDocumentsStub = sinon.stub(Workout, "countDocuments");
+    findOneStub = sinon.stub(Workout, "findOne");
   });
 
   afterEach(() => {
@@ -256,21 +260,36 @@ describe("Workouts api", () => {
   });
 
   it("Should return a random public workout", async () => {
-    const publicWorkoutMock = {
-      _id: "random123",
+    countDocumentsStub.resolves(10);
+    const populatedWorkout = {
+      _id: "abc123",
       name: "Full Body",
       isPublic: true,
-      exercises: [
-        {
-          exercise: new mongoose.Types.ObjectId(),
-          sets: 4,
-          reps: 12,
-          weight: 50
-        }
-      ]
+      exercises: [{
+        _id: "ex123",
+        exercise: {
+          _id: "exerciseId",
+          name: "Bench Press",
+          bodyPart: "Chest"
+        },
+        sets: 3,
+        reps: 10,
+        weight: 40
+      }],
+      user: {
+        _id: "user123",
+        username: "testuser"
+      }
     };
-    
-    workoutAggregateStub.resolves([publicWorkoutMock]);
+
+    const firstPopulateStub = sinon.stub().returns({
+      populate: sinon.stub().resolves(populatedWorkout)
+    });
+    findOneStub.returns({
+      skip: sinon.stub().returns({
+        populate: firstPopulateStub
+      })
+    });
     
     const response = await supertest(app).get("/api/workouts/public/random");
     
@@ -282,7 +301,8 @@ describe("Workouts api", () => {
   });
 
   it('should return 404 if no workouts are available', async () => {
-    workoutAggregateStub.resolves([]);
+    countDocumentsStub.resolves(0);
+
     const response = await supertest(app).get('/api/workouts/public/random');
     
     expect(response.status).to.equal(404);
@@ -293,19 +313,49 @@ describe("Workouts api", () => {
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
 
-    workoutAggregateStub.resolves([workoutMock, workoutMock, workoutMock]);
+    countDocumentsStub.resolves(10);
+    const populatedWorkout = {
+      _id: "abc123",
+      name: "Full Body",
+      isPublic: true,
+      exercises: [{
+        _id: "ex123",
+        exercise: {
+          _id: "exerciseId",
+          name: "Bench Press",
+          bodyPart: "Chest"
+        },
+        sets: 3,
+        reps: 10,
+        weight: 40
+      }],
+      user: {
+        _id: "user123",
+        username: "testuser"
+      }
+    };
+
+    const firstPopulateStub = sinon.stub().returns({
+      populate: sinon.stub().resolves(populatedWorkout)
+    });
+    findOneStub.returns({
+      skip: sinon.stub().returns({
+        populate: firstPopulateStub
+      })
+    });
 
     const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
 
     expect(response.status).to.equal(200);
-    expect(response.body).to.have.property("name", "Upper Body Strength");
+    expect(response.body).to.have.property("name", "Full Body");
     expect(response.body.exercises).to.be.an("array").that.has.length(1);
   });
 
   it("Should return 404 if no workouts are found for the authenticated user", async () => {
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
-    workoutAggregateStub.resolves([]);
+   
+    countDocumentsStub.resolves(0);
 
     const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
 
