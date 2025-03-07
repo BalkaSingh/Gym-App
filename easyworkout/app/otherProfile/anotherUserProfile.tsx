@@ -22,7 +22,6 @@ export default function AnotherUserProfile() {
       setLoading(true);
       try {
        const resp = await fetch(`${API_HOST}/api/workouts/user/${userId}`);
-       console.log(resp);
        if (!resp.ok){
         throw new Error("Failed to fetch user profile");
        }

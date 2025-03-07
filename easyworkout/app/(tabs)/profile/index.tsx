@@ -22,7 +22,6 @@ export default function ProfileScreen() {
   const [error, setError] = useStorageState("");
   const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
 
-  // Add a SingleWorkoutProp checker
   
   // Fetch favorite workouts when the session is valid
   useFocusEffect(

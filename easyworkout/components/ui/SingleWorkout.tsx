@@ -34,7 +34,7 @@ type SingleWorkoutProps = {
       reps: number;
       weight?: number;
     }[];
-    favoriteCount?: number;
+    favoritesCount?: number;
   },
   showViewProfile?: boolean
 };
@@ -42,7 +42,7 @@ type SingleWorkoutProps = {
 export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
   const [liked, setLiked] = useState(false); 
-  const [likeCount, setLikeCount] = useState(workout.favoriteCount ?? 0); 
+  const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
   const { session } = useSession();
 
@@ -60,8 +60,9 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
       });
       
       if (response.ok) {
+        const updatedWorkout = await response.json();
         setLiked(!liked);
-        setLikeCount(liked ? likeCount - 1 : likeCount + 1);
+        setLikeCount(updatedWorkout.workout.favoritesCount);
       } else {
         const errorData = await response.json();
         setError(errorData.message || "Failed to update favorite");

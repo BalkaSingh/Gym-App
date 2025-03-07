@@ -125,7 +125,7 @@ router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: 
         }
         await User.findOneAndUpdate({_id: user._id}, { favoriteWorkouts: user.favoriteWorkouts });
         await Workout.findOneAndUpdate({_id: workout._id}, {favoritesCount: workout.favoritesCount});
-        res.json({ status: "success", message: isFavorited ? "Workout unfavorited" : "Workout favorited" });
+        res.json({ status: "success", message: isFavorited ? "Workout unfavorited" : "Workout favorited",  workout });
     } catch (e) {
         next(e);
     }
