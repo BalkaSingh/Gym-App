@@ -2,6 +2,8 @@ export type User = {
     _id: string;
     username: string;
     imageUrl?: string;
+    email?: string;
+    favoriteWorkouts?: Workout[];
 };
   
 export type Workout = {
@@ -9,14 +11,14 @@ export type Workout = {
     name: string;
     description?: string;
     exercises: {
-        exercise:{ // Can be either the exercise ID or the full exercise object if populated
-        _id: string;
-        title: string;
-        description: string;
-        type: string;
-        bodyPart: string;
-        equipment: string;
-        level: string;
+        exercise:{ 
+            _id: string;
+            title: string;
+            description: string;
+            type: string;
+            bodyPart: string;
+            equipment: string;
+            level: string;
         };
         sets: number;
         reps: number;
@@ -24,4 +26,5 @@ export type Workout = {
     }[];
     user: User; // Full user object
     isPublic: boolean;
+    favoritesCount: number;
 };
