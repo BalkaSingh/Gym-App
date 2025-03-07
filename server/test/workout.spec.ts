@@ -12,6 +12,7 @@ import User from "../models/user";
 
 // Create a mock
 const workoutMock = {
+  _id: new mongoose.Types.ObjectId(),
   name: "Upper Body Strength",
   exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
   user: new mongoose.Types.ObjectId(),
@@ -21,8 +22,10 @@ const workoutMock = {
 
 describe("Workouts api", () => {
   let findWorkoutStub: sinon.SinonStub;
+  let findOneWorkoutStub: sinon.SinonStub;
   let createWorkoutStub: sinon.SinonStub;
   let updateWorkoutStub: sinon.SinonStub;
+  let deleteWorkoutStub: sinon.SinonStub;
   let typesObjectIdStub: sinon.SinonStub;
   let findUserByIdStub: sinon.SinonStub;
   let jwtVerifyStub: sinon.SinonStub;
@@ -32,8 +35,10 @@ describe("Workouts api", () => {
   beforeEach(() => {
     sinon.stub(mongoose, "connect").resolves();
     findWorkoutStub = sinon.stub(Workout, "find");
+    findOneWorkoutStub = sinon.stub(Workout, "findOne");
     createWorkoutStub = sinon.stub(Workout.prototype, "save");
     updateWorkoutStub = sinon.stub(Workout, "findByIdAndUpdate");
+    deleteWorkoutStub = sinon.stub(Workout, "deleteOne");
     typesObjectIdStub = sinon.stub(mongoose.Types.ObjectId, "isValid");
     findUserByIdStub = sinon.stub(User, "findById");
     jwtVerifyStub = sinon.stub(jwt, "verify");
@@ -313,4 +318,63 @@ describe("Workouts api", () => {
     expect(response.body.message).to.eq("No workouts found for the user");
   });
 
+  it("Should return 200 if the workout deleted successfully", async () => {
+    findUserByIdStub.resolves(workoutMock.user);
+    jwtVerifyStub.resolves({userId: "id"});
+    typesObjectIdStub.returns(true);
+    findOneWorkoutStub.returns(workoutMock);
+    deleteWorkoutStub.resolves({ deletedCount: 1 })
+  
+    const response = await supertest(app).delete(`/api/workouts/delete/${workoutMock._id}`).set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(200);
+    expect(response.body.message).to.equal(`Workout ${workoutMock._id} deleted successfully.`);
+  });
+
+  it("Should return 400 if the workout ID is not valid", async () => {
+    findUserByIdStub.resolves(workoutMock.user);
+    jwtVerifyStub.resolves({userId: "id"});
+
+    const response = await supertest(app).delete("/api/workouts/delete/123abc").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.equal("ID is not valid");
+  });
+
+  it("Should return 404 if the workout isn't found", async () => {
+    findUserByIdStub.resolves(workoutMock.user);
+    jwtVerifyStub.resolves({userId: "id"});
+    typesObjectIdStub.resolves(true);
+    findOneWorkoutStub.resolves(null);
+
+    const response = await supertest(app).delete("/api/workouts/delete/123abc").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.equal("Workout not found");
+  });
+
+  it("Should return 401 if the user id doesn't match the user id of the workout", async () => {
+    findUserByIdStub.resolves(123);
+    jwtVerifyStub.resolves({userId: "id"});
+    typesObjectIdStub.resolves(true);
+    findOneWorkoutStub.resolves(workoutMock);
+
+    const response = await supertest(app).delete("/api/workouts/delete/123abc").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(401);
+    expect(response.body.message).to.equal("Unauthorized");
+  });
+
+  it("Should return 500 if the workout didn't get deleted", async () => {
+    findUserByIdStub.resolves(workoutMock.user);
+    jwtVerifyStub.resolves({userId: "id"});
+    typesObjectIdStub.returns(true);
+    findOneWorkoutStub.returns(workoutMock);
+    deleteWorkoutStub.resolves({ deletedCount: 0 })
+  
+    const response = await supertest(app).delete(`/api/workouts/delete/${workoutMock._id}`).set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(500);
+    expect(response.body.message).to.equal(`Could not delete workout.`);
+  });
 });
