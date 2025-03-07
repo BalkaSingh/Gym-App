@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, Alert } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
 import { useStorageState } from "@/hooks/useStorageState";
@@ -8,7 +8,7 @@ import Container from "@/components/ui/Container";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
-import { useCallback, useEffect} from "react";
+import { useCallback, useEffect, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/constants/Workout";
@@ -20,12 +20,9 @@ export default function ProfileScreen() {
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
   const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
   const [error, setError] = useStorageState("");
-  const [favoriteWorkouts, setFavoriteWorkouts] = useStorageState("favoriteWorkouts");
+  const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
 
   // Add a SingleWorkoutProp checker
-  const isValidWorkout = (workout: any): workout is Workout => {
-    return workout && typeof workout._id === 'string' && workout.exercises && Array.isArray(workout.exercises);
-  };
   
   // Fetch favorite workouts when the session is valid
   useFocusEffect(
@@ -39,18 +36,19 @@ export default function ProfileScreen() {
           });
   
           if (!response.ok) {
-            throw new Error("Error fetching favorite workouts.");
+            throw new Error("No favorite workouts for now :(");
           }
   
           const data = await response.json();
-          setFavoriteWorkouts(data.data);  // Store the fetched workouts in storage
+          setFavoriteWorkouts(data.data); 
+          console.log(favoriteWorkouts)
         } catch (err) {
           setError((err as Error).message);
         }
       };
   
       fetchFavoriteWorkouts();
-    }, [session, setFavoriteWorkouts])
+    }, [session, setError, setFavoriteWorkouts])
   );
 
   if (isLoading || usernameIsLoading || profilePicIsLoading) {
@@ -65,7 +63,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View style={style.container}>
+    <Container>
         <View style={style.profile}>
             <View style={style.profileInfo}>
                 <Image 
@@ -79,25 +77,19 @@ export default function ProfileScreen() {
             <ReverseButton text="Sign Out" onPress={signOut} />
         </View>
         <Text style={style.sectionHeading}>Favorite Workouts</Text>
-        <Container>
-          {error ? (
-            <Text style={style.errorText}>{error}</Text>
-          ) : favoriteWorkouts?.length > 0 ? (
-            <View style={style.workoutsContainer}>
+        <View>
+          {favoriteWorkouts?.length > 0 ? (
+            <View>
               {favoriteWorkouts.map((workout) =>
-                isValidWorkout(workout) ? (
-                  <SingleWorkout key={workout._id} workout={workout} />
-                ) : (
-                  <Text>Invalid workout data.</Text>
-                )
+                <SingleWorkout key={workout?._id} workout={workout} />
               )}
             </View>
           ) : (
             <Text>No favorite workouts available.</Text>
           )}
-        </Container>
+        </View>
         <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
-    </View>
+    </Container>
   );
 }
 
@@ -138,12 +130,5 @@ const style = StyleSheet.create({
     color: 'red',
     marginBottom: 10,
   },
-  workoutsContainer: {
-    marginVertical: 25,
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 20,
-  },
+  
 })

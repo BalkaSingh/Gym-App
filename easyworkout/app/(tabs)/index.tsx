@@ -12,7 +12,9 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/constants/Workout";
 import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import PlusButton from "@/components/ui/PlusButton";
+import ReverseButton from "@/components/ui/ReverseButton";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -53,7 +55,7 @@ export default function HomeScreen() {
         });
     
         if (!response.ok) {
-          throw new Error("Error fetching random workout.");
+          throw new Error("You have no personal workouts.");
         }
     
         const data = await response.json();
@@ -123,7 +125,12 @@ export default function HomeScreen() {
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        {error && <Text style={style.errorText}>{error}</Text>}
+        {error && 
+          <View style={style.workoutsContainer}>
+            <Text style={style.errorText}>{error}</Text>
+            <ReverseButton text="Create a workout" onPress={() => router.push("/profile/createWorkout")} />
+          </View>
+        }
 
         <View style={style.workoutsContainer}>
           {workouts.map((workout) => (

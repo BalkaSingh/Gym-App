@@ -123,8 +123,8 @@ router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: 
             user.favoriteWorkouts.push(workoutId);
             workout.favoritesCount = Number(workout.favoritesCount || 0) + 1;
         }
-        await user.updateOne();
-        await workout.updateOne();
+        await User.findOneAndUpdate({_id: user._id}, { favoriteWorkouts: user.favoriteWorkouts });
+        await Workout.findOneAndUpdate({_id: workout._id}, {favoritesCount: workout.favoritesCount});
         res.json({ status: "success", message: isFavorited ? "Workout unfavorited" : "Workout favorited" });
     } catch (e) {
         next(e);
@@ -136,14 +136,16 @@ router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: 
     try {
         const userId = req.user?._id;
 
-        const user = await User.findById(userId).populate('favoriteWorkouts');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const user: any = await User.findById(userId).populate('favoriteWorkouts').populate('user');
 
-        console.log(user?.favoriteWorkouts);
         if (!user) {
             throw new AppError("User not found", 404);
         }
 
-        res.json({ status: "success", data: user.favoriteWorkouts });
+        console.log(user.favoriteWorkouts.user);
+
+        res.status(200).json({ status: "success", data: user.favoriteWorkouts });
     } catch (e) {
         next(e);
     }
