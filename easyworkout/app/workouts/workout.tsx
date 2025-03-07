@@ -2,7 +2,7 @@ import { View, Text, ScrollView, StyleSheet, Linking } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Button from "../../components/ui/Button";
 import SingleWorkoutPage from "@/components/ui/SingleWorkoutPage";
-import { Workout } from "@/constants/Workout";
+import { Workout } from "@/types/Types";
 import { useEffect, useState } from "react";
 import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
@@ -37,8 +37,6 @@ export default function WorkoutScreen() {
         if (!matchingWorkout) {
           throw new Error(`Workout with ID ${id} not found.`);
         }
-
-        console.log(matchingWorkout.exercises);
 
         setWorkout(matchingWorkout);
       } catch (err) {

@@ -311,7 +311,6 @@ describe("POST reset-password-page", async () => {
     const response = await supertest(app)
       .post("/auth/reset-password-page")
       .send({ newPassword: "newSecurePassword", token: "validToken" });
-      console.log(response)
     expect(response.status).to.eq(200);
     expect(response.body.message).to.eq("password reset was successful");
     sinon.assert.calledOnce(user.save);

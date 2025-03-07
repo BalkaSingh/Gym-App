@@ -1,5 +1,5 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { StyleSheet, View, Text, ScrollView } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
@@ -9,7 +9,7 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-import { Workout } from "@/constants/Workout";
+import { Workout } from "@/types/Types";
 import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
 

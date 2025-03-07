@@ -35,6 +35,7 @@ export default function ProfileScreen() {
         <View style={style.profile}>
             <View style={style.profileInfo}>
                 <Image 
+                // If the user has a profile picture, use it. If not, use the placeholder image
                   source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
                   style={{ width: 120, height: 120, borderRadius: 100 }} 
                   cachePolicy={'none'}

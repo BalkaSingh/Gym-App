@@ -12,31 +12,7 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
-
-export type Exercise = {
-  _id: string;
-  title: string;
-  description: string;
-  type: string;
-  bodyPart:string;
-  equipment: string;
-  level: string;
-}
-
-export type Workout = {
-  _id: string;
-  name: string;
-  user: string;
-  exercises: {
-    exercise: {
-      _id: string;
-      title: string;
-    };
-    sets: number;
-    reps: number;
-    weight?: number;
-  }[];
-};
+import { Exercise } from "@/types/Types";
 
 type ExerciseTitleSearchData = {
   exerciseTitle: string;

@@ -2,26 +2,10 @@ import { View, Text, ScrollView, StyleSheet, Linking, Modal, Alert } from "react
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
 import { useState } from "react";
-import { Exercise } from "@/app/(tabs)/exercises";
+import { Exercise, User } from "@/types/Types";
 import AddToWorkoutModal from "./AddToWorkoutModal";
 import ReverseButton from "./ReverseButton";
 import { router } from "expo-router";
-
-type User = {
-  _id: string;
-  username: string;
-  imageUrl?: string;
-};
-
-type Exercise = {
-  _id: string;
-  title: string;
-  description: string;
-  type: string;
-  bodyPart: string;
-  equipment: string;
-  level: string;
-};
 
 type SingleWorkoutProps = {
   name: string;
