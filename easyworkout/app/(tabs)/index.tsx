@@ -1,6 +1,6 @@
 import PageHeading from "@/components/ui/PageHeading";
 import { StyleSheet, View, Text, ScrollView } from "react-native";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
 import { useForm } from "react-hook-form";
@@ -12,6 +12,7 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/constants/Workout";
 import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
+import { useFocusEffect } from "expo-router";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -39,9 +40,10 @@ export default function HomeScreen() {
     },
   });
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
+  useFocusEffect(
+    useCallback(()=>{
+      (async()=> {
+        setLoading(true);
       try {
         const endpoint = session ? `${API_HOST}/api/workouts/random` : `${API_HOST}/api/workouts/public/random`;
         const response = await fetch(endpoint, {
@@ -61,8 +63,9 @@ export default function HomeScreen() {
       } finally {
         setLoading(false);
       }
-    })();
-  }, [session]);
+      })();
+    }, [session])
+  );
 
   const onSearch = async (data: WorkoutSearchData) => {
     setLoading(true);

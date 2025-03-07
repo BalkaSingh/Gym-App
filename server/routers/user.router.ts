@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import User from "../models/user";
+import Workout from "../models/workout";
 import { AppError } from "../middleware/error.middleware";
 import { protect, AuthRequest } from "./auth.router";
 
@@ -111,14 +112,19 @@ router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: 
         const user = await User.findById(userId);
         if (!user) throw new AppError("User not found", 404);
 
+        const workout = await Workout.findById(workoutId);
+        if (!workout) throw new AppError("Workout not found", 404);
+
         const isFavorited = user.favoriteWorkouts.includes(workoutId);
         if (isFavorited) {
             user.favoriteWorkouts = user.favoriteWorkouts.filter(id => id.toString() !== workoutId);
+            workout.favoritesCount = Math.max(0, Number(workout.favoritesCount) - 1); // Prevent negative values
         } else {
             user.favoriteWorkouts.push(workoutId);
+            workout.favoritesCount = Number(workout.favoritesCount || 0) + 1;
         }
-        
-        await user.save();
+        await user.updateOne();
+        await workout.updateOne();
         res.json({ status: "success", message: isFavorited ? "Workout unfavorited" : "Workout favorited" });
     } catch (e) {
         next(e);
@@ -132,6 +138,7 @@ router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: 
 
         const user = await User.findById(userId).populate('favoriteWorkouts');
 
+        console.log(user?.favoriteWorkouts);
         if (!user) {
             throw new AppError("User not found", 404);
         }

@@ -38,8 +38,6 @@ export default function WorkoutScreen() {
           throw new Error(`Workout with ID ${id} not found.`);
         }
 
-        console.log(matchingWorkout.exercises);
-
         setWorkout(matchingWorkout);
       } catch (err) {
         console.error("Error fetching workouts:", err);

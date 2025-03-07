@@ -5,10 +5,10 @@ import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
-import { Redirect, router } from "expo-router";
+import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
-import { useEffect} from "react";
+import { useCallback, useEffect} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/constants/Workout";
@@ -28,28 +28,30 @@ export default function ProfileScreen() {
   };
   
   // Fetch favorite workouts when the session is valid
-  useEffect(() => {
-    const fetchFavoriteWorkouts = async () => {
-      try {
-        const response = await fetch(`${API_HOST}/api/users/favorites`, {
-          headers: {
-            Authorization: `Bearer ${session}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error("Error fetching favorite workouts.");
+  useFocusEffect(
+    useCallback(()=>{
+      const fetchFavoriteWorkouts = async () => {
+        try {
+          const response = await fetch(`${API_HOST}/user/favorites`, {
+            headers: {
+              Authorization: `Bearer ${session}`,
+            },
+          });
+  
+          if (!response.ok) {
+            throw new Error("Error fetching favorite workouts.");
+          }
+  
+          const data = await response.json();
+          setFavoriteWorkouts(data.data);  // Store the fetched workouts in storage
+        } catch (err) {
+          setError((err as Error).message);
         }
-
-        const data = await response.json();
-        setFavoriteWorkouts(data.data);  // Store the fetched workouts in storage
-      } catch (err) {
-        setError((err as Error).message);
-      }
-    };
-
-    fetchFavoriteWorkouts();
-  }, [session, setFavoriteWorkouts]);
+      };
+  
+      fetchFavoriteWorkouts();
+    }, [session, setFavoriteWorkouts])
+  );
 
   if (isLoading || usernameIsLoading || profilePicIsLoading) {
     return <Loading size='small' color='white' />;

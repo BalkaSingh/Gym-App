@@ -126,26 +126,6 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
 // protect is here, anything above is open
 router.use(protect);
 
-// POST like & unlike count for a workout
-router.post("/workout/:id/like", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
-  try {
-    const { increment } = req.body;
-    const { id } = req.params;
-    if (!increment) throw new AppError("Increment value is required", 400);
-
-    const workout = await Workout.findById(id);
-    if (!workout) throw new AppError("Workout not found", 404);
-
-    workout.favoritesCount = Number(workout.favoritesCount) + (increment ? 1 : -1);
-    await workout.save();
-
-    res.json({ status: "success", message: "Workout like count updated" });
-  } catch (e) {
-    next(e);
-  }
-});
-
-
 // GET a random workout for the authenticated user
 router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {

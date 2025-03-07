@@ -5,6 +5,7 @@ import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
+import { API_HOST } from "@/api.config";
 
 type User = {
   _id: string;
@@ -47,7 +48,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 
   const handleLikePress = async () => {
     try {
-      const response = await fetch("/api/users/favorite", {
+      const response = await fetch(`${API_HOST}/user/favorite`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -58,6 +59,12 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         }),
       });
 
+      const text = await response.text();
+      console.log("Raw response:", text);  
+
+      const jsonResponse = JSON.parse(text);
+      console.log("JSON response:", jsonResponse);
+      
       if (response.ok) {
         setLiked(!liked);
         setLikeCount(liked ? likeCount - 1 : likeCount + 1);
@@ -86,8 +93,8 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         </View>
       ))}
       <View style={styles.likeContainer}>
-        <LikeButton onPress={handleLikePress} /> {/* LikeButton for adding workout to favorites */}
-        <Text style={styles.likeCount}>Likes: {likeCount}</Text> {/* Display the like count */}
+        <LikeButton onPress={handleLikePress} />
+        <Text style={styles.likeCount}>Likes: {likeCount}</Text>
       </View>
       {error && <Text style={styles.errorText}>{error}</Text>}
        <ReverseButton
