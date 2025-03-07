@@ -281,7 +281,7 @@ router.delete("/delete/:id", async (req: AuthRequest, res: Response, next: NextF
       throw new AppError("Unauthorized", 401);
     }
 
-    const deleted = await workout.deleteOne();
+    const deleted = await Workout.deleteOne({ _id: workout.id });
 
     if (deleted.deletedCount) {
       res.status(200).json({message: `Workout ${workoutId} deleted successfully.`});
