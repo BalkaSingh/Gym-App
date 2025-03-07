@@ -148,12 +148,6 @@ router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: 
             throw new AppError("User not found", 404);
         }
 
-        // Log the user object inside each workout
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        user.favoriteWorkouts.forEach((workout: any) => { 
-            console.log(workout.user);
-        });
-
         res.status(200).json({ status: "success", data: user.favoriteWorkouts });
     } catch (e) {
         next(e);
