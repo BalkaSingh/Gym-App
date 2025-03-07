@@ -3,21 +3,23 @@ export type User = {
     username: string;
     imageUrl?: string;
 };
+
+export type Exercise = {
+    _id: string;
+    title: string;
+    description: string;
+    type: string;
+    bodyPart:string;
+    equipment: string;
+    level: string;
+}
   
 export type Workout = {
     _id: string;
     name: string;
     description?: string;
     exercises: {
-        exercise:{ // Can be either the exercise ID or the full exercise object if populated
-        _id: string;
-        title: string;
-        description: string;
-        type: string;
-        bodyPart: string;
-        equipment: string;
-        level: string;
-        };
+        exercise: Exercise;
         sets: number;
         reps: number;
         weight?: number;

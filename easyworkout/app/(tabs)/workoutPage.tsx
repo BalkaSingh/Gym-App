@@ -6,7 +6,7 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import Loading from "@/components/ui/Loading";
 import PlusButton from "@/components/ui/PlusButton";
 import { API_HOST } from "@/api.config";
-import { Workout } from "@/constants/Workout";
+import { Workout } from "@/types/Workout";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
 
