@@ -4,7 +4,7 @@ import Container from "@/components/ui/Container";
 import { useEffect, useState } from "react";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { API_HOST } from "@/api.config";
-import { Workout } from "@/types/Workout";
+import { Workout } from "@/types/Types";
 import { Image } from "expo-image";
 import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";

@@ -12,7 +12,7 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
-import { Exercise } from "@/types/Workout";
+import { Exercise } from "@/types/Types";
 
 type ExerciseTitleSearchData = {
   exerciseTitle: string;

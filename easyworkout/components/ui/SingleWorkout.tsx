@@ -2,7 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Link, useRouter } from "expo-router";
 import Button from "./Button";
 import ReverseButton from "./ReverseButton";
-import { Exercise, User } from "@/types/Workout";
+import { Exercise, User } from "@/types/Types";
 
 type SingleWorkoutProps = {
   workout: {

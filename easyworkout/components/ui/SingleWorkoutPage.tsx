@@ -2,7 +2,7 @@ import { View, Text, ScrollView, StyleSheet, Linking, Modal, Alert } from "react
 import Button from "./Button";
 import SingleExercise from "./SingleExercise";
 import { useState } from "react";
-import { Exercise, User } from "@/types/Workout";
+import { Exercise, User } from "@/types/Types";
 import AddToWorkoutModal from "./AddToWorkoutModal";
 import ReverseButton from "./ReverseButton";
 import { router } from "expo-router";

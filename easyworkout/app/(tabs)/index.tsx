@@ -9,7 +9,7 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-import { Workout } from "@/types/Workout";
+import { Workout } from "@/types/Types";
 import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
 
