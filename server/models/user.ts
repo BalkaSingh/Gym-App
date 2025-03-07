@@ -1,13 +1,14 @@
 import { Schema, model } from 'mongoose';
 import bcrypt from 'bcrypt';
 import { Document } from 'mongoose';
+import Workout from './workout';
 
 export interface IUser extends Document {
     email: string;
     username: string;
     password: string;
     imageUrl?: string;
-    favoriteWorkouts: Schema.Types.ObjectId[];
+    favoriteWorkouts: (typeof Workout)[];
 }
 
 const UserSchema = new Schema<IUser>({

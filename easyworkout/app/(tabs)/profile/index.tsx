@@ -41,7 +41,6 @@ export default function ProfileScreen() {
   
           const data = await response.json();
           setFavoriteWorkouts(data.data); 
-          console.log(favoriteWorkouts)
         } catch (err) {
           setError((err as Error).message);
         }

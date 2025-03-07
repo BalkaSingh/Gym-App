@@ -136,14 +136,23 @@ router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: 
     try {
         const userId = req.user?._id;
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const user: any = await User.findById(userId).populate('favoriteWorkouts').populate('user');
+        const user = await User.findById(userId)
+            .populate({
+                path: "favoriteWorkouts",
+                populate: {
+                    path: "user", // This ensures each workout includes full user details
+                }
+            });
 
         if (!user) {
             throw new AppError("User not found", 404);
         }
 
-        console.log(user.favoriteWorkouts.user);
+        // Log the user object inside each workout
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        user.favoriteWorkouts.forEach((workout: any) => { 
+            console.log(workout.user);
+        });
 
         res.status(200).json({ status: "success", data: user.favoriteWorkouts });
     } catch (e) {

@@ -58,12 +58,6 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
           workoutId: workout._id,
         }),
       });
-
-      const text = await response.text();
-      console.log("Raw response:", text);  
-
-      const jsonResponse = JSON.parse(text);
-      console.log("JSON response:", jsonResponse);
       
       if (response.ok) {
         setLiked(!liked);
