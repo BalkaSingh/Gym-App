@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from "express";
 import User from "../models/user";
 import { AppError } from "../middleware/error.middleware";
+import { protect, AuthRequest } from "./auth.router";
 
 const router = express.Router();
 
@@ -94,6 +95,31 @@ router.put("/password", async (req: Request, res: Response, next: NextFunction) 
     
         await user.save();
         res.json({ status: "success", message: "Password updated successfully" });
+    } catch (e) {
+        next(e);
+    }
+});
+
+// Add or remove a favorite workout for the user
+// Made it protected so you need to be logged in to be able to like or unlike
+router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?._id;
+        const { workoutId } = req.body;
+        if (!workoutId) throw new AppError("Workout ID is required", 400);
+
+        const user = await User.findById(userId);
+        if (!user) throw new AppError("User not found", 404);
+
+        const isFavorited = user.favoriteWorkouts.includes(workoutId);
+        if (isFavorited) {
+            user.favoriteWorkouts = user.favoriteWorkouts.filter(id => id.toString() !== workoutId);
+        } else {
+            user.favoriteWorkouts.push(workoutId);
+        }
+        
+        await user.save();
+        res.json({ status: "success", message: isFavorited ? "Workout unfavorited" : "Workout favorited" });
     } catch (e) {
         next(e);
     }
