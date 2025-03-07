@@ -125,4 +125,22 @@ router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: 
     }
 });
 
+// GET all favorite workouts for a user
+router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?._id;
+
+        const user = await User.findById(userId).populate('favoriteWorkouts');
+
+        if (!user) {
+            throw new AppError("User not found", 404);
+        }
+
+        res.json({ status: "success", data: user.favoriteWorkouts });
+    } catch (e) {
+        next(e);
+    }
+});
+
+
 export default router;
