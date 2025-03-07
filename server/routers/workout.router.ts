@@ -122,7 +122,6 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   }
 });
 
-
 // protect is here, anything above is open
 router.use(protect);
 
@@ -262,6 +261,36 @@ router.put("/:id/exercise", async (req: AuthRequest, res: Response, next: NextFu
   }
 });
 
+// DELETE a workout from the database
+router.delete("/delete/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const workoutId = req.params.id;
+  const userId = req.user?._id;
 
+  try {
+    if (!mongoose.Types.ObjectId.isValid(workoutId)) {
+      throw new AppError("ID is not valid", 400);
+    }
+
+    const workout = await Workout.findOne({ _id: workoutId });
+
+    if (!workout) {
+      throw new AppError("Workout not found", 404);
+    }
+
+    if (userId === undefined || userId !== workout?.user) {
+      throw new AppError("Unauthorized", 401);
+    }
+
+    const deleted = await workout.deleteOne();
+
+    if (deleted.deletedCount) {
+      res.status(200).json({message: `Workout ${workoutId} deleted successfully.`});
+    } else {
+      res.status(500).json({message: "Could not delete workout."});
+    }
+  } catch(error) {
+    next(error);
+  }
+});
 
 export default router;
