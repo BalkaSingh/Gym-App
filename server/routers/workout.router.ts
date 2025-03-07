@@ -139,7 +139,6 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
 
     res.status(200).json(randomWorkout);
   } catch (error) {
-    console.error("Error fetching random workout:", error);
     next(error);
   }
 });

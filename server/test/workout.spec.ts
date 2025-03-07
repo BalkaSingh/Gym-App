@@ -12,10 +12,24 @@ import User from "../models/user";
 
 // Create a mock
 const workoutMock = {
+  _id: "abc123",
   name: "Upper Body Strength",
-  exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
-  user: new mongoose.Types.ObjectId(),
-  isPublic: true
+  isPublic: true,
+  exercises: [{
+    _id: "ex123",
+    exercise: {
+      _id: "exerciseId",
+      name: "Bench Press",
+      bodyPart: "Chest"
+    },
+    sets: 3,
+    reps: 10,
+    weight: 40
+  }],
+  user: {
+    _id: "user123",
+    username: "testuser"
+  }
 };
 
 
@@ -261,29 +275,9 @@ describe("Workouts api", () => {
 
   it("Should return a random public workout", async () => {
     countDocumentsStub.resolves(10);
-    const populatedWorkout = {
-      _id: "abc123",
-      name: "Full Body",
-      isPublic: true,
-      exercises: [{
-        _id: "ex123",
-        exercise: {
-          _id: "exerciseId",
-          name: "Bench Press",
-          bodyPart: "Chest"
-        },
-        sets: 3,
-        reps: 10,
-        weight: 40
-      }],
-      user: {
-        _id: "user123",
-        username: "testuser"
-      }
-    };
 
     const firstPopulateStub = sinon.stub().returns({
-      populate: sinon.stub().resolves(populatedWorkout)
+      populate: sinon.stub().resolves(workoutMock)
     });
     findOneStub.returns({
       skip: sinon.stub().returns({
@@ -295,7 +289,7 @@ describe("Workouts api", () => {
     
     expect(response.status).to.equal(200);
     expect(response.body).to.be.an("object");
-    expect(response.body).to.have.property("name", "Full Body");
+    expect(response.body).to.have.property("name", "Upper Body Strength");
     expect(response.body).to.have.property("isPublic", true);
     expect(response.body.exercises).to.be.an("array").that.has.length(1);
   });
@@ -314,29 +308,9 @@ describe("Workouts api", () => {
     jwtVerifyStub.resolves({userId: "id"});
 
     countDocumentsStub.resolves(10);
-    const populatedWorkout = {
-      _id: "abc123",
-      name: "Full Body",
-      isPublic: true,
-      exercises: [{
-        _id: "ex123",
-        exercise: {
-          _id: "exerciseId",
-          name: "Bench Press",
-          bodyPart: "Chest"
-        },
-        sets: 3,
-        reps: 10,
-        weight: 40
-      }],
-      user: {
-        _id: "user123",
-        username: "testuser"
-      }
-    };
 
     const firstPopulateStub = sinon.stub().returns({
-      populate: sinon.stub().resolves(populatedWorkout)
+      populate: sinon.stub().resolves(workoutMock)
     });
     findOneStub.returns({
       skip: sinon.stub().returns({
@@ -347,7 +321,7 @@ describe("Workouts api", () => {
     const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
 
     expect(response.status).to.equal(200);
-    expect(response.body).to.have.property("name", "Full Body");
+    expect(response.body).to.have.property("name", "Upper Body Strength");
     expect(response.body.exercises).to.be.an("array").that.has.length(1);
   });
 
