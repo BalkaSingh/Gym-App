@@ -90,33 +90,23 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
 // GET a random public workout
 router.get("/public/random", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const randomWorkout = await Workout.aggregate([
-      { $match: { isPublic: true } },
-      { $sample: { size: 1 } },
-      // Lookup the related user object
-      {
-        $lookup: {
-          from: "users", 
-          localField: "user",
-          foreignField: "_id",
-          as: "user"
-        }
-      },
-      { $unwind: "$user" },
-      // exclude sensitive fields from the user object
-      {
-        $project: {
-          "user.password": 0,
-          "user.__v": 0 
-        }
-      }
-    ]);
-
-    if (!randomWorkout.length || randomWorkout.length == 0) {
+    // check if there are any public workouts
+    const count = await Workout.countDocuments({ isPublic: true });
+    
+    if (count === 0) {
       throw new AppError("No public workouts found", 404);
     }
+    
+    // now that we know there are workouts, get a random number using count as the limit
+    const random = Math.floor(Math.random() * count);
+    
+    // skip to the random document
+    const randomWorkout = await Workout.findOne({ isPublic: true })
+      .skip(random)
+      .populate("user", "-password -__v")
+      .populate("exercises.exercise");
 
-    res.status(200).json(randomWorkout[0]);
+    res.status(200).json(randomWorkout);
   } catch (error) {
     next(error);
   }
@@ -131,36 +121,25 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
   try {
     const userId = req.user?._id;
 
-    const randomWorkout = await Workout.aggregate([
-      // Match workouts for the authenticated user
-      { $match: { user: userId } },
-      // Get a random workout
-      { $sample: { size: 1 } },
-      // Lookup the related user object
-      {
-        $lookup: {
-          from: "users", 
-          localField: "user",
-          foreignField: "_id",
-          as: "user"
-        }
-      },
-      { $unwind: "$user" },
-      // exclude sensitive fields from the user object
-      {
-        $project: {
-          "user.password": 0,
-          "user.__v": 0 
-        }
-      }
-    ]);
-
-    if (!randomWorkout.length || randomWorkout.length == 0) {
+    // check if the user has any workouts
+    const count = await Workout.countDocuments({ user: userId });
+    
+    if (count === 0) {
       throw new AppError("No workouts found for the user", 404);
     }
+    
+    // now that we know there are workouts, get a random number using count as the limit
+    const random = Math.floor(Math.random() * count);
+    
+    // skip to the random document
+    const randomWorkout = await Workout.findOne({ user: userId })
+      .skip(random)
+      .populate("user", "-password -__v")
+      .populate("exercises.exercise");
 
-    res.status(200).json(randomWorkout[0]);
+    res.status(200).json(randomWorkout);
   } catch (error) {
+    console.error("Error fetching random workout:", error);
     next(error);
   }
 });
