@@ -73,7 +73,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         </View>
       ))}
       <View style={styles.likeContainer}>
-        <LikeButton onPress={handleLikePress} />
+        {session && <LikeButton onPress={handleLikePress} />}
         <Text style={styles.likeCount}>Likes: {likeCount}</Text>
       </View>
       {error && <Text style={styles.errorText}>{error}</Text>}

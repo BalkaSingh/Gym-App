@@ -80,7 +80,7 @@ export default function ProfileScreen() {
           {favoriteWorkouts?.length > 0 ? (
             <View>
               {favoriteWorkouts.map((workout) =>
-                <SingleWorkout key={workout?._id} workout={workout} />
+                <SingleWorkout key={workout._id} workout={workout} />
               )}
             </View>
           ) : (
