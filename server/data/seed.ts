@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+
 import * as fsPromise from 'node:fs/promises';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -5,47 +7,61 @@ import mongoose from 'mongoose';
 import { parse } from 'csv-parse';
 import 'dotenv/config';
 import Exercise from '../models/exercise';
+import User, { IUser } from '../models/user';
+import Workout from '../models/workout';
+ 
+const deleteWorkouts = async () => await Workout.deleteMany();
+const deleteExercises = async () => await Exercise.deleteMany();
+const deleteUsers = async () => await User.deleteMany();
 
-if (process.argv.length != 3) {
-    console.error("Invalid number of arguments.");
-    process.exit();
-}
-
-const dbUrl = process.env.ATLAS_URI;
-const filePath = process.argv[2];
-
-(async () => {
-    if (dbUrl === undefined) {
-      console.error("Invalid connection string.");
-      process.exit();
-    }
-  
+const isCSV = (filePath: string) => path.extname(filePath) === ".csv";
+const isPathValid = async (path: string) => {
     try {
-      await mongoose.connect(dbUrl);
-    } catch (error) {
-      console.error(error);
-      console.dir(error);
-      process.exit();
+        await fsPromise.access(path);
+        return true;
+    } catch(e) {
+        return false;
     }
-})();
-
-(async () => {
-    await deleteExercises();
-    await parseExercises(filePath);
-})();
-
-async function deleteExercises() {
-    console.log("Deleting exercises...");
-
-    const query = await Exercise.deleteMany();
-    console.log(`Deleted ${query.deletedCount} exercises.\n`);
+}
+const isValidCSV = async (path: string) => {
+    const validPath = await isPathValid(path);
+    const isCSVFile = isCSV(path);
+    return validPath && isCSVFile;
+}
+    
+const addUsers = async () => {
+    const userData = [
+        { email: 'prabhjot.aulakh@dawsoncollege.qc.ca', username: 'prabhjot', password: 'password' },
+        { email: 'balkaran.khosa@dawsoncollege.qc.ca', username: 'balkaran', password: 'password' },
+        { email: 'johakim.fontainebarboza@dawsoncollege.qc.ca', username: 'johakim', password: 'password' },
+        { email: 'kristian.garkov@dawsoncollege.qc.ca', username: 'kristian', password: 'password' }
+    ];
+    const promises = userData.map(user => User.create({
+        email: user.email,
+        username: user.username,
+        password: user.password
+    }));
+    await Promise.all(promises);
 }
 
-async function parseExercises(path: string) {
-    if (!await isValidCSV(path)) {
-        console.error("Invalid CSV file.");
+(async () => {
+    try {
+        if (process.env.ATLAS_URI === undefined) throw new Error("Invalid connection string.");
+        if (process.argv.length != 3) throw new Error("Invalid number of arguments");
+        if (!isValidCSV(process.argv[2])) throw new Error("CSV file not found, or is invalid");
+        
+        await mongoose.connect(process.env.ATLAS_URI);
+        await Promise.all([deleteWorkouts, deleteExercises, deleteUsers]);
+        await addUsers(); 
+    } catch (error) {
+        console.error(error);
+        console.dir(error);
         process.exit();
     }
+})();
+
+
+async function parseExercises(path: string) {
 
     const headers = ["id", "title", "desc", "type", "bodyPart", "equipment", "level", null, null];
 
@@ -90,32 +106,6 @@ async function addExercise(exercise: ExerciseType) {
     } catch(err) {
         console.error(err);
     }
-}
-
-async function isValidCSV(path: string) {
-    const validPath = await isPathValid(path);
-    const isCSVFile = isCSV(path);
-
-    if (validPath && isCSVFile) {
-        return true;
-    }
-
-    return false;
-}
-
-async function isPathValid(path: string) {
-    try {
-        await fsPromise.access(path);
-    } catch(e) {
-        console.error((e as Error).message);
-        return false;
-    }
-
-    return true;
-}
-
-function isCSV(filePath: string) {
-    return path.extname(filePath) === ".csv";
 }
 
 interface ExerciseType {
