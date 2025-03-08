@@ -1,48 +1,92 @@
 import { View, Text, StyleSheet, useColorScheme } from "react-native";
 import { Link, useRouter } from "expo-router";
-import Button from "./Button";
+import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
+import { Exercise, User } from "@/types/Types";
+import {useState} from 'react';
+import { useSession } from "@/components/auth/ctx";
+import { API_HOST } from "@/api.config";
 
 type SingleWorkoutProps = {
   workout: {
     _id: string;
     name: string;
-    user: string;
-    description: string;
+    user: User;
+    description?: string;
     exercises: {
-      exercise: {
-        _id: string;
-        title: string;
-      };
+      exercise: Exercise;
       sets: number;
       reps: number;
       weight?: number;
     }[];
-  };
+    favoritesCount?: number;
+  },
+  showViewProfile?: boolean
 };
 
-export default function SingleWorkout({ workout }: SingleWorkoutProps) {
-    const router = useRouter();
-    const colorScheme = useColorScheme();
+export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
+  const router = useRouter();
+  const [liked, setLiked] = useState(false); 
+  const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
+  const [error, setError] = useState<string>("");
+  const { session } = useSession();
+  const colorScheme = useColorScheme();
+  
+  const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
-    const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
-    const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const handleLikePress = async () => {
+    try {
+      const response = await fetch(`${API_HOST}/user/favorite`, {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
+        },
+        body: JSON.stringify({
+          workoutId: workout._id,
+        }),
+      });
+      
+      if (response.ok) {
+        const updatedWorkout = await response.json();
+        setLiked(!liked);
+        setLikeCount(updatedWorkout.workout.favoritesCount);
+      } else {
+        const errorData = await response.json();
+        setError(errorData.message || "Failed to update favorite");
+      }
+    } catch (error) {
+      setError("Error while updating favorite!"+error);
+    }
+  };
 
-    return (
-        <View style={[style.workoutItem, workoutTheme]}>
-          <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-          <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <strong>{workout.user}</strong></Link>
-          <Text style={[style.exerciseTitle, textColor]}>{
-            workout.exercises.map((e) => e.exercise.title).join(" | ")
-          }</Text>
-          <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
-          <ReverseButton
-              text="View Details"
-              onPress={() => router.push(`../workouts/workout?id=${workout._id}`)}
+  return (
+    <View style={[style.workoutItem, workoutTheme]}>
+      <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
+      <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <strong>{workout.user.username}</strong></Link>
+      <Text style={[style.exerciseTitle, textColor]}>{
+        workout.exercises.map((e) => e.exercise.title).join(" | ")
+      }</Text>
+      <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
+      <View style={style.likeContainer}>
+        {session && <LikeButton onPress={handleLikePress} />}
+        <Text style={style.likeCount}>Likes: {likeCount}</Text>
+      </View>
+      {error && <Text style={style.errorText}>{error}</Text>}
+      <ReverseButton
+            text="View Details"
+            onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
+        />
+        {
+          showViewProfile && <ReverseButton 
+            text="View Profile"
+            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user._id}`)}
           />
-        </View>
-    );
+        }
+    </View>
+  );
 }
 
 const style = StyleSheet.create({
@@ -56,6 +100,7 @@ const style = StyleSheet.create({
     display: 'flex',
     flexDirection: 'column',
     gap: 10,
+    marginTop: 10,
     padding: 10,
     borderWidth: 2,
     borderRadius: 8
@@ -93,5 +138,20 @@ const style = StyleSheet.create({
   },
   darkThemeText: {
     color: Colors.white
-  }
+  },
+  likeContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 10,
+  },
+  likeCount: {
+    fontSize: 16,
+    color: "#666",
+    marginLeft: 10,
+  },
+  errorText: {
+    color: "red",
+    marginTop: 10,
+    fontSize: 14,
+  },
 });

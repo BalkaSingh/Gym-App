@@ -1,4 +1,4 @@
-import { Tabs, Redirect } from 'expo-router';
+import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -32,14 +32,6 @@ export default function TabLayout() {
       }}>
       { session ? (
         [
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key="passwordReset"
-          />,
           <Tabs.Screen 
             name="index" 
             options={{ 
@@ -67,6 +59,20 @@ export default function TabLayout() {
                 />
               ),
               tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key={"exercises"}
+          />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{ 
+              title: 'My Workouts',
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons 
+                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  color={color} 
+                  size={24} 
+                />
+              ),
             }}
             key={"exercises"}
           />,
@@ -100,6 +106,14 @@ export default function TabLayout() {
               tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"register"}
+          />,
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key="passwordReset"
           />
         ]
       ) : (
@@ -171,6 +185,13 @@ export default function TabLayout() {
               href: null,
             }}
             key={"passwordReset"}
+          />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{
+              href: null, 
+            }}
+            key={"exercises"}
           />,
         ]
       )}

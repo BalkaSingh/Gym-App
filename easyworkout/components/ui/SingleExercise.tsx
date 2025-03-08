@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View, useColorScheme } from "react-native";
 import { Colors } from "@/constants/Colors";
 import ReverseButton from "./ReverseButton";
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 type SingleExerciseProps = {
+  id: string
   title: string;
   description: string;
   type: string;
@@ -12,11 +14,12 @@ type SingleExerciseProps = {
   sets?: number;
   reps?: number;
   weight?: number;
-  onClick: (query: string) => void
+  onClick: (query: string) => void;
+  onPlusSignClick: () => void;
 }
 
 export default function SingleExercise({
-  title, description, type, bodyPart, equipment, level, sets, reps, weight, onClick
+  id, title, description, type, bodyPart, equipment, level, sets, reps, weight, onClick, onPlusSignClick
 }: SingleExerciseProps) {
   const colorScheme = useColorScheme();
 
@@ -35,6 +38,7 @@ export default function SingleExercise({
     <View style={[style.exerciseCard, exerciseTheme]}>
       <View style={style.topRow}>
         <Text style={[style.exerciseTitle, textColor]}>{title}</Text>
+        <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color="white" />
         <View style={[style.level, { backgroundColor: levelColor }]}>
           <Text style={[style.exerciseInfo, style.levelText]}>{level}</Text>
         </View>
@@ -64,6 +68,9 @@ const style = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 2,
     width: '100%'
+  },
+  plusIcon: {
+    alignSelf: 'flex-end'
   },
   exerciseTitle: {
     flex: 2,

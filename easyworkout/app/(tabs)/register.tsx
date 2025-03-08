@@ -58,6 +58,7 @@ export default function RegisterScreen() {
       setLoading(false);
       setVerificationCodeSent(false);
       setEmailIsVerified(false);
+      setEmailAndUsernameIsEditable(true);
     }, [])
   );
 

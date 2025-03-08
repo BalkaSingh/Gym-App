@@ -64,8 +64,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
           console.log(json);
           
-          setStorageItemAsync('username', json.data.user.username);
-          setStorageItemAsync('profilePic', json.data.user.profilePic);
+          await setStorageItemAsync('username', json.data.user.username);
+          await setStorageItemAsync('profilePic', json.data.user.profilePic);
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {

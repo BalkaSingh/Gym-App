@@ -3,7 +3,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { Linking, StyleSheet, View } from "react-native";
+import { Alert, Linking, Modal, StyleSheet, Text, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
@@ -11,17 +11,9 @@ import FormInput from "../../components/ui/FormInput";
 import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
+import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
+import { Exercise } from "@/types/Types";
 import ErrorMessage from "@/components/ui/ErrorMessage";
-
-type Exercise = {
-  _id: string;
-  title: string;
-  description: string;
-  type: string;
-  bodyPart:string;
-  equipment: string;
-  level: string;
-}
 
 type ExerciseTitleSearchData = {
   exerciseTitle: string;
@@ -40,6 +32,8 @@ export default function Exercises() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
   const [equipment, setEquipment] = useState<string>("");
+  const [showAddToWorkoutModal, setShowAddToWorkoutModal] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
 
   let page = useRef(1);
 
@@ -131,6 +125,16 @@ export default function Exercises() {
   
   return (
     <Container>
+      <Modal visible={showAddToWorkoutModal}>
+        <AddToWorkoutModal 
+          selectedExercise={selectedExercise} 
+          onCancel={() => {
+            setSelectedExercise(undefined);
+            setShowAddToWorkoutModal(false);
+          }} 
+        />
+      </Modal>
+
       <View style={style.exerciseContainer}>
         <PageHeading text="Exercises"/>
         <FormInput
@@ -171,11 +175,12 @@ export default function Exercises() {
         <Button text="Search" onPress={handleSubmit(onSearch)}/>
 
         {
-          error ? <ErrorMessage message={error} /> : 
+          error ? <ErrorMessage message={error} /> :
           <View style={style.individualExercisesContainer}>
             {
               exercises.map((exercise) => {
                 return <SingleExercise
+                  id={exercise._id}
                   key={exercise._id}
                   title={exercise.title}
                   description={exercise.description}
@@ -184,6 +189,10 @@ export default function Exercises() {
                   equipment={exercise.equipment}
                   level={exercise.level}
                   onClick={openYoutube}
+                  onPlusSignClick={() => {
+                    setSelectedExercise(exercise);
+                    setShowAddToWorkoutModal(true);
+                  }}
                 />
               })
             }

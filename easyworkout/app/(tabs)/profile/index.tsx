@@ -6,11 +6,15 @@ import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
-import { Redirect, router } from "expo-router";
+import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
 import { navigate } from "expo-router/build/global-state/routing";
 import { Colors } from "@/constants/Colors";
+import { useCallback, useEffect, useState} from "react";
+import { API_HOST } from "@/api.config";
+import SingleWorkout from "@/components/ui/SingleWorkout";
+import { Workout } from "@/types/Types";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -18,10 +22,38 @@ export default function ProfileScreen() {
   const { session, isLoading, signOut } = useSession();
   const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
   const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
+  const [error, setError] = useStorageState("");
+  const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
+  // Fetch favorite workouts when the session is valid
+  useFocusEffect(
+    useCallback(()=>{
+      const fetchFavoriteWorkouts = async () => {
+        try {
+          const response = await fetch(`${API_HOST}/user/favorites`, {
+            headers: {
+              Authorization: `Bearer ${session}`,
+            },
+          });
   
+          if (!response.ok) {
+            throw new Error("No favorite workouts for now :(");
+          }
+  
+          const data = await response.json();
+          setFavoriteWorkouts(data.data); 
+        } catch (err) {
+          setError((err as Error).message);
+        }
+      };
+  
+      fetchFavoriteWorkouts();
+    }, [session, setError, setFavoriteWorkouts])
+  );
+
   if (isLoading || usernameIsLoading || profilePicIsLoading) {
     return <Loading size='small' color='white' />;
   }
@@ -35,25 +67,32 @@ export default function ProfileScreen() {
 
   return (
     <Container>
-      <View style={style.container}>
-          <View style={style.profile}>
-              <View style={style.profileInfo}>
-                  <Image 
-                    source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
-                    style={{ width: 120, height: 120, borderRadius: 100 }} 
-                    cachePolicy={'none'}
-                  />
-                  <Text style={[style.username, textColor]}>{storedUsername}</Text>
-              </View>
-              <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
-              <ReverseButton text="Sign Out" onPress={signOut} />
-          </View>
-          <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
-          <Container>
-            <Text style={[textColor, { fontFamily: 'Outfit' }]}>Favorite workouts will be displayed here.</Text>
-          </Container>
-          <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
-      </View>
+        <View style={style.profile}>
+            <View style={style.profileInfo}>
+                <Image 
+                // If the user has a profile picture, use it. If not, use the placeholder image
+                  source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
+                  style={{ width: 120, height: 120, borderRadius: 100 }} 
+                  cachePolicy={'none'}
+                />
+                <Text style={[style.username, textColor]}>{storedUsername}</Text>
+            </View>
+            <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
+            <ReverseButton text="Sign Out" onPress={signOut} />
+        </View>
+        <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
+        <View>
+          {favoriteWorkouts?.length > 0 ? (
+            <View>
+              {favoriteWorkouts.map((workout) =>
+                <SingleWorkout key={workout._id} workout={workout} />
+              )}
+            </View>
+          ) : (
+            <Text>No favorite workouts available.</Text>
+          )}
+        </View>
+        <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
     </Container>
   );
 }
@@ -98,5 +137,9 @@ const style = StyleSheet.create({
   },
   darkThemeText: {
     color: Colors.white
+  },
+  errorText: {
+    color: 'red',
+    marginBottom: 10,
   }
-})
+});

@@ -12,10 +12,24 @@ import User from "../models/user";
 
 // Create a mock
 const workoutMock = {
+  _id: "abc123",
   name: "Upper Body Strength",
-  exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
-  user: new mongoose.Types.ObjectId(),
-  isPublic: true
+  isPublic: true,
+  exercises: [{
+    _id: "ex123",
+    exercise: {
+      _id: "exerciseId",
+      name: "Bench Press",
+      bodyPart: "Chest"
+    },
+    sets: 3,
+    reps: 10,
+    weight: 40
+  }],
+  user: {
+    _id: "user123",
+    username: "testuser"
+  }
 };
 
 
@@ -28,6 +42,8 @@ describe("Workouts api", () => {
   let jwtVerifyStub: sinon.SinonStub;
   let findWorkoutByIdStub: sinon.SinonStub;
   let workoutAggregateStub: sinon.SinonStub;
+  let countDocumentsStub: sinon.SinonStub;
+  let findOneStub: sinon.SinonStub;
 
   beforeEach(() => {
     sinon.stub(mongoose, "connect").resolves();
@@ -39,6 +55,8 @@ describe("Workouts api", () => {
     jwtVerifyStub = sinon.stub(jwt, "verify");
     findWorkoutByIdStub = sinon.stub(Workout, "findById");
     workoutAggregateStub = sinon.stub(Workout, "aggregate");
+    countDocumentsStub = sinon.stub(Workout, "countDocuments");
+    findOneStub = sinon.stub(Workout, "findOne");
   });
 
   afterEach(() => {
@@ -46,9 +64,13 @@ describe("Workouts api", () => {
   });
 
   it("Should get the workout of an authenticated user", async () => {
-    findUserByIdStub.resolves(workoutMock.user); 
+    findUserByIdStub.returns(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
-    findWorkoutStub.resolves([workoutMock, workoutMock, workoutMock]);
+    findWorkoutStub.returns({
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns([workoutMock, workoutMock, workoutMock])
+      })
+    });
     const response = await supertest(app).get("/api/workouts/").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
     expect(response.body).to.be.an("array").that.has.length(3);
@@ -84,7 +106,7 @@ describe("Workouts api", () => {
     });
     const response = await supertest(app).get("/api/workouts/user/abcdefg");
     expect(response.status).to.equal(200);
-    expect(response.body).to.be.an("array").of.length(3);
+    expect(response.body.workouts).to.be.an("array").of.length(3);
   }); 
 
   it("Should return 404 if you try to get a workout that doesn't exist", async () => {
@@ -250,4 +272,69 @@ describe("Workouts api", () => {
       .set('Authorization', `Bearer token`);
     expect(response.status).to.equal(200);
   });
+
+  it("Should return a random public workout", async () => {
+    countDocumentsStub.resolves(10);
+
+    const firstPopulateStub = sinon.stub().returns({
+      populate: sinon.stub().resolves(workoutMock)
+    });
+    findOneStub.returns({
+      skip: sinon.stub().returns({
+        populate: firstPopulateStub
+      })
+    });
+    
+    const response = await supertest(app).get("/api/workouts/public/random");
+    
+    expect(response.status).to.equal(200);
+    expect(response.body).to.be.an("object");
+    expect(response.body).to.have.property("name", "Upper Body Strength");
+    expect(response.body).to.have.property("isPublic", true);
+    expect(response.body.exercises).to.be.an("array").that.has.length(1);
+  });
+
+  it('should return 404 if no workouts are available', async () => {
+    countDocumentsStub.resolves(0);
+
+    const response = await supertest(app).get('/api/workouts/public/random');
+    
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("No public workouts found");
+  });
+
+  it("Should return a random workout for the authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+
+    countDocumentsStub.resolves(10);
+
+    const firstPopulateStub = sinon.stub().returns({
+      populate: sinon.stub().resolves(workoutMock)
+    });
+    findOneStub.returns({
+      skip: sinon.stub().returns({
+        populate: firstPopulateStub
+      })
+    });
+
+    const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(200);
+    expect(response.body).to.have.property("name", "Upper Body Strength");
+    expect(response.body.exercises).to.be.an("array").that.has.length(1);
+  });
+
+  it("Should return 404 if no workouts are found for the authenticated user", async () => {
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+   
+    countDocumentsStub.resolves(0);
+
+    const response = await supertest(app).get("/api/workouts/random").set("Authorization", "Bearer token");
+
+    expect(response.status).to.equal(404);
+    expect(response.body.message).to.eq("No workouts found for the user");
+  });
+
 });

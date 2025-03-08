@@ -9,6 +9,7 @@ type FormInputProps = {
   secureTextEntry: boolean
   rules: RegisterOptions
   enabled?: boolean
+  isNumberInput?: boolean
 }
 
 export default function FormInput({
@@ -17,7 +18,8 @@ export default function FormInput({
   placeholder, 
   secureTextEntry, 
   rules,
-  enabled=true
+  enabled=true,
+  isNumberInput=false
 }: FormInputProps) {
   const colorScheme = useColorScheme();
 
@@ -38,6 +40,7 @@ export default function FormInput({
           onChangeText={onChange}
           value={value}
           editable={enabled}
+          keyboardType={ isNumberInput ? "numeric" : "default" }
         />
       )}
       name={name}
