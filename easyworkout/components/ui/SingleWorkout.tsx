@@ -1,8 +1,12 @@
 import { View, Text, StyleSheet } from "react-native";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Button from "./Button";
+import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Exercise, User } from "@/types/Types";
+import {useState} from 'react';
+import { useSession } from "@/components/auth/ctx";
+import { API_HOST } from "@/api.config";
 
 type SingleWorkoutProps = {
   workout: {
@@ -10,28 +14,57 @@ type SingleWorkoutProps = {
     name: string;
     user: User;
     exercises: {
-      exercise: Exercise; // Can be exercise ID or full exercise object
+      exercise: Exercise;
       sets: number;
       reps: number;
       weight?: number;
     }[];
+    favoritesCount?: number;
   },
   showViewProfile?: boolean
 };
 
 export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
+  const [liked, setLiked] = useState(false); 
+  const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
+  const [error, setError] = useState<string>("");
+  const { session } = useSession();
+
+  const handleLikePress = async () => {
+    try {
+      const response = await fetch(`${API_HOST}/user/favorite`, {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
+        },
+        body: JSON.stringify({
+          workoutId: workout._id,
+        }),
+      });
+      
+      if (response.ok) {
+        const updatedWorkout = await response.json();
+        setLiked(!liked);
+        setLikeCount(updatedWorkout.workout.favoritesCount);
+      } else {
+        const errorData = await response.json();
+        setError(errorData.message || "Failed to update favorite");
+      }
+    } catch (error) {
+      setError("Error while updating favorite!"+error);
+    }
+  };
 
   return (
     <View style={styles.workoutItem}>
       <Text style={styles.workoutName}>{workout.name}</Text>
-      <Link href="./index">User: {workout.user.username}</Link>
+      <Text>User: {workout.user.username}</Text>
       {workout.exercises.map((exercise, index) => (
         <View key={index}>
           <Text style={styles.exerciseTitle}>
-            {typeof exercise.exercise === "string"
-              ? `Exercise ID: ${exercise.exercise}` // Display the ID if it's a string
-              : exercise.exercise.title} {/* Display the title if it's an object */}
+            {exercise.exercise.title}
           </Text>
           <Text style={styles.exerciseDetails}>
             {`Sets: ${exercise.sets}, Reps: ${exercise.reps}`}
@@ -39,6 +72,11 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
           </Text>
         </View>
       ))}
+      <View style={styles.likeContainer}>
+        {session && <LikeButton onPress={handleLikePress} />}
+        <Text style={styles.likeCount}>Likes: {likeCount}</Text>
+      </View>
+      {error && <Text style={styles.errorText}>{error}</Text>}
        <ReverseButton
             text="View Details"
             onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
@@ -76,5 +114,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#666",
     marginVertical: 5,
+  },
+  likeContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 10,
+  },
+  likeCount: {
+    fontSize: 16,
+    color: "#666",
+    marginLeft: 10,
+  },
+  errorText: {
+    color: "red",
+    marginTop: 10,
+    fontSize: 14,
   },
 });

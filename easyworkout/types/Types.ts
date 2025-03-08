@@ -2,6 +2,8 @@ export type User = {
     _id: string;
     username: string;
     imageUrl?: string;
+    email?: string;
+    favoriteWorkouts?: Workout[];
 };
 
 export type Exercise = {
@@ -26,4 +28,5 @@ export type Workout = {
     }[];
     user: User; // Full user object
     isPublic: boolean;
+    favoritesCount: number;
 };

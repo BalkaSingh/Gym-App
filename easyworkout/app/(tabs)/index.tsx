@@ -1,6 +1,6 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { StyleSheet, View, Text } from "react-native";
-import { useEffect, useRef, useState } from "react";
+import { StyleSheet, View, Text, ScrollView } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
 import { useForm } from "react-hook-form";
@@ -12,6 +12,9 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
 import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
+import { router, useFocusEffect } from "expo-router";
+import PlusButton from "@/components/ui/PlusButton";
+import ReverseButton from "@/components/ui/ReverseButton";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -39,9 +42,10 @@ export default function HomeScreen() {
     },
   });
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
+  useFocusEffect(
+    useCallback(()=>{
+      (async()=> {
+        setLoading(true);
       try {
         const endpoint = session ? `${API_HOST}/api/workouts/random` : `${API_HOST}/api/workouts/public/random`;
         const response = await fetch(endpoint, {
@@ -51,7 +55,7 @@ export default function HomeScreen() {
         });
     
         if (!response.ok) {
-          throw new Error("Error fetching random workout.");
+          throw new Error("You have no personal workouts.");
         }
     
         const data = await response.json();
@@ -61,8 +65,9 @@ export default function HomeScreen() {
       } finally {
         setLoading(false);
       }
-    })();
-  }, [session]);
+      })();
+    }, [session])
+  );
 
   const onSearch = async (data: WorkoutSearchData) => {
     setLoading(true);
@@ -120,7 +125,12 @@ export default function HomeScreen() {
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        {error && <Text style={style.errorText}>{error}</Text>}
+        {error && 
+          <View style={style.workoutsContainer}>
+            <Text style={style.errorText}>{error}</Text>
+            <ReverseButton text="Create a workout" onPress={() => router.push("/profile/createWorkout")} />
+          </View>
+        }
 
         <View style={style.workoutsContainer}>
           {workouts.map((workout) => (
