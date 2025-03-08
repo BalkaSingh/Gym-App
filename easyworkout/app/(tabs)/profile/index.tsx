@@ -11,7 +11,7 @@ import PlusButton from "@/components/ui/PlusButton";
 import { useCallback, useEffect, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-import { Workout } from "@/constants/Workout";
+import { Workout } from "@/types/Types";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
