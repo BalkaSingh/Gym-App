@@ -80,7 +80,12 @@ const addWorkoutsToEveryUser = async () => {
             isPublic: true,
         }))
     );
-    await Workout.insertMany(workoutsToInsert);
+    const insertedWorkoutsIds = await Workout.insertMany(workoutsToInsert);
+    const promisesToFavourite3WorkoutsForEachUser = users.flatMap(user => {
+        const threeRandomWorkouts = insertedWorkoutsIds.sort(() => Math.random() - 0.5).slice(0, 3);
+        return User.findOneAndUpdate({_id: user._id}, { $set: { favoriteWorkouts: threeRandomWorkouts } })
+    });
+    await Promise.all(promisesToFavourite3WorkoutsForEachUser);
 };  
 
 (async () => {
@@ -102,7 +107,7 @@ const addWorkoutsToEveryUser = async () => {
 
         console.log("Deleting users...");
         await deleteUsers();
-        console.log("Deleting users");
+        console.log("Deleted users");
 
         console.log("Adding users...");
         await addUsers(); 
