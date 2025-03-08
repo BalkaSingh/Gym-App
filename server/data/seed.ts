@@ -9,6 +9,7 @@ import 'dotenv/config';
 import Exercise from '../models/exercise';
 import User from '../models/user';
 import Workout from '../models/workout';
+import bcrypt from 'bcrypt';
  
 const deleteWorkouts = async () => await Workout.deleteMany();
 const deleteExercises = async () => await Exercise.deleteMany();
@@ -32,11 +33,14 @@ const isValidCSV = async (path: string) => {
 }
     
 const addUsers = async () => {
+    const password = 'password';
+    const salt = await bcrypt.genSalt(12);
+    const hash = await bcrypt.hash(password, salt);
     const userData = [
-        { email: 'prabhjot.aulakh@dawsoncollege.qc.ca', username: 'prabhjot', password: 'password' },
-        { email: 'balkaran.khosa@dawsoncollege.qc.ca', username: 'balkaran', password: 'password' },
-        { email: 'johakim.fontainebarboza@dawsoncollege.qc.ca', username: 'johakim', password: 'password' },
-        { email: 'kristian.garkov@dawsoncollege.qc.ca', username: 'kristian', password: 'password' }
+        { email: 'prabhjot.aulakh@dawsoncollege.qc.ca', username: 'prabhjot', password: hash },
+        { email: 'balkaran.khosa@dawsoncollege.qc.ca', username: 'balkaran', password: hash },
+        { email: 'johakim.fontainebarboza@dawsoncollege.qc.ca', username: 'johakim', password: hash },
+        { email: 'kristian.garkov@dawsoncollege.qc.ca', username: 'kristian', password: hash }
     ];
     await User.insertMany(userData);
 }
