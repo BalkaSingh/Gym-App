@@ -36,6 +36,15 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
           as: 'ex'
         }
       },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
       // find workouts with matching filters (name + isPublic)
       { $match: workoutFilter },
       // if any exerciseFilters, match joined 'ex' collection to that as well.
@@ -51,7 +60,7 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
         ),
         // skip and limit with pagination
       { $skip: skip },
-      { $limit: _limit }
+      { $limit: _limit },
     ]);
     res.status(200).json(workouts);
   } catch (error) {
@@ -75,7 +84,7 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
       user: anotherUserId,
       isPublic: true
     };
-    const publicWorkoutsOfUser = await Workout.find(filter).populate('exercises.exercise');
+    const publicWorkoutsOfUser = await Workout.find(filter).populate('exercises.exercise').populate('user');
     res.status(200).json({
       workouts: publicWorkoutsOfUser,
       pfp: user.imageUrl,

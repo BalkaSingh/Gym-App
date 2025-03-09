@@ -79,7 +79,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         {
           showViewProfile && <ReverseButton 
             text="View Profile"
-            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user}`)}
+            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user._id}`)}
           />
         }
     </View>
