@@ -100,7 +100,7 @@ export default function ProfileScreen() {
         throw new Error("Something went wrong uploading the image and name");
       }
       
-      setProfilePic(img.uri);
+      await setProfilePic(img.uri);
       setSuccess("Successfully uploaded name and profile");
     } catch (e: any) {
       console.error(e);
@@ -187,7 +187,7 @@ export default function ProfileScreen() {
           { errorsPassword.oldPassword && <ErrorMessage message="Old Password is required"/> }
           { errorsPassword.newPassword && <ErrorMessage message="New Password is required"/> }
           { error && <ErrorMessage message={error}/> } 
-          { success && <SuccessMessage message="Successfully updated password"/>}
+          { success && <SuccessMessage message={success}/>}
       </View>
     </Container>
   );
