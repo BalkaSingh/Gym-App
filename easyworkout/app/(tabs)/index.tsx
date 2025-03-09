@@ -156,11 +156,12 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     gap: 10
   },
-  filters : {
-    width: '100%',
+  filters: {
     display: 'flex',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-evenly',
+    alignItems: 'center'
   },
   workoutsContainer: {
     marginVertical: 25,

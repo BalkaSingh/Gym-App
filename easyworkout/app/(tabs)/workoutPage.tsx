@@ -92,7 +92,7 @@ export default function WorkoutPage() {
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    padding: 20,
+    
     alignItems: "center",
     justifyContent: "center",
   },

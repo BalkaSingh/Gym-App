@@ -65,7 +65,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   return (
     <View style={[style.workoutItem, workoutTheme]}>
       <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-      <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <strong>{workout.user.username}</strong></Link>
+      <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
       <Text style={[style.exerciseTitle, textColor]}>{
         workout.exercises.map((e) => e.exercise.title).join(" | ")
       }</Text>
@@ -154,4 +154,7 @@ const style = StyleSheet.create({
     marginTop: 10,
     fontSize: 14,
   },
+  authorUsername: {
+    fontWeight: "bold",
+  }
 });
