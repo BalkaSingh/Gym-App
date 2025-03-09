@@ -1,6 +1,8 @@
 import express, { Request, Response, NextFunction } from "express";
 import User from "../models/user";
+import Workout from "../models/workout";
 import { AppError } from "../middleware/error.middleware";
+import { protect, AuthRequest } from "./auth.router";
 
 const router = express.Router();
 
@@ -98,5 +100,59 @@ router.put("/password", async (req: Request, res: Response, next: NextFunction) 
         next(e);
     }
 });
+
+// Add or remove a favorite workout for the user
+// Made it protected so you need to be logged in to be able to like or unlike
+router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?._id;
+        const { workoutId } = req.body;
+        if (!workoutId) throw new AppError("Workout ID is required", 400);
+
+        const user = await User.findById(userId);
+        if (!user) throw new AppError("User not found", 404);
+
+        const workout = await Workout.findById(workoutId);
+        if (!workout) throw new AppError("Workout not found", 404);
+
+        const isFavorited = user.favoriteWorkouts.includes(workoutId);
+        if (isFavorited) {
+            user.favoriteWorkouts = user.favoriteWorkouts.filter(id => id.toString() !== workoutId);
+            workout.favoritesCount = Math.max(0, Number(workout.favoritesCount) - 1); // Prevent negative values
+        } else {
+            user.favoriteWorkouts.push(workoutId);
+            workout.favoritesCount = Number(workout.favoritesCount || 0) + 1;
+        }
+        await User.findOneAndUpdate({_id: user._id}, { favoriteWorkouts: user.favoriteWorkouts });
+        await Workout.findOneAndUpdate({_id: workout._id}, {favoritesCount: workout.favoritesCount});
+        res.json({ status: "success", message: isFavorited ? "Workout unfavorited" : "Workout favorited",  workout });
+    } catch (e) {
+        next(e);
+    }
+});
+
+// GET all favorite workouts for a user
+router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.user?._id;
+
+        const user = await User.findById(userId)
+            .populate({
+                path: "favoriteWorkouts",
+                populate: {
+                    path: "user", // This ensures each workout includes full user details
+                }
+            });
+
+        if (!user) {
+            throw new AppError("User not found", 404);
+        }
+
+        res.status(200).json({ status: "success", data: user.favoriteWorkouts });
+    } catch (e) {
+        next(e);
+    }
+});
+
 
 export default router;

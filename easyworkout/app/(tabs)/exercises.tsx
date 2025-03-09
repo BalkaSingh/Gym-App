@@ -12,31 +12,8 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
-
-export type Exercise = {
-  _id: string;
-  title: string;
-  description: string;
-  type: string;
-  bodyPart:string;
-  equipment: string;
-  level: string;
-}
-
-export type Workout = {
-  _id: string;
-  name: string;
-  user: string;
-  exercises: {
-    exercise: {
-      _id: string;
-      title: string;
-    };
-    sets: number;
-    reps: number;
-    weight?: number;
-  }[];
-};
+import { Exercise } from "@/types/Types";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 
 type ExerciseTitleSearchData = {
   exerciseTitle: string;
@@ -105,6 +82,8 @@ export default function Exercises() {
   }
 
   const onSearch = async (data: ExerciseTitleSearchData) => {
+    setError("");
+
     page.current = 1;
     try {
       setLoading(true);
@@ -124,6 +103,8 @@ export default function Exercises() {
   }
 
   const loadMore = async (data: ExerciseTitleSearchData) => {
+    setError("");
+
     page.current = page.current + 1;
     try {
       setLoading(true);
@@ -140,10 +121,6 @@ export default function Exercises() {
     } finally {
       setLoading(false);
     }
-  }
-
-  if (loading) {
-    return <Loading size="large" color="#000000" />
   }
   
   return (
@@ -168,56 +145,64 @@ export default function Exercises() {
           rules={{}}
         />
         
-        <DropDown 
-          dropDownLabel="Pick a level"
-          value={level} 
-          setValue={setLevel} 
-          options={levelsOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick a body part"
-          value={bodyPart} 
-          setValue={setBodyPart} 
-          options={bodyPartsOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick a type"
-          value={type} 
-          setValue={setType} 
-          options={typesOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick equipment"
-          value={equipment} 
-          setValue={setEquipment} 
-          options={equipmentsOptions} 
-        />
+        <View style={style.filters}>
+          <DropDown 
+            dropDownLabel="Pick a level"
+            value={level} 
+            setValue={setLevel} 
+            options={levelsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a body part"
+            value={bodyPart} 
+            setValue={setBodyPart} 
+            options={bodyPartsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a type"
+            value={type} 
+            setValue={setType} 
+            options={typesOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick equipment"
+            value={equipment} 
+            setValue={setEquipment} 
+            options={equipmentsOptions} 
+          />
+        </View>
 
         <Button text="Search" onPress={handleSubmit(onSearch)}/>
 
-        <View style={style.individualExercisesContainer}>
-          {
-            exercises.map((exercise) => {
-              return <SingleExercise
-                id={exercise._id}
-                key={exercise._id}
-                title={exercise.title}
-                description={exercise.description}
-                type={exercise.type}
-                bodyPart={exercise.bodyPart}
-                equipment={exercise.equipment}
-                level={exercise.level}
-                onClick={openYoutube}
-                onPlusSignClick={() => {
-                  setSelectedExercise(exercise);
-                  setShowAddToWorkoutModal(true);
-                }}
-              />
-            })
-          }
-        </View>
+        {
+          error ? <ErrorMessage message={error} /> :
+          <View style={style.individualExercisesContainer}>
+            {
+              exercises.map((exercise) => {
+                return <SingleExercise
+                  id={exercise._id}
+                  key={exercise._id}
+                  title={exercise.title}
+                  description={exercise.description}
+                  type={exercise.type}
+                  bodyPart={exercise.bodyPart}
+                  equipment={exercise.equipment}
+                  level={exercise.level}
+                  onClick={openYoutube}
+                  onPlusSignClick={() => {
+                    setSelectedExercise(exercise);
+                    setShowAddToWorkoutModal(true);
+                  }}
+                />
+              })
+            }
+          </View>
+        }
 
-        {/* Maybe show the first 5 inside the list of state variable, then show the next 5 when they click this button ? */}
+        {
+          loading ? <Loading size="large" color="#000000" /> : <></>
+        }
+
         <Button text="Load more" onPress={handleSubmit(loadMore)}/>
       </View>
     </Container>
@@ -230,8 +215,7 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
-    gap: 10,
-    marginVertical: 50
+    gap: 10
   },
   individualExercisesContainer: {
     marginVertical: 25,
@@ -240,5 +224,12 @@ const style = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 20,
+  },
+  filters: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-evenly',
+    alignItems: 'center'
   }
 });

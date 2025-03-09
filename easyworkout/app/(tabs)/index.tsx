@@ -1,6 +1,7 @@
 import PageHeading from "@/components/ui/PageHeading";
+import { Colors } from "@/constants/Colors";
 import { StyleSheet, View, Text, ScrollView } from "react-native";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
 import { useForm } from "react-hook-form";
@@ -9,9 +10,12 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-import { Workout } from "@/constants/Workout";
-import { useSession } from "@/components/auth/ctx";
+import {Workout} from "@/constants/Workout";
 import Container from "@/components/ui/Container";
+import { useSession } from "@/components/auth/ctx";
+import { router, useFocusEffect } from "expo-router";
+import PlusButton from "@/components/ui/PlusButton";
+import ReverseButton from "@/components/ui/ReverseButton";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -39,9 +43,10 @@ export default function HomeScreen() {
     },
   });
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
+  useFocusEffect(
+    useCallback(()=>{
+      (async()=> {
+        setLoading(true);
       try {
         const endpoint = session ? `${API_HOST}/api/workouts/random` : `${API_HOST}/api/workouts/public/random`;
         const response = await fetch(endpoint, {
@@ -51,7 +56,7 @@ export default function HomeScreen() {
         });
     
         if (!response.ok) {
-          throw new Error("Error fetching random workout.");
+          throw new Error("You have no personal workouts.");
         }
     
         const data = await response.json();
@@ -61,8 +66,9 @@ export default function HomeScreen() {
       } finally {
         setLoading(false);
       }
-    })();
-  }, [session]);
+      })();
+    }, [session])
+  );
 
   const onSearch = async (data: WorkoutSearchData) => {
     setLoading(true);
@@ -96,7 +102,7 @@ export default function HomeScreen() {
   return (
     <Container> 
       <View style={style.container}>
-        <PageHeading text="Workouts" />
+        <PageHeading text="Home" />
         <FormInput
           control={control}
           name="workoutName"
@@ -105,22 +111,29 @@ export default function HomeScreen() {
           rules={{}}
         />
         
-        <DropDown 
-          dropDownLabel="Pick a body part"
-          value={bodyPart} 
-          setValue={setBodyPart} 
-          options={bodyPartsOptions} 
-        />
-        <DropDown 
-          dropDownLabel="Pick a type"
-          value={type} 
-          setValue={setType} 
-          options={typesOptions} 
-        />
+        <View style={style.filters}>
+          <DropDown 
+            dropDownLabel="Body Part"
+            value={bodyPart} 
+            setValue={setBodyPart} 
+            options={bodyPartsOptions}
+          />
+          <DropDown 
+            dropDownLabel="Type"
+            value={type} 
+            setValue={setType} 
+            options={typesOptions} 
+          />
+        </View>
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        {error && <Text style={style.errorText}>{error}</Text>}
+        {error && 
+          <View style={style.workoutsContainer}>
+            <Text style={style.errorText}>{error}</Text>
+            <ReverseButton text="Create a workout" onPress={() => router.push("/profile/createWorkout")} />
+          </View>
+        }
 
         <View style={style.workoutsContainer}>
           {workouts.map((workout) => (
@@ -137,11 +150,18 @@ const style = StyleSheet.create({
   container: {
     width: '100%',
     height: '100%',
+    borderRadius: 8,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    padding: 20,
+    gap: 10
+  },
+  filters: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-evenly',
+    alignItems: 'center'
   },
   workoutsContainer: {
     marginVertical: 25,
@@ -149,7 +169,7 @@ const style = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 20,
+    gap: 20
   },
   workoutItem: {
     width: '90%',

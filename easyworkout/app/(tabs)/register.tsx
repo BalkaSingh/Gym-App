@@ -7,9 +7,10 @@ import SuccessMessage from "@/components/ui/SuccessMessage";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useState, useCallback } from "react";
 import { useForm } from "react-hook-form";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, useColorScheme } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSession } from "@/components/auth/ctx";
+import { Colors } from "@/constants/Colors";
 
 type RegisterFormData = {
   email: string;
@@ -45,6 +46,8 @@ export default function RegisterScreen() {
     },
   });
 
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   // Clear the form when page is focused to prevent leaks
   useFocusEffect(
@@ -195,7 +198,7 @@ export default function RegisterScreen() {
           onPress={() => {
             router.replace('/login')
           }}>
-          Already have an account? <Text style={{color: "blue"}}>Login</Text>
+          Already have an account? <Text style={textColor}>Login</Text>
       </Text>
     </View>
   </Container>
@@ -212,6 +215,13 @@ const style = StyleSheet.create({
   },
   text: {
     color: "gray",
-    fontSize: 15
+    fontSize: 15,
+    fontFamily: 'Outfit'
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
   }
 });

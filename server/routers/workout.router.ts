@@ -36,6 +36,15 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
           as: 'ex'
         }
       },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
       // find workouts with matching filters (name + isPublic)
       { $match: workoutFilter },
       // if any exerciseFilters, match joined 'ex' collection to that as well.
@@ -51,7 +60,7 @@ router.get("/search", async (req: Request, res: Response, next: NextFunction) =>
         ),
         // skip and limit with pagination
       { $skip: skip },
-      { $limit: _limit }
+      { $limit: _limit },
     ]);
     res.status(200).json(workouts);
   } catch (error) {
@@ -75,7 +84,7 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
       user: anotherUserId,
       isPublic: true
     };
-    const publicWorkoutsOfUser = await Workout.find(filter).populate('exercises.exercise');
+    const publicWorkoutsOfUser = await Workout.find(filter).populate('exercises.exercise').populate('user');
     res.status(200).json({
       workouts: publicWorkoutsOfUser,
       pfp: user.imageUrl,
@@ -90,33 +99,23 @@ router.get("/user/:id", async (req: Request, res: Response, next: NextFunction) 
 // GET a random public workout
 router.get("/public/random", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const randomWorkout = await Workout.aggregate([
-      { $match: { isPublic: true } },
-      { $sample: { size: 1 } },
-      // Lookup the related user object
-      {
-        $lookup: {
-          from: "users", 
-          localField: "user",
-          foreignField: "_id",
-          as: "user"
-        }
-      },
-      { $unwind: "$user" },
-      // exclude sensitive fields from the user object
-      {
-        $project: {
-          "user.password": 0,
-          "user.__v": 0 
-        }
-      }
-    ]);
-
-    if (!randomWorkout.length || randomWorkout.length == 0) {
+    // check if there are any public workouts
+    const count = await Workout.countDocuments({ isPublic: true });
+    
+    if (count === 0) {
       throw new AppError("No public workouts found", 404);
     }
+    
+    // now that we know there are workouts, get a random number using count as the limit
+    const random = Math.floor(Math.random() * count);
+    
+    // skip to the random document
+    const randomWorkout = await Workout.findOne({ isPublic: true })
+      .skip(random)
+      .populate("user", "-password -__v")
+      .populate("exercises.exercise");
 
-    res.status(200).json(randomWorkout[0]);
+    res.status(200).json(randomWorkout);
   } catch (error) {
     next(error);
   }
@@ -130,35 +129,23 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
   try {
     const userId = req.user?._id;
 
-    const randomWorkout = await Workout.aggregate([
-      // Match workouts for the authenticated user
-      { $match: { user: userId } },
-      // Get a random workout
-      { $sample: { size: 1 } },
-      // Lookup the related user object
-      {
-        $lookup: {
-          from: "users", 
-          localField: "user",
-          foreignField: "_id",
-          as: "user"
-        }
-      },
-      { $unwind: "$user" },
-      // exclude sensitive fields from the user object
-      {
-        $project: {
-          "user.password": 0,
-          "user.__v": 0 
-        }
-      }
-    ]);
-
-    if (!randomWorkout.length || randomWorkout.length == 0) {
+    // check if the user has any workouts
+    const count = await Workout.countDocuments({ user: userId });
+    
+    if (count === 0) {
       throw new AppError("No workouts found for the user", 404);
     }
+    
+    // now that we know there are workouts, get a random number using count as the limit
+    const random = Math.floor(Math.random() * count);
+    
+    // skip to the random document
+    const randomWorkout = await Workout.findOne({ user: userId })
+      .skip(random)
+      .populate("user", "-password -__v")
+      .populate("exercises.exercise");
 
-    res.status(200).json(randomWorkout[0]);
+    res.status(200).json(randomWorkout);
   } catch (error) {
     next(error);
   }
@@ -168,13 +155,13 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
 // gets a workout by ID
 router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const id  = req.user?._id;
-    const { workoutId } = req.params;
-    const workout = await Workout.findById(workoutId);
+    const userId  = req.user?._id;
+    const { id } = req.params;
+    const workout = await Workout.findById(id).populate("user", "-password -__v").populate("exercises.exercise");
     if (!workout) {
       throw new AppError("Workout not found", 404);
     }
-    if (workout.user !== id && !workout.isPublic) {
+    if (workout.user !== userId && !workout.isPublic) {
       throw new AppError("Workout does not belong to user, and is marked as private", 401);
     }
     res.status(200).json(workout);

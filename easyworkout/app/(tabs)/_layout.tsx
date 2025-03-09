@@ -43,6 +43,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"home"}
           />,
@@ -57,6 +58,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"exercises"}
           />,
@@ -71,6 +73,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' },
             }}
             key={"exercises"}
           />,
@@ -85,6 +88,7 @@ export default function TabLayout() {
                   size={24}
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"profile"}
           />,
@@ -92,6 +96,7 @@ export default function TabLayout() {
             name="login"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"login"}
           />,
@@ -99,9 +104,18 @@ export default function TabLayout() {
             name="register"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"register"}
           />,
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key="passwordReset"
+          />
         ]
       ) : (
         [
@@ -116,6 +130,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"home"}
           />,
@@ -130,6 +145,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }} 
             key={"exercises"}
           />,
@@ -137,6 +153,7 @@ export default function TabLayout() {
             name="profile/index"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"profile"}
           />,
@@ -151,6 +168,7 @@ export default function TabLayout() {
                   size={24}
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"login"}
           />,
@@ -158,6 +176,7 @@ export default function TabLayout() {
             name="register"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"register"}
           />,
@@ -167,6 +186,13 @@ export default function TabLayout() {
               href: null,
             }}
             key={"passwordReset"}
+          />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{
+              href: null, 
+            }}
+            key={"exercises"}
           />,
         ]
       )}

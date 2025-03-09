@@ -4,7 +4,7 @@ import Container from "@/components/ui/Container";
 import { useEffect, useState } from "react";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { API_HOST } from "@/api.config";
-import { Workout } from "@/constants/Workout";
+import { Workout } from "@/types/Types";
 import { Image } from "expo-image";
 import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
@@ -22,7 +22,6 @@ export default function AnotherUserProfile() {
       setLoading(true);
       try {
        const resp = await fetch(`${API_HOST}/api/workouts/user/${userId}`);
-       console.log(resp);
        if (!resp.ok){
         throw new Error("Failed to fetch user profile");
        }
@@ -49,10 +48,10 @@ export default function AnotherUserProfile() {
               style={{ width: 120, height: 120, borderRadius: 100 }} 
               cachePolicy={'none'}
             />
+            <Text style={style.username}>{uname}</Text>
             {workouts.map((w) => {
               return <SingleWorkout workout={w} key={w._id} showViewProfile={false}/>
             })}
-            <Text style={style.username}>{uname}</Text>
           </View>
         )
       }
