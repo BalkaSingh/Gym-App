@@ -32,6 +32,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   const [liked, setLiked] = useState(false); 
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
   const { session } = useSession();
   const colorScheme = useColorScheme();
   
@@ -68,7 +69,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        <OptionsMenu />
+        <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />
       </View>
       <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
@@ -76,10 +77,8 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         {session && <LikeButton onPress={handleLikePress} />}
         <Text style={style.likeCount}>Likes: {likeCount}</Text>
       </View>
-
-      
-
       {error && <Text style={style.errorText}>{error}</Text>}
+      {success && <Text style={style.successText}>{success}</Text>}
       <ReverseButton
             text="View Details"
             onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
@@ -94,13 +93,26 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   );
 }
 
-function OptionsMenu() {
+function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any }) {
   const handleEdit = async () => {
 
   };
 
   const handleDelete = async () => {
+    try {
+      const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${session}`
+        }
+      });
 
+      if (response.ok) {
+        setSuccess("Workout deleted successfully.");
+      }
+    } catch (error) {
+      setError((error as Error).message);
+    }
   };
 
   return (
@@ -189,6 +201,11 @@ const style = StyleSheet.create({
   },
   errorText: {
     color: "red",
+    marginTop: 10,
+    fontSize: 14,
+  },
+  successText: {
+    color: "green",
     marginTop: 10,
     fontSize: 14,
   },
