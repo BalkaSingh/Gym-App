@@ -32,6 +32,28 @@ const workoutMock = {
   }
 };
 
+const favouritedWorkoutMock = {
+  _id: "abc123",
+  name: "Upper Body Strength",
+  isPublic: true,
+  exercises: [{
+    _id: "ex123",
+    exercise: {
+      _id: "exerciseId",
+      name: "Bench Press",
+      bodyPart: "Chest"
+    },
+    sets: 3,
+    reps: 10,
+    weight: 40
+  }],
+  user: {
+    _id: "user123",
+    username: "testuser"
+  },
+  favoritesCount: 12
+};
+
 
 describe("Workouts api", () => {
   let findWorkoutStub: sinon.SinonStub;
@@ -350,6 +372,28 @@ describe("Workouts api", () => {
 
     expect(response.status).to.equal(404);
     expect(response.body.message).to.eq("No workouts found for the user");
+  });
+
+  it("Should fetch the top 5 most favourited workouts", async () => {
+   findWorkoutStub.returns({
+    sort: sinon.stub().returns({
+      limit: sinon.stub().returns({
+        populate: sinon.stub().returns([
+          favouritedWorkoutMock,
+          favouritedWorkoutMock,
+          favouritedWorkoutMock,
+          favouritedWorkoutMock,
+          favouritedWorkoutMock
+        ])
+      })
+    })
+   });
+
+   const response = await supertest(app).get('/api/workouts/favourites?limit=10');
+   expect(response.status).to.be.equal(200);
+   expect(response.body).to.be.an('array');
+   expect(response.body.length).to.be.equal(5);
+   expect(response.body[0].favoritesCount).to.be.greaterThan(0);
   });
 
 });
