@@ -33,12 +33,15 @@ export default function DropDown({ value, setValue, options, dropDownLabel }: Dr
         setOpen={setOpen}
         setValue={setValue}
         dropDownDirection="TOP"
+        listMode="SCROLLVIEW"
         style={[style.dropdown, dropDownTheme]}
         dropDownContainerStyle={[style.dropdownContainer, dropDownTheme]}
         textStyle={[style.text, dropDownTheme]}
         labelStyle={style.labelStyle}
         placeholderStyle={style.placeholder}
         theme={colorTheme}
+        zIndex={1000}
+        zIndexInverse={3000}
       />
     </View>
   );

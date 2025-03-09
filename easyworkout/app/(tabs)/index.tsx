@@ -102,7 +102,7 @@ export default function HomeScreen() {
   return (
     <Container> 
       <View style={style.container}>
-        <PageHeading text="Workouts" />
+        <PageHeading text="Home" />
         <FormInput
           control={control}
           name="workoutName"
