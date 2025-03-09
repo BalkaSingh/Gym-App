@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, useColorScheme } from "react-native";
-import { Link, useRouter } from "expo-router";
+import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
@@ -95,7 +95,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 
 function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any }) {
   const handleEdit = async () => {
-
+    router.push(`/workouts/edit?workout=${workout._id}`);
   };
 
   const handleDelete = async () => {
