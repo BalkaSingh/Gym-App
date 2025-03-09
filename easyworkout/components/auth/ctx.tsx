@@ -1,17 +1,14 @@
 // from https://docs.expo.dev/router/reference/authentication/
-import { useContext, createContext, type PropsWithChildren } from 'react';
+import { useContext, createContext, type PropsWithChildren, useMemo, useCallback } from 'react';
 import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
 import { API_HOST } from '@/api.config';
+import { User } from '@/types/Types';
+import { set } from 'react-hook-form';
 
 type LoginFormData = {
   username: string;
   password: string;
 }
-
-// This might be used in the future so I'm keeping it here.
-// type User = {
-//   username: string;
-// }
 
 type AuthContextData = {
   signIn: (data: LoginFormData) => Promise<void>;
@@ -21,6 +18,8 @@ type AuthContextData = {
   verifyEmailCode: (email: string, code: string) => Promise<void>
   sendPasswordResetEmail: (email: string) => Promise<void>
   session?: string | null;
+  user: User | null;
+  updateUser: (updates: Partial<User>) => void;
   isLoading: boolean;
 };
 
@@ -41,7 +40,23 @@ export function useSession() {
 
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState('session');
+  const [[userIsLoading, storedUser], setStoredUser] = useStorageState('user');
 
+  // FROM https://docs.expo.dev/router/docs/guides/authentication/
+  // Parse stored user JSON
+  const user = useMemo(() => 
+    storedUser ? JSON.parse(storedUser) : null, 
+    [storedUser]
+  );
+  
+  // Function to update partial user data
+  const updateUser = useCallback((updates: Partial<User>) => {
+    if (!user) return;
+    
+    const updatedUser = { ...user, ...updates };
+    setStoredUser(JSON.stringify(updatedUser));
+  }, [user, setStoredUser]);
+  
   return (
     <AuthContext.Provider
       value={{
@@ -62,10 +77,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           if (response.status !== 200) {
             throw new Error("Invalid credentials (username or password)");
           }
-          console.log(json);
           
-          await setStorageItemAsync('username', json.data.user.username);
-          await setStorageItemAsync('profilePic', json.data.user.profilePic);
+          setStoredUser(JSON.stringify(json.data.user));
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
@@ -84,8 +97,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             throw new Error(json.message);
           }
 
-          setStorageItemAsync('username', json.data.user.username);
-          setStorageItemAsync('profilePic', json.data.user.profilePic);
+          setStoredUser(JSON.stringify(json.data.user));
           setSession(json.token);
         },
         signOut: async () => {
@@ -96,8 +108,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
             }
           });
           
-          setStorageItemAsync('username', null);
-          setStorageItemAsync('profilePic', null);
+          setStoredUser(null);
           setSession(null);
         },
         getEmailCode: async (email: string, username: string) => {
@@ -137,6 +148,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
         },
         session,
+        user,
+        updateUser,
         isLoading,
       }}>
       {children}

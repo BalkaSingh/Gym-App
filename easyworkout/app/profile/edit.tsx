@@ -33,9 +33,7 @@ export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
-  const { session, signOut, isLoading } = useSession();
-  const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
-  const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
+  const { session, signOut, isLoading, user, updateUser } = useSession();
 
   const {
     control : controlProfilePic,
@@ -57,7 +55,7 @@ export default function ProfileScreen() {
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
-  if (loading || usernameIsLoading || profilePicIsLoading || isLoading) {
+  if (loading || isLoading) {
     return <Loading size="large" color="#000000"/>
   }  
   
@@ -85,7 +83,7 @@ export default function ProfileScreen() {
     try {
       setLoading(true);
       const formData = new FormData();
-      formData.append('username', storedUsername!);
+      formData.append('username', user?.username!);
       formData.append('file', {
         uri: img?.uri,
         name: img?.fileName || "upload.jpg",
@@ -96,11 +94,12 @@ export default function ProfileScreen() {
         body: formData
       });
       if (!response.ok) {
-        console.log(response);
         throw new Error("Something went wrong uploading the image and name");
       }
       
-      setProfilePic(img.uri);
+      updateUser({
+        profilePic: img.uri,
+      });
       setSuccess("Successfully uploaded name and profile");
     } catch (e: any) {
       console.error(e);
@@ -113,14 +112,14 @@ export default function ProfileScreen() {
   const onPasswordFormSubmit = async (data: PasswordFormData): Promise<void> => {
     setError("");
     setLoading(true);
-    if (!storedUsername) {
+    if (!user?.username) {
       setError("Username not found");
       setLoading(false);
       signOut();
       return;
     }
     const params : PasswordRouteParams = {
-      username: storedUsername,
+      username: user?.username,
       oldPassword: data.oldPassword,
       newPassword: data.newPassword
     };
@@ -133,7 +132,6 @@ export default function ProfileScreen() {
         }
       });
       const json = await response.json();
-      console.log(response.status);
       if (response.status === 500) {
         throw new Error("Server error");
       }
@@ -159,12 +157,12 @@ export default function ProfileScreen() {
                   {/* if no profile pic then use the default */}
                   <TouchableOpacity onPress={handleSubmitProfilePic(onProfilePicSubmit)}>
                     <Image 
-                      source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
+                      source={user?.profilePic ? { uri: user.profilePic } : PlaceholderImage} 
                       style={{ width: 120, height: 120, borderRadius: 100 }} 
                       cachePolicy={'none'}
                     />
                   </TouchableOpacity>
-                  <Text style={[style.username, textColor]}>{storedUsername}</Text>
+                  <Text style={[style.username, textColor]}>{user?.username}</Text>
               </View>
               <ReverseButton text="Sign Out" onPress={signOut} />
           </View>
@@ -187,7 +185,7 @@ export default function ProfileScreen() {
           { errorsPassword.oldPassword && <ErrorMessage message="Old Password is required"/> }
           { errorsPassword.newPassword && <ErrorMessage message="New Password is required"/> }
           { error && <ErrorMessage message={error}/> } 
-          { success && <SuccessMessage message="Successfully updated password"/>}
+          { success && <SuccessMessage message={success}/>}
       </View>
     </Container>
   );

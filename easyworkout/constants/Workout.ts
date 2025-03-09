@@ -1,3 +1,5 @@
+import { User } from "@/types/Types";
+
 export type Workout = {
     _id: string;
     name: string;
@@ -16,6 +18,7 @@ export type Workout = {
         reps: number;
         weight?: number;
     }[];
-    user: string;
+    favoritesCount: number;
+    user: User;
     isPublic: boolean;
 };

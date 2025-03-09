@@ -1,7 +1,7 @@
 export type User = {
     _id: string;
     username: string;
-    imageUrl?: string;
+    profilePic?: string;
     email?: string;
     favoriteWorkouts?: Workout[];
 };

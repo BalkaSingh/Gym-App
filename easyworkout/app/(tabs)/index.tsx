@@ -48,8 +48,7 @@ export default function HomeScreen() {
       (async()=> {
         setLoading(true);
       try {
-        const endpoint = session ? `${API_HOST}/api/workouts/random` : `${API_HOST}/api/workouts/public/random`;
-        const response = await fetch(endpoint, {
+        const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
           headers: {
             Authorization: `Bearer ${session}`,
           },
@@ -60,7 +59,7 @@ export default function HomeScreen() {
         }
     
         const data = await response.json();
-        setWorkouts([data]);
+        setWorkouts(data);
       } catch (err) {
         setError((err as Error).message);
       } finally {
