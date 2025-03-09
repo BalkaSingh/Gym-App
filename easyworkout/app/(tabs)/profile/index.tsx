@@ -19,10 +19,8 @@ import { Workout } from "@/types/Types";
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
 export default function ProfileScreen() {
-  const { session, isLoading, signOut } = useSession();
-  const [ [usernameIsLoading, storedUsername], setUsername ] = useStorageState('username');
-  const [ [profilePicIsLoading, storedProfilePic], setProfilePic ] = useStorageState('profilePic');
-  const [error, setError] = useStorageState("");
+  const [error, setError] = useState<string>("");
+  const { session, isLoading, signOut, user } = useSession();
   const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
 
   const colorScheme = useColorScheme();
@@ -31,6 +29,9 @@ export default function ProfileScreen() {
   // Fetch favorite workouts when the session is valid
   useFocusEffect(
     useCallback(()=>{
+      if (!session) {
+        return;
+      }
       const fetchFavoriteWorkouts = async () => {
         try {
           const response = await fetch(`${API_HOST}/user/favorites`, {
@@ -54,7 +55,7 @@ export default function ProfileScreen() {
     }, [session, setError, setFavoriteWorkouts])
   );
 
-  if (isLoading || usernameIsLoading || profilePicIsLoading) {
+  if (isLoading) {
     return <Loading size='small' color='white' />;
   }
 
@@ -64,18 +65,18 @@ export default function ProfileScreen() {
       // in the headless Node process that the pages are rendered in.
       return <Redirect href="/login" />;
   }
-
+  
   return (
     <Container>
         <View style={style.profile}>
             <View style={style.profileInfo}>
                 <Image 
-                // If the user has a profile picture, use it. If not, use the placeholder image
-                  source={storedProfilePic ? { uri: storedProfilePic } : PlaceholderImage} 
+                  // If the user has a profile picture, use it. If not, use the placeholder image
+                  source={user?.profilePic ? { uri: user.profilePic } : PlaceholderImage} 
                   style={{ width: 120, height: 120, borderRadius: 100 }} 
                   cachePolicy={'none'}
                 />
-                <Text style={[style.username, textColor]}>{storedUsername}</Text>
+                <Text style={[style.username, textColor]}>{user?.username}</Text>
             </View>
             <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
             <ReverseButton text="Sign Out" onPress={signOut} />

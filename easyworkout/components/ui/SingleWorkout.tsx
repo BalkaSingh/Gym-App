@@ -20,7 +20,7 @@ type SingleWorkoutProps = {
       reps: number;
       weight?: number;
     }[];
-    favoritesCount?: number;
+    favoritesCount: number;
   },
   showViewProfile?: boolean
 };

@@ -9,6 +9,25 @@ import mongoose from "mongoose";
 
 const router = express.Router();
 
+router.get("/favourites", async (req: Request, res: Response, next: NextFunction) => {
+  let _limit = 10;
+  const limit = req.query.limit;
+  if (limit) {
+    _limit = parseInt(limit as string);
+  }
+  try {
+    // https://mongoosejs.com/docs/queries.html
+    const topMostFavouritedWorkouts = await Workout
+      .find({ favoritesCount: { $gt: 0 } })
+      .sort({ favoritesCount: -1 })
+      .limit(_limit)
+      .populate('user');
+    res.status(200).json(topMostFavouritedWorkouts);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // search for workouts
 router.get("/search", async (req: Request, res: Response, next: NextFunction) => {
   try {

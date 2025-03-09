@@ -82,6 +82,7 @@ const addWorkoutsToEveryUser = async () => {
             exercises: get10RandomExercises(),
             user: user._id,
             isPublic: true,
+            favoritesCount: Math.floor(Math.random() * 100) + 1
         }))
     );
     const insertedWorkoutsIds = await Workout.insertMany(workoutsToInsert);
@@ -131,12 +132,3 @@ const addWorkoutsToEveryUser = async () => {
         process.exit();
     }
 })();
-
-interface ExerciseType {
-    title: string,
-    desc: string,
-    type: string,
-    bodyPart: string,
-    equipment: string,
-    level: string
-}
