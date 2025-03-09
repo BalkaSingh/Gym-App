@@ -1,4 +1,4 @@
-import { StyleSheet, TouchableOpacity, useColorScheme } from "react-native";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 export default function MenuButton() {
@@ -7,9 +7,9 @@ export default function MenuButton() {
   const color = colorScheme === "light" ? "black" : "white";
 
   return (
-    <TouchableOpacity style={style.menu}>
+    <View style={style.menu}>
       <MaterialCommunityIcons name="dots-vertical" size={24} color={color} />
-    </TouchableOpacity>
+    </View>
   )
 }
 
