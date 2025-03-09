@@ -258,13 +258,13 @@ router.delete("/delete/:id", async (req: AuthRequest, res: Response, next: NextF
       throw new AppError("ID is not valid", 400);
     }
 
-    const workout = await Workout.findOne({ _id: workoutId });
+    const workout = await Workout.findOne({ _id: workoutId }).populate("user", "-password -__v");
 
     if (!workout) {
       throw new AppError("Workout not found", 404);
     }
 
-    if (userId === undefined || userId !== (workout?.user as any)._id) {
+    if (userId === undefined || !(userId as any).equals((workout?.user as any)._id)) {
       throw new AppError("Unauthorized", 401);
     }
 
