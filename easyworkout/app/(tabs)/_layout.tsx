@@ -73,6 +73,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' },
             }}
             key={"exercises"}
           />,
