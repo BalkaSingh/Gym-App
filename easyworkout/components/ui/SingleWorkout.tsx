@@ -62,8 +62,6 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     }
   };
 
-  console.log("workout id", workout._id);
-
   return (
     <View style={[style.workoutItem, workoutTheme]}>
       <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
@@ -81,7 +79,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         {
           showViewProfile && <ReverseButton 
             text="View Profile"
-            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user._id}`)}
+            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user}`)}
           />
         }
     </View>
