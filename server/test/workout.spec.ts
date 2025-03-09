@@ -27,7 +27,7 @@ const workoutMock = {
     weight: 40
   }],
   user: {
-    _id: "user123",
+    _id: new mongoose.Types.ObjectId(),
     username: "testuser"
   }
 };
@@ -358,7 +358,9 @@ describe("Workouts api", () => {
     findUserByIdStub.resolves(workoutMock.user);
     jwtVerifyStub.resolves({userId: "id"});
     typesObjectIdStub.returns(true);
-    findOneWorkoutStub.returns(workoutMock);
+    findOneWorkoutStub.returns({
+      populate: sinon.stub().resolves(workoutMock)
+    });
     deleteWorkoutStub.resolves({ deletedCount: 1 })
   
     const response = await supertest(app).delete(`/api/workouts/delete/${workoutMock._id}`).set("Authorization", "Bearer token");
@@ -381,7 +383,9 @@ describe("Workouts api", () => {
     findUserByIdStub.resolves(workoutMock.user);
     jwtVerifyStub.resolves({userId: "id"});
     typesObjectIdStub.resolves(true);
-    findOneWorkoutStub.resolves(null);
+    findOneWorkoutStub.returns({
+      populate: sinon.stub().resolves(null)
+    });
 
     const response = await supertest(app).delete("/api/workouts/delete/123abc").set("Authorization", "Bearer token");
 
@@ -393,7 +397,9 @@ describe("Workouts api", () => {
     findUserByIdStub.resolves(123);
     jwtVerifyStub.resolves({userId: "id"});
     typesObjectIdStub.resolves(true);
-    findOneWorkoutStub.resolves(workoutMock);
+    findOneWorkoutStub.returns({
+      populate: sinon.stub().resolves(workoutMock)
+    });
 
     const response = await supertest(app).delete("/api/workouts/delete/123abc").set("Authorization", "Bearer token");
 
@@ -405,7 +411,9 @@ describe("Workouts api", () => {
     findUserByIdStub.resolves(workoutMock.user);
     jwtVerifyStub.resolves({userId: "id"});
     typesObjectIdStub.returns(true);
-    findOneWorkoutStub.returns(workoutMock);
+    findOneWorkoutStub.returns({
+      populate: sinon.stub().resolves(workoutMock)
+    });
     deleteWorkoutStub.resolves({ deletedCount: 0 })
   
     const response = await supertest(app).delete(`/api/workouts/delete/${workoutMock._id}`).set("Authorization", "Bearer token");
