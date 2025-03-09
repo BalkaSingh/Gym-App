@@ -66,9 +66,6 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
       <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
-      <Text style={[style.exerciseTitle, textColor]}>{
-        workout.exercises.map((e) => e.exercise.title).join(" | ")
-      }</Text>
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       <View style={style.likeContainer}>
         {session && <LikeButton onPress={handleLikePress} />}
