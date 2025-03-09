@@ -264,7 +264,7 @@ router.delete("/delete/:id", async (req: AuthRequest, res: Response, next: NextF
       throw new AppError("Workout not found", 404);
     }
 
-    if (userId === undefined || userId !== workout?.user) {
+    if (userId === undefined || userId !== (workout?.user as any)._id) {
       throw new AppError("Unauthorized", 401);
     }
 
