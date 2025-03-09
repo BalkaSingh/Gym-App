@@ -7,6 +7,8 @@ import { Exercise, User } from "@/types/Types";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
+import MenuButton from "./MenuButton";
+import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 
 type SingleWorkoutProps = {
   workout: {
@@ -64,13 +66,19 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 
   return (
     <View style={[style.workoutItem, workoutTheme]}>
-      <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
+      <View style={style.topRow}>
+        <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
+        <OptionsMenu />
+      </View>
       <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       <View style={style.likeContainer}>
         {session && <LikeButton onPress={handleLikePress} />}
         <Text style={style.likeCount}>Likes: {likeCount}</Text>
       </View>
+
+      
+
       {error && <Text style={style.errorText}>{error}</Text>}
       <ReverseButton
             text="View Details"
@@ -86,7 +94,40 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   );
 }
 
+function OptionsMenu() {
+  const handleEdit = async () => {
+
+  };
+
+  const handleDelete = async () => {
+
+  };
+
+  return (
+    <Menu>
+      <MenuTrigger>
+        <MenuButton />
+      </MenuTrigger>
+
+      <MenuOptions>
+        <MenuOption onSelect={handleEdit}>
+          <Text>Edit</Text>
+        </MenuOption>
+        <MenuOption onSelect={handleDelete}>
+          <Text>Delete</Text>
+        </MenuOption>
+      </MenuOptions>
+    </Menu>
+  )
+}
+
 const style = StyleSheet.create({
+  topRow: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center"
+  },
   workoutName: {
     fontSize: 22,
     fontWeight: "bold",
