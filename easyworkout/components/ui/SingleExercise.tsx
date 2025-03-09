@@ -25,6 +25,7 @@ export default function SingleExercise({
 
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const iconColor = colorScheme === "light" ? "black" : "white";
   let levelColor = "";
   let weightText = "";
 
@@ -38,7 +39,7 @@ export default function SingleExercise({
     <View style={[style.exerciseCard, exerciseTheme]}>
       <View style={style.topRow}>
         <Text style={[style.exerciseTitle, textColor]}>{title}</Text>
-        <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color="white" />
+        <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color={iconColor} />
         <View style={[style.level, { backgroundColor: levelColor }]}>
           <Text style={[style.exerciseInfo, style.levelText]}>{level}</Text>
         </View>
