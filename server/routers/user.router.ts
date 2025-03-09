@@ -139,9 +139,10 @@ router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: 
         const user = await User.findById(userId)
             .populate({
                 path: "favoriteWorkouts",
-                populate: {
-                    path: "user", // This ensures each workout includes full user details
-                }
+                populate: [
+                    { path: "user" }, // Ensures each workout includes full user details
+                    { path: "exercises.exercise" }
+                ]
             });
 
         if (!user) {
