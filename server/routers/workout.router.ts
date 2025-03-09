@@ -161,7 +161,7 @@ router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFun
     if (!workout) {
       throw new AppError("Workout not found", 404);
     }
-    if (workout.user !== userId && !workout.isPublic) {
+    if (!(userId as any).equals((workout.user as any)._id) && !workout.isPublic) {
       throw new AppError("Workout does not belong to user, and is marked as private", 401);
     }
     res.status(200).json(workout);
@@ -205,11 +205,10 @@ router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => 
 // Update an existing workout
 router.put("/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { name, description, exercises } = req.body;
+    const { name, description, exercises, isPublic } = req.body;
     const { id } = req.params;
-    const userId = req.user?._id;
 
-    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, description, exercises, user: userId  }, { new: true });
+    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, description, exercises, isPublic  }, { new: true });
 
     if (!updatedWorkout) {
       throw new AppError("Workout not found",404)
