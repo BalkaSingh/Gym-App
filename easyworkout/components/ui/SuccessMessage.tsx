@@ -10,6 +10,7 @@ const style = StyleSheet.create({
   success: {
     color: "green",
     fontSize: 15,
-    fontFamily: 'Outfit'
+    fontFamily: 'Outfit',
+    textAlign: "center"
   }
 })
