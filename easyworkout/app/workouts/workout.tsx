@@ -18,7 +18,7 @@ export default function WorkoutScreen() {
     const fetchWorkouts = async () => {
       try {
         // Fetch all workouts for the user
-        const response = await fetch(`${API_HOST}/api/workouts/`, {
+        const response = await fetch(`${API_HOST}/api/workouts/workout/${id}`, {
           headers: {
             Authorization: `Bearer ${session}`,
           },
@@ -30,16 +30,15 @@ export default function WorkoutScreen() {
 
         const data = await response.json();
 
-        // Find the workout with the matching ID
-        const matchingWorkout = data.find((w: Workout) => w._id === id);
+        // // Find the workout with the matching ID
+        // const matchingWorkout = data.find((w: Workout) => w._id === id);
 
-        if (!matchingWorkout) {
-          throw new Error(`Workout with ID ${id} not found.`);
-        }
+        // if (!matchingWorkout) {
+        //   throw new Error(`Workout with ID ${id} not found.`);
+        // }
 
-        setWorkout(matchingWorkout);
+        setWorkout(data);
       } catch (err) {
-        console.error("Error fetching workouts:", err);
         setError((err as Error).message);
       } finally {
         setLoading(false);

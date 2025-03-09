@@ -62,6 +62,8 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     }
   };
 
+  console.log("workout id", workout._id);
+
   return (
     <View style={[style.workoutItem, workoutTheme]}>
       <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
