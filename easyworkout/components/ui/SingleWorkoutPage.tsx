@@ -1,6 +1,8 @@
-import { View, Text, ScrollView, StyleSheet, Linking, Modal, Alert } from "react-native";
-import Button from "./Button";
+import { View, Text, StyleSheet, Linking, useColorScheme, Modal } from "react-native";
 import SingleExercise from "./SingleExercise";
+import Container from "./Container";
+import PageHeading from "./PageHeading";
+import { Colors } from "@/constants/Colors";
 import { useState } from "react";
 import { Exercise, User } from "@/types/Types";
 import AddToWorkoutModal from "./AddToWorkoutModal";
@@ -33,10 +35,14 @@ const openYoutube = async (query: string) => {
 };
 
 export default function SingleWorkoutPage({ name, description, user, exercises }: SingleWorkoutProps) {
+  const colorScheme = useColorScheme();
   const [modalIsVisible, setModalIsVisible] = useState<boolean>(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <Container>
       <Modal visible={modalIsVisible}>
         <AddToWorkoutModal 
           selectedExercise={selectedExercise} 
@@ -46,41 +52,38 @@ export default function SingleWorkoutPage({ name, description, user, exercises }
           }} 
         />
       </Modal>
-      <Text style={styles.title}>{name}</Text>
-      {description && <Text>{description}</Text>}
 
+      <PageHeading text={name}/>
       <Text>Created by: {user.username}</Text>
+      <Text style={[style.desc, textColor]}>{description}</Text>
+
       {exercises.map(({ exercise, sets, reps, weight }, index) => (
-        <View key={index} style={styles.exerciseContainer}>
-          {/* Handle both string and object cases for exercise */}
-            <SingleExercise
-              id={exercise._id}
-              title={exercise.title}
-              description={exercise.description}
-              type={exercise.type}
-              bodyPart={exercise.bodyPart}
-              equipment={exercise.equipment}
-              level={exercise.level}
-              onClick={openYoutube}
-              onPlusSignClick={() => {
-                setSelectedExercise(exercise);
-                setModalIsVisible(true);
-              }}
-            />
-          <Text style={styles.setsReps}>Sets: {sets}, Reps: {reps}</Text>
-          {weight && <Text style={styles.setsReps}>Weight: {weight} lbs</Text>}
+        <View key={exercise._id} style={style.exerciseContainer}>
+          <SingleExercise
+            id={exercise._id}
+            title={`${++index} - ${exercise.title}`}
+            description={exercise.description}
+            type={exercise.type}
+            bodyPart={exercise.bodyPart}
+            equipment={exercise.equipment}
+            level={exercise.level}
+            sets={sets}
+            reps={reps}
+            weight={weight}
+            onClick={openYoutube}
+            onPlusSignClick={() => {
+              setSelectedExercise(exercise);
+              setModalIsVisible(true);
+            }}
+          />
         </View>
       ))}
       <ReverseButton text="Find Exercises" onPress={() => {router.push("/exercises")}} />
-    </ScrollView>
+    </Container>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    padding: 20,
-    backgroundColor: "#f4f4f4",
-  },
+const style = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: "700",
@@ -88,20 +91,22 @@ const styles = StyleSheet.create({
     color: "#333",
     textAlign: "center",
   },
+  desc: {
+    margin: 10,
+    fontFamily: 'Outfit'
+  },
   exerciseContainer: {
-    backgroundColor: "#fff",
-    padding: 15,
-    marginBottom: 20,
-    borderRadius: 8,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    padding: 10,
   },
   setsReps: {
     fontSize: 16,
     color: "#555",
     marginTop: 5,
   },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
+  }
 });

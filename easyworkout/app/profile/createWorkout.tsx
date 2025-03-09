@@ -8,10 +8,11 @@ import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useSession } from "@/components/auth/ctx";
 import { useState, useCallback } from "react";
 import { Controller, set, useForm } from "react-hook-form";
-import { StyleSheet, View, Text, Switch } from "react-native";
+import { StyleSheet, View, Text, Switch, useColorScheme } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
 import DescriptionInput from "@/components/ui/DescriptionInput";
+import { Colors } from "@/constants/Colors";
 
 type CreateWorkoutFormData = {
   name: string;
@@ -82,6 +83,9 @@ export default function CreateWorkoutScreen() {
     }
   };
 
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   if (loading) {
     return <Loading size="large" color="#000000"/>
   }
@@ -105,7 +109,7 @@ export default function CreateWorkoutScreen() {
           secureTextEntry={false}
         />
         <View style={style.switchContainer}>
-          <Text style={style.switchText}>Public</Text>
+          <Text style={[style.switchText, textColor]}>Public</Text>
           <Controller
             control={control}
             name="isPublic"
@@ -113,7 +117,7 @@ export default function CreateWorkoutScreen() {
               <Switch
                 value={value}
                 onValueChange={(val) => onChange(val)}
-                thumbColor={value ? "blue" : "red"}
+                thumbColor={value ? "black" : "gray"}
                 trackColor={{ false: "gray", true: "gray" }}
               />
             )}
@@ -151,6 +155,13 @@ const style = StyleSheet.create({
   },
   switchText: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: '500',
+    fontFamily: 'Outfit'
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
   }
 });

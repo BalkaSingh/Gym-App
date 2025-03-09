@@ -102,7 +102,9 @@ describe("Workouts api", () => {
     typesObjectIdStub.returns(true);
     findUserByIdStub.resolves({});
     findWorkoutStub.returns({
-      populate: sinon.stub().resolves([workoutMock, workoutMock, workoutMock])
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns([workoutMock, workoutMock, workoutMock])
+      })
     });
     const response = await supertest(app).get("/api/workouts/user/abcdefg");
     expect(response.status).to.equal(200);
@@ -112,20 +114,29 @@ describe("Workouts api", () => {
   it("Should return 404 if you try to get a workout that doesn't exist", async () => {
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
-    findWorkoutByIdStub.resolves(undefined);
+    findWorkoutByIdStub.returns({
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns(undefined)
+      })
+    });
     const response = await supertest(app).get("/api/workouts/workout/abc").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(404);
     expect(response.body.message).to.eq("Workout not found");
   });
 
-  it("Should return 404 if you try to get a workout that isn't yours and is private", async () => {
+  it("Should return 401 if you try to get a workout that isn't yours and is private", async () => {
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
-    findWorkoutByIdStub.resolves({
+    const w = {
       name: "Upper Body Strength",
       exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
       user: "not-your-id",
       isPublic: false
+    }
+    findWorkoutByIdStub.returns({
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns(w)
+      })
     });
     const response = await supertest(app).get("/api/workouts/workout/abc").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(401);
@@ -141,7 +152,11 @@ describe("Workouts api", () => {
       user: "not-your-id",
       isPublic: true
     }
-    findWorkoutByIdStub.resolves(w);
+    findWorkoutByIdStub.returns({
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns(w)
+      })
+    });
     const response = await supertest(app).get("/api/workouts/workout/abc").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(200);
     expect(response.body).to.have.property("name", "Upper Body Strength");

@@ -1,4 +1,5 @@
-import { StyleSheet, View, Text, Alert } from "react-native";
+import PageHeading from "@/components/ui/PageHeading";
+import { StyleSheet, View, Text, useColorScheme } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
 import { useStorageState } from "@/hooks/useStorageState";
@@ -8,6 +9,8 @@ import Container from "@/components/ui/Container";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
+import { navigate } from "expo-router/build/global-state/routing";
+import { Colors } from "@/constants/Colors";
 import { useCallback, useEffect, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
@@ -22,7 +25,9 @@ export default function ProfileScreen() {
   const [error, setError] = useStorageState("");
   const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
 
-  
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   // Fetch favorite workouts when the session is valid
   useFocusEffect(
     useCallback(()=>{
@@ -70,12 +75,12 @@ export default function ProfileScreen() {
                   style={{ width: 120, height: 120, borderRadius: 100 }} 
                   cachePolicy={'none'}
                 />
-                <Text style={style.username}>{storedUsername}</Text>
+                <Text style={[style.username, textColor]}>{storedUsername}</Text>
             </View>
             <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
             <ReverseButton text="Sign Out" onPress={signOut} />
         </View>
-        <Text style={style.sectionHeading}>Favorite Workouts</Text>
+        <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
         <View>
           {favoriteWorkouts?.length > 0 ? (
             <View>
@@ -119,15 +124,22 @@ const style = StyleSheet.create({
     display: 'flex',
     fontSize: 25,
     fontWeight: 'bold',
+    fontFamily: 'Outfit'
   },
   sectionHeading: {
     display: 'flex',
     fontSize: 20,
     fontWeight: 'bold',
+    fontFamily: 'Satoshi'
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
   },
   errorText: {
     color: 'red',
     marginBottom: 10,
-  },
-  
-})
+  }
+});

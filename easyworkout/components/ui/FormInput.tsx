@@ -1,5 +1,6 @@
+import { Colors } from "@/constants/Colors";
 import { Controller, Control, RegisterOptions  } from "react-hook-form";
-import { TextInput, StyleSheet } from "react-native";
+import { TextInput, StyleSheet, useColorScheme } from "react-native";
 
 type FormInputProps = {
   control: Control<any>;
@@ -20,14 +21,20 @@ export default function FormInput({
   enabled=true,
   isNumberInput=false
 }: FormInputProps) {
+  const colorScheme = useColorScheme();
+
+  const inputTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const color = colorScheme === "light" ? "#888" : "#888";
+
   return (
     <Controller 
       control={control} 
       rules={rules} 
       render={({ field: { onChange, onBlur, value } }) => (
         <TextInput
-          style={enabled ? style.input : style.disabled}
+          style={[enabled ? style.input : style.disabled, inputTheme]}
           placeholder={placeholder}
+          placeholderTextColor={color}
           onBlur={onBlur}
           secureTextEntry={secureTextEntry}
           onChangeText={onChange}
@@ -45,11 +52,12 @@ const style = StyleSheet.create({
   input: {
     width: '100%',
     height: 50,
-    backgroundColor: '#ffffff',
     fontSize: 16,
     borderRadius: 8,
+    borderWidth: 2,
     paddingHorizontal: 10,
-    marginBottom: 10
+    marginBottom: 10,
+    fontFamily: 'Outfit'
   },
   disabled: {
     width: '100%',
@@ -59,5 +67,13 @@ const style = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     marginBottom: 10
-  }
+  },
+  lightTheme: {
+    borderColor: Colors.light.tint,
+    color: Colors.black
+  },
+  darkTheme: {
+    borderColor: Colors.dark.tint,
+    color: Colors.white
+  },
 });
