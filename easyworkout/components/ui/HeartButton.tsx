@@ -1,15 +1,23 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import { StyleSheet, TouchableOpacity, useColorScheme } from "react-native";
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 type ButtonProps = {
+  liked: boolean;
   onPress: () => void;
 };
 
 // Generic component for a button with a heart/like icon in it
-export default function LikeButton({ onPress }: ButtonProps) {
+export default function LikeButton({ liked, onPress }: ButtonProps) {
+  const colorScheme = useColorScheme();
+
+  const color = colorScheme === "light" ? "black" : "white";
+
   return (
     <TouchableOpacity style={style.button} onPress={onPress}>
-      <Ionicons name="heart" size={40} color="red" />
+      {
+        liked ? <AntDesign name="heart" size={24} color="red" /> :
+        <AntDesign name="hearto" size={24} color={color} />
+      }
     </TouchableOpacity>
   );
 }
@@ -22,10 +30,6 @@ const style = StyleSheet.create({
     textAlign: 'center',
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    backgroundColor: 'white',
+    justifyContent: 'center'
   },
 });
