@@ -8,6 +8,7 @@ import { Workout } from "@/types/Types";
 import { Image } from "expo-image";
 import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
+import PageHeading from "@/components/ui/PageHeading";
 
 export default function AnotherUserProfile() {
   const { userId } = useLocalSearchParams(); 
@@ -48,7 +49,7 @@ export default function AnotherUserProfile() {
               style={{ width: 120, height: 120, borderRadius: 100 }} 
               cachePolicy={'none'}
             />
-            <Text style={style.username}>{uname}</Text>
+            <PageHeading text={uname} ></PageHeading>
             {workouts.map((w) => {
               return <SingleWorkout workout={w} key={w._id} showViewProfile={false}/>
             })}
