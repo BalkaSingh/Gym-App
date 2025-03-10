@@ -188,3 +188,111 @@ The tasks have been created inside issues. The champion features are using AI to
 - **Johakim Fontaine Barboza**: Make workout page
 **Pair-Programming**:
 Balkaran, Johakim
+
+---
+### Meeting : 2025-02-25 11:30 AM (15 minutes)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+We continued to work on our assigned tasks
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Continue to work on the main workout page
+- **Prabhjot Aulakh**: Started 2 factor auth and password recovery
+- **Kristian Garkov**: Light and dark mode theming
+- **Johakim Fontaine Barboza**: Completed the create workout page
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Continue to work on the main workout page
+- **Prabhjot Aulakh**: Finish 2FA + password recovery
+- **Kristian Garkov**: Continue Light and dark mode theming
+- **Johakim Fontaine Barboza**: Implement retype password and regex validation
+
+---
+### Meeting : 2025-02-28 10:00 AM (30 minutes)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Talk about making sure everyone is working on their tasks. 
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Completed the main page
+- **Prabhjot Aulakh**: Completed 2FA + password recovery
+- **Kristian Garkov**: Started making consistent stylesheets accross tabs/pages
+- **Johakim Fontaine Barboza**: Completed/merged the retype password + regex validation
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Start working on the "my workouts" page + start searching workouts
+- **Prabhjot Aulakh**: Start adding exercises to workouts + view another persons profile page
+- **Kristian Garkov**: Continue styling
+- **Johakim Fontaine Barboza**: Major bug fixes
+
+---
+### Meeting : 2025-03-04 11:30 AM (30 minutes)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Continue on issues. 
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Completed searching workouts + getting random workout on work
+- **Prabhjot Aulakh**: Finished adding exercises to workouts + viewing another profile
+- **Kristian Garkov**: Fixing merge conflicts and doing styling
+- **Johakim Fontaine Barboza**: Completed bug fixes + help pair program
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Continue on search + liking a workout
+- **Prabhjot Aulakh**: Continue viewing another person's profile
+- **Kristian Garkov**: Continue styling + assign edit/deleting workouts
+- **Johakim Fontaine Barboza**: Redirecting on certain user actions (creating workouts) + more bug fixes
+
+---
+### Meeting : 2025-03-07 11:30 AM (15 minutes)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Finalize features
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Finished searching and showing random workouts + finished liking a workout
+- **Prabhjot Aulakh**: Finished working on adding exercises to workout + continue viewing another person's profile
+- **Kristian Garkov**: Finalize styling and cleaning up conflicts
+- **Johakim Fontaine Barboza**: Major refactoring of frontend and fixing bugs on backend (populating nested collections)
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: None
+- **Prabhjot Aulakh**: Implement getting most favourited workouts + change seeding script to add more data
+- **Kristian Garkov**: Merge styles and start edit/delete workouts
+- **Johakim Fontaine Barboza**: fix bug when viewing a profile that wasn't yours + fix warning for virtualized nested lists 
