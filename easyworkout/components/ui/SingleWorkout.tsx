@@ -38,6 +38,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
 
   const handleLikePress = async () => {
     try {
@@ -73,7 +74,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
       </View>
 
       <View style={style.topRow}>
-        <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
+        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/otherProfile/anotherUserProfile?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
         <View style={style.likeContainer}>
           <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
           {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
@@ -87,12 +88,6 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
             text="View Details"
             onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
         />
-        {
-          showViewProfile && <ReverseButton 
-            text="View Profile"
-            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user._id}`)}
-          />
-        }
     </View>
   );
 }
@@ -194,6 +189,12 @@ const style = StyleSheet.create({
   darkThemeText: {
     color: Colors.white,
     fontFamily: "Outfit"
+  },
+  lightThemeName: {
+    color: Colors.light.tint
+  },
+  darkThemeName: {
+    color: Colors.dark.light
   },
   likeContainer: {
     flexDirection: "row",
