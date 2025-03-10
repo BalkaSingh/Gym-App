@@ -81,7 +81,10 @@ export default function ProfileScreen() {
             <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
             <ReverseButton text="Sign Out" onPress={signOut} />
         </View>
-        <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
+        <View style={style.row}>
+          <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
+          <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
+        </View>
         <View>
           {favoriteWorkouts?.length > 0 ? (
             <View>
@@ -93,7 +96,7 @@ export default function ProfileScreen() {
             <Text>No favorite workouts available.</Text>
           )}
         </View>
-        <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
+        
     </Container>
   );
 }
@@ -118,8 +121,14 @@ const style = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'space-around',
     
+  },
+  row: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center'
   },
   username: {
     display: 'flex',

@@ -27,9 +27,6 @@ const style = StyleSheet.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
     backgroundColor: 'white',
   },
   lightTheme: {

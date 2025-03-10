@@ -38,6 +38,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
 
   const handleLikePress = async () => {
     try {
@@ -69,26 +70,24 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />
+        {session && <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />}
       </View>
-      <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
+
+      <View style={style.topRow}>
+        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/otherProfile/anotherUserProfile?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
+        <View style={style.likeContainer}>
+          <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
+          {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
+        </View>
+      </View>
+      
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
-      <View style={style.likeContainer}>
-        {session && <LikeButton onPress={handleLikePress} />}
-        <Text style={style.likeCount}>Likes: {likeCount}</Text>
-      </View>
       {error && <Text style={style.errorText}>{error}</Text>}
       {success && <Text style={style.successText}>{success}</Text>}
       <ReverseButton
             text="View Details"
             onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
         />
-        {
-          showViewProfile && <ReverseButton 
-            text="View Profile"
-            onPress={() => router.push(`/otherProfile/anotherUserProfile?userId=${workout.user._id}`)}
-          />
-        }
     </View>
   );
 }
@@ -184,20 +183,25 @@ const style = StyleSheet.create({
     elevation: 5,
   },
   lightThemeText: {
-    color: Colors.black
+    color: Colors.black,
+    fontFamily: "Outfit"
   },
   darkThemeText: {
-    color: Colors.white
+    color: Colors.white,
+    fontFamily: "Outfit"
+  },
+  lightThemeName: {
+    color: Colors.light.tint
+  },
+  darkThemeName: {
+    color: Colors.dark.light
   },
   likeContainer: {
     flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 10,
+    alignItems: "center"
   },
   likeCount: {
-    fontSize: 16,
-    color: "#666",
-    marginLeft: 10,
+    fontSize: 18
   },
   errorText: {
     color: "red",
