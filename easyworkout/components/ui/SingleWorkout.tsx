@@ -71,12 +71,16 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
         <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />
       </View>
-      <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
-      <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
-      <View style={style.likeContainer}>
-        {session && <LikeButton onPress={handleLikePress} />}
-        <Text style={style.likeCount}>Likes: {likeCount}</Text>
+
+      <View style={style.topRow}>
+        <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
+        <View style={style.likeContainer}>
+          <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
+          {session && <LikeButton liked={liked} onPress={handleLikePress} />}
+        </View>
       </View>
+      
+      <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       {error && <Text style={style.errorText}>{error}</Text>}
       {success && <Text style={style.successText}>{success}</Text>}
       <ReverseButton
@@ -191,13 +195,11 @@ const style = StyleSheet.create({
   },
   likeContainer: {
     flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 10,
+    alignItems: "center"
   },
   likeCount: {
-    fontSize: 16,
-    color: "#666",
-    marginLeft: 10,
+    fontSize: 18,
+    fontFamily: "Outfit"
   },
   errorText: {
     color: "red",
