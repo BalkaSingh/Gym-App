@@ -69,14 +69,14 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />
+        {session && <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />}
       </View>
 
       <View style={style.topRow}>
         <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
         <View style={style.likeContainer}>
           <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
-          {session && <LikeButton liked={liked} onPress={handleLikePress} />}
+          {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
         </View>
       </View>
       
@@ -188,18 +188,19 @@ const style = StyleSheet.create({
     elevation: 5,
   },
   lightThemeText: {
-    color: Colors.black
+    color: Colors.black,
+    fontFamily: "Outfit"
   },
   darkThemeText: {
-    color: Colors.white
+    color: Colors.white,
+    fontFamily: "Outfit"
   },
   likeContainer: {
     flexDirection: "row",
     alignItems: "center"
   },
   likeCount: {
-    fontSize: 18,
-    fontFamily: "Outfit"
+    fontSize: 18
   },
   errorText: {
     color: "red",
