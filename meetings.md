@@ -296,3 +296,29 @@ Finalize features
 - **Prabhjot Aulakh**: Implement getting most favourited workouts + change seeding script to add more data
 - **Kristian Garkov**: Merge styles and start edit/delete workouts
 - **Johakim Fontaine Barboza**: fix bug when viewing a profile that wasn't yours + fix warning for virtualized nested lists 
+
+### Meeting : 2025-03-10 4 PM (1 hour)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Planning sprint 3 and creating the issues
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: None
+- **Prabhjot Aulakh**: Refactoring back-end
+- **Kristian Garkov**: Finish editing workouts
+- **Johakim Fontaine Barboza**: Reformatting front-end
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Finish assigned P0 bugs, research AI
+- **Prabhjot Aulakh**: Finish assigned P0 bugs
+- **Kristian Garkov**: Finish assigned P0 bugs
+- **Johakim Fontaine Barboza**: Finish assigned P0 bugs
