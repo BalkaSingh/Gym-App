@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, useColorScheme } from "react-native";
-import { Link, useRouter } from "expo-router";
+import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
@@ -7,6 +7,8 @@ import { Exercise, User } from "@/types/Types";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
+import MenuButton from "./MenuButton";
+import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 
 type SingleWorkoutProps = {
   workout: {
@@ -30,6 +32,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   const [liked, setLiked] = useState(false); 
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
   const { session } = useSession();
   const colorScheme = useColorScheme();
   
@@ -64,7 +67,10 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 
   return (
     <View style={[style.workoutItem, workoutTheme]}>
-      <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
+      <View style={style.topRow}>
+        <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
+        <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />
+      </View>
       <Link style={[textColor, { fontFamily: 'Outfit' }]} href="./index">Made by <Text style={style.authorUsername}>{workout.user.username}</Text></Link>
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       <View style={style.likeContainer}>
@@ -72,6 +78,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         <Text style={style.likeCount}>Likes: {likeCount}</Text>
       </View>
       {error && <Text style={style.errorText}>{error}</Text>}
+      {success && <Text style={style.successText}>{success}</Text>}
       <ReverseButton
             text="View Details"
             onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
@@ -86,7 +93,53 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   );
 }
 
+function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any }) {
+  const handleEdit = async () => {
+    router.push(`/workouts/edit?workout=${workout._id}`);
+  };
+
+  const handleDelete = async () => {
+    try {
+      const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${session}`
+        }
+      });
+
+      if (response.ok) {
+        setSuccess("Workout deleted successfully.");
+      }
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  };
+
+  return (
+    <Menu>
+      <MenuTrigger>
+        <MenuButton />
+      </MenuTrigger>
+
+      <MenuOptions>
+        <MenuOption onSelect={handleEdit}>
+          <Text>Edit</Text>
+        </MenuOption>
+        <MenuOption onSelect={handleDelete}>
+          <Text>Delete</Text>
+        </MenuOption>
+      </MenuOptions>
+    </Menu>
+  )
+}
+
 const style = StyleSheet.create({
+  topRow: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center"
+  },
   workoutName: {
     fontSize: 22,
     fontWeight: "bold",
@@ -148,6 +201,11 @@ const style = StyleSheet.create({
   },
   errorText: {
     color: "red",
+    marginTop: 10,
+    fontSize: 14,
+  },
+  successText: {
+    color: "green",
     marginTop: 10,
     fontSize: 14,
   },

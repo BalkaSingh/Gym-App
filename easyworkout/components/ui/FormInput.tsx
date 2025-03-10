@@ -24,7 +24,6 @@ export default function FormInput({
   const colorScheme = useColorScheme();
 
   const inputTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
-  const color = colorScheme === "light" ? "#888" : "#888";
 
   return (
     <Controller 
@@ -34,7 +33,7 @@ export default function FormInput({
         <TextInput
           style={[enabled ? style.input : style.disabled, inputTheme]}
           placeholder={placeholder}
-          placeholderTextColor={color}
+          placeholderTextColor="#888"
           onBlur={onBlur}
           secureTextEntry={secureTextEntry}
           onChangeText={onChange}

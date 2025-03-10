@@ -1,0 +1,184 @@
+import { API_HOST } from "@/api.config";
+import { useSession } from "@/components/auth/ctx";
+import Container from "@/components/ui/Container";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import FormInput from "@/components/ui/FormInput";
+import DescriptionInput from "@/components/ui/DescriptionInput";
+import PageHeading from "@/components/ui/PageHeading";
+import { Workout } from "@/types/Types";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { StyleSheet, Switch, Text, useColorScheme, View } from "react-native";
+import { Colors } from "@/constants/Colors";
+import Button from "@/components/ui/Button";
+import SuccessMessage from "@/components/ui/SuccessMessage";
+
+type EditWorkoutFormData = {
+  name: string;
+  description: string;
+  isPublic: boolean;
+}
+
+export default function EditWorkout() {
+  const { workout } = useLocalSearchParams();
+  const { session } = useSession();
+  const [selectedWorkout, setSelectedWorkout] = useState<Workout>();
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
+  const { 
+    control, 
+    handleSubmit, 
+    formState: { errors },
+    reset
+  } = useForm<EditWorkoutFormData>({
+    defaultValues: {
+      name: "",
+      description: "",
+      isPublic: true,
+    },
+  });
+
+  // Clear the form when page is focused so that it is fresh every time
+  useFocusEffect(
+    useCallback(() => {
+      reset({ name: "", description: "", isPublic: true, });
+      setError("");
+    }, [])
+  );
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const response = await fetch(`${API_HOST}/api/workouts/workout/${workout}`, {
+          headers: {
+            "Authorization": `Bearer ${session}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("Error getting workout.");
+        }
+
+        const data = await response.json();
+        setSelectedWorkout(data);
+      } catch (error) {
+        setError((error as Error).message);
+      }
+    })();
+  }, [workout, session])
+
+  const updateWorkout = async (data: EditWorkoutFormData) => {
+    setError("");
+    setSuccess("");
+
+    const body = {
+      name: data.name,
+      description: data.description,
+      exercises: selectedWorkout?.exercises,
+      isPublic: data.isPublic
+    }
+
+    if (body.name === "") body.name = `${selectedWorkout?.name}`;
+    if (body.description === "") body.description = `${selectedWorkout?.description}`;
+
+    try {
+      const response = await fetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+        headers: {
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not update workout.");
+      }
+
+      const data = await response.json();
+      setSuccess("Successfully updated workout.");
+      console.log(data);
+    } catch (error) {
+      setError((error as Error).message)
+    }
+  }
+
+  return (
+    <Container>
+      <View style={style.editContainer}>
+        <PageHeading text={`Editing ${selectedWorkout?.name}`}/>
+          {!!error && <ErrorMessage message={error} />}
+          {!!success && <SuccessMessage message={success} />}
+          <FormInput
+            control={control}
+            rules={{ required: false }}
+            placeholder={`${selectedWorkout?.name}`}
+            name="name"
+            secureTextEntry={false}
+          />
+          <DescriptionInput 
+            control={control}
+            rules={{ required: false }}
+            placeholder={`${selectedWorkout?.description}`}
+            name="description"
+            secureTextEntry={false}
+          />
+          {/* This should be in its own component to avoid repetition with the create workout screen. */}
+          <View style={style.switchContainer}>
+            <Text style={[style.switchText, textColor]}>Public</Text>
+            <Controller
+              control={control}
+              name="isPublic"
+              render={({ field: { value, onChange } }) => (
+                <Switch
+                  value={value}
+                  onValueChange={(val) => onChange(val)}
+                  thumbColor={value ? "black" : "gray"}
+                  trackColor={{ false: "gray", true: "gray" }}
+                />
+              )}
+            />
+          </View>
+
+          {/* TODO: Implement updating individual exercises for this workout (sets, reps, weight) */}
+
+        <Button text="Update Workout" onPress={handleSubmit(updateWorkout)} />
+      </View>
+    </Container>
+  )
+}
+
+const style = StyleSheet.create({
+  editContainer: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 20
+  },
+  switchContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    width: '100%',
+    gap: 10,
+  },
+  exerciseContainer: {
+    padding: 10,
+  },
+  switchText: {
+    fontSize: 20,
+    fontWeight: '500',
+    fontFamily: 'Outfit'
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
+  }
+});

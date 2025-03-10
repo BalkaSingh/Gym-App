@@ -8,6 +8,7 @@ import 'react-native-reanimated';
 import { SessionProvider } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
+import { MenuProvider } from 'react-native-popup-menu';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -36,43 +37,45 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
-          <Stack.Screen 
-            name="profile/edit" 
-            options={{ 
+        <MenuProvider>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
+            <Stack.Screen 
+              name="profile/edit" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Edit Profile',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="profile/createWorkout" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Create Workout',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="workouts/workout" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Workout Details',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="+not-found" 
+              options={{
               presentation: 'modal',
-              title: 'Edit Profile',
-              headerTitleStyle: { fontFamily: 'Outfit' }
           }} />
-          <Stack.Screen 
-            name="profile/createWorkout" 
-            options={{ 
-              presentation: 'modal',
-              title: 'Create Workout',
-              headerTitleStyle: { fontFamily: 'Outfit' }
-          }} />
-          <Stack.Screen 
-            name="workouts/workout" 
-            options={{ 
-              presentation: 'modal',
-              title: 'Workout Details',
-              headerTitleStyle: { fontFamily: 'Outfit' }
-          }} />
-          <Stack.Screen 
-            name="+not-found" 
-            options={{
-            presentation: 'modal',
-        }} />
-          <Stack.Screen
-            name="otherProfile/anotherUserProfile"
-            options={{ 
-              presentation: 'modal',
-              title: 'Profile' 
-            }}
-          />
-        </Stack>
-        <StatusBar style="auto" />
+            <Stack.Screen
+              name="otherProfile/anotherUserProfile"
+              options={{ 
+                presentation: 'modal',
+                title: 'Profile' 
+              }}
+            />
+          </Stack>
+          <StatusBar style="auto" />
+        </MenuProvider>
       </SessionProvider>
     </ThemeProvider>
   );

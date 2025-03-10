@@ -140,7 +140,6 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   }
 });
 
-
 // protect is here, anything above is open
 router.use(protect);
 
@@ -181,7 +180,7 @@ router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFun
     if (!workout) {
       throw new AppError("Workout not found", 404);
     }
-    if (workout.user !== userId && !workout.isPublic) {
+    if (!(userId as any).equals((workout.user as any)._id) && !workout.isPublic) {
       throw new AppError("Workout does not belong to user, and is marked as private", 401);
     }
     res.status(200).json(workout);
@@ -225,11 +224,10 @@ router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => 
 // Update an existing workout
 router.put("/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { name, description, exercises } = req.body;
+    const { name, description, exercises, isPublic } = req.body;
     const { id } = req.params;
-    const userId = req.user?._id;
 
-    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, description, exercises, user: userId  }, { new: true });
+    const updatedWorkout = await Workout.findByIdAndUpdate(id, { name, description, exercises, isPublic  }, { new: true });
 
     if (!updatedWorkout) {
       throw new AppError("Workout not found",404)
@@ -268,6 +266,36 @@ router.put("/:id/exercise", async (req: AuthRequest, res: Response, next: NextFu
   }
 });
 
+// DELETE a workout from the database
+router.delete("/delete/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const workoutId = req.params.id;
+  const userId = req.user?._id;
 
+  try {
+    if (!mongoose.Types.ObjectId.isValid(workoutId)) {
+      throw new AppError("ID is not valid", 400);
+    }
+
+    const workout = await Workout.findOne({ _id: workoutId }).populate("user", "-password -__v");
+
+    if (!workout) {
+      throw new AppError("Workout not found", 404);
+    }
+
+    if (userId === undefined || !(userId as any).equals((workout?.user as any)._id)) {
+      throw new AppError("Unauthorized", 401);
+    }
+
+    const deleted = await Workout.deleteOne({ _id: workout.id });
+
+    if (deleted.deletedCount) {
+      res.status(200).json({message: `Workout ${workoutId} deleted successfully.`});
+    } else {
+      res.status(500).json({message: "Could not delete workout."});
+    }
+  } catch(error) {
+    next(error);
+  }
+});
 
 export default router;
