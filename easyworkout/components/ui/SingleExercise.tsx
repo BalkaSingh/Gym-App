@@ -2,6 +2,7 @@ import { StyleSheet, Text, View, useColorScheme } from "react-native";
 import { Colors } from "@/constants/Colors";
 import ReverseButton from "./ReverseButton";
 import AntDesign from '@expo/vector-icons/AntDesign';
+import { useSession } from "../auth/ctx";
 
 type SingleExerciseProps = {
   id: string
@@ -22,6 +23,7 @@ export default function SingleExercise({
   id, title, description, type, bodyPart, equipment, level, sets, reps, weight, onClick, onPlusSignClick
 }: SingleExerciseProps) {
   const colorScheme = useColorScheme();
+  const { session } = useSession();
 
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
@@ -52,7 +54,7 @@ export default function SingleExercise({
             sets || reps || weight ? <Text style={[style.exerciseInfo, style.infoRow, textColor]}>{sets} sets | {reps} reps {weightText}</Text> : null
           }
         </View>
-        <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color={iconColor} />
+        { !!session && <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color={iconColor} /> }
       </View>
 
       <Text style={[style.exerciseInfo, textColor]}>{description}</Text>
