@@ -76,7 +76,10 @@ export default function WorkoutPage() {
   return (
     <Container>
       <View style={styles.container}>
-        <PageHeading text="Workouts" />
+        <View style={styles.row}>
+          <PageHeading text="Workouts" />
+          <PlusButton onPress={() => router.push("/profile/createWorkout")} />
+        </View>
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
         <View style={styles.workoutsContainer}>
           {workouts.map((workout) => (
@@ -84,7 +87,6 @@ export default function WorkoutPage() {
           ))}
         </View>
       </View>
-      <PlusButton onPress={() => router.push("/profile/createWorkout")} />
     </Container>
   );
 }
@@ -105,5 +107,13 @@ const styles = StyleSheet.create({
     color: "red",
     marginBottom: 10,
   },
+  row: {
+    width: "100%",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 30
+  }
 });
 
