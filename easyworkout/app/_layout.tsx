@@ -54,6 +54,29 @@ export default function RootLayout() {
                 title: 'Create Workout',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
+            <Stack.Screen
+              name="profiles/index"
+              options={{ 
+                presentation: 'modal',
+                title: 'Profile' 
+              }}
+            />
+           <Stack.Screen
+              name="(auth)/register"
+              options={{ 
+                presentation: 'modal',
+                title: 'Register',
+                headerShown: false, 
+              }}
+            /> 
+            <Stack.Screen
+              name="(auth)/passwordReset"
+              options={{ 
+                presentation: 'modal',
+                title: 'Password Reset', 
+                headerTitleStyle: { fontFamily: 'Outfit' }
+              }}
+            />
             <Stack.Screen 
               name="workouts/workout" 
               options={{ 
@@ -66,13 +89,6 @@ export default function RootLayout() {
               options={{
               presentation: 'modal',
           }} />
-            <Stack.Screen
-              name="profiles/index"
-              options={{ 
-                presentation: 'modal',
-                title: 'Profile' 
-              }}
-            />
           </Stack>
           <StatusBar style="auto" />
         </MenuProvider>

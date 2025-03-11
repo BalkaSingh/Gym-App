@@ -100,22 +100,6 @@ export default function TabLayout() {
             }}
             key={"login"}
           />,
-          <Tabs.Screen
-            name="register"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key="passwordReset"
-          />
         ]
       ) : (
         [
@@ -171,21 +155,6 @@ export default function TabLayout() {
               tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"login"}
-          />,
-          <Tabs.Screen
-            name="register"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key={"passwordReset"}
           />,
           <Tabs.Screen 
             name="workouts/index" 
