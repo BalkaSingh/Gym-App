@@ -33,7 +33,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
-  const { session } = useSession();
+  const { session, user } = useSession();
   const colorScheme = useColorScheme();
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
@@ -70,7 +70,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        {session && <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />}
+        {user?.username === workout.user.username ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} /> : null}
       </View>
 
       <View style={style.topRow}>
