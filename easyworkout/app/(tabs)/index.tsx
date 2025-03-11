@@ -127,13 +127,6 @@ export default function HomeScreen() {
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        {error && 
-          <View style={style.workoutsContainer}>
-            <Text style={style.errorText}>{error}</Text>
-            <ReverseButton text="Create a workout" onPress={() => router.push("/profile/createWorkout")} />
-          </View>
-        }
-
         <View style={style.workoutsContainer}>
           {workouts.map((workout) => (
             <SingleWorkout key={workout._id} workout={workout} />
