@@ -1,5 +1,6 @@
+import { Colors } from "@/constants/Colors";
 import { ReactNode } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, useColorScheme } from "react-native";
 import { ScrollView } from "react-native";
 
 type ContainerProps = {
@@ -7,8 +8,12 @@ type ContainerProps = {
 }
 
 export default function Container({children}: ContainerProps) {
+  const colorScheme = useColorScheme();
+
+  const background = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+
   return (
-    <ScrollView contentContainerStyle={style.container}>{children}</ScrollView>
+    <ScrollView contentContainerStyle={[style.container, background]}>{children}</ScrollView>
   );
 }
 
@@ -17,5 +22,17 @@ const style = StyleSheet.create({
     width: '100%',
     paddingVertical: 25,
     paddingHorizontal: 25
+  },
+  lightTheme: {
+    backgroundColor: Colors.light.background
+  },
+  darkTheme: {
+    backgroundColor: Colors.dark.background
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
   },
 })

@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import DropDownPicker from 'react-native-dropdown-picker';
-import { Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet, useColorScheme } from 'react-native';
+import { Colors } from '@/constants/Colors';
 
 export type DropDownItem = {
   label: string;
@@ -17,9 +18,14 @@ type DropDownProps = {
 export default function DropDown({ value, setValue, options, dropDownLabel }: DropDownProps) {
   const [open, setOpen] = useState<boolean>(false);
 
+  const colorScheme = useColorScheme();
+
+  const dropDownTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const colorTheme = colorScheme === "light" ? "LIGHT" : "DARK";
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>{dropDownLabel}</Text>
+    <View style={style.container}>
+      <Text style={[style.label, dropDownTheme]}>{dropDownLabel}</Text>
       <DropDownPicker
         open={open}
         value={value}
@@ -27,17 +33,21 @@ export default function DropDown({ value, setValue, options, dropDownLabel }: Dr
         setOpen={setOpen}
         setValue={setValue}
         dropDownDirection="TOP"
-        style={styles.dropdown}
-        dropDownContainerStyle={styles.dropdownContainer}
-        textStyle={styles.text}
-        labelStyle={styles.labelStyle}
-        placeholderStyle={styles.placeholder}
+        listMode="SCROLLVIEW"
+        style={[style.dropdown, dropDownTheme]}
+        dropDownContainerStyle={[style.dropdownContainer, dropDownTheme]}
+        textStyle={[style.text, dropDownTheme]}
+        labelStyle={style.labelStyle}
+        placeholderStyle={style.placeholder}
+        theme={colorTheme}
+        zIndex={1000}
+        zIndexInverse={3000}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
   container: {
     marginBottom: 15,
   },
@@ -46,30 +56,40 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 6,
     color: '#333',
+    textAlign: 'center',
+    fontFamily: 'Outfit'
   },
   dropdown: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#007bff',
+    borderWidth: 2,
     borderRadius: 8,
     paddingHorizontal: 10,
+    fontFamily: 'Outfit'
   },
   dropdownContainer: {
-    backgroundColor: '#f8f9fa',
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#007bff',
+    borderWidth: 2
+  },
+  lightTheme: {
+    backgroundColor: Colors.light.background,
+    borderColor: Colors.light.tint,
+    color: Colors.black
+  },
+  darkTheme: {
+    backgroundColor: Colors.dark.background,
+    borderColor: Colors.dark.tint,
+    color: Colors.white
   },
   text: {
     fontSize: 16,
-    color: '#333',
+    color: '#000000',
+    fontFamily: 'Outfit'
   },
   labelStyle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#007bff',
+    fontWeight: '600'
   },
   placeholder: {
     color: '#888',
+    fontFamily: 'Outfit'
   },
 });

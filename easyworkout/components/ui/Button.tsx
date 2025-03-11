@@ -1,15 +1,21 @@
-import { StyleSheet, TouchableOpacity, Text } from "react-native";
-
+import { Colors } from "@/constants/Colors";
+import { StyleSheet, TouchableOpacity, Text, useColorScheme } from "react-native";
 
 type ButtonProps = {
   text: string;
-  onPress: () => void; 
+  onPress: () => void;
+  disabled?: boolean;
 }
 
-export default function Button({text, onPress}: ButtonProps) {
+export default function Button({text, onPress, disabled=false}: ButtonProps) {
+  const colorScheme = useColorScheme();
+
+  const buttonStyle = colorScheme === "light" ? style.lightThemeContainer : style.darkThemeContainer;
+  const fontColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   return (
-    <TouchableOpacity style={style.submit} onPress={onPress}>
-      <Text style={style.login}>{text}</Text>
+    <TouchableOpacity style={[disabled ? style.disabled : style.submit, buttonStyle]} onPress={onPress} disabled={disabled}>
+      <Text style={[style.login, fontColor]}>{text}</Text>
     </TouchableOpacity>
   );
 }
@@ -19,6 +25,16 @@ const style = StyleSheet.create({
     width: '100%',
     height: 40,
     backgroundColor: 'blue',
+    borderRadius: 10,
+    textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: {
+    width: '100%',
+    height: 40,
+    backgroundColor: 'gray',
     color: 'white',
     borderRadius: 10,
     textAlign: 'center',
@@ -27,11 +43,24 @@ const style = StyleSheet.create({
     justifyContent: 'center',
   },
   login: {
-    color: '#ffffff',
-    fontSize: 15
+    fontSize: 15,
+    fontWeight: 'bold',
+    fontFamily: 'Outfit'
   },
   error: {
     color: 'red',
     fontSize: 15
+  },
+  lightThemeContainer: {
+    backgroundColor: Colors.light.button
+  },
+  darkThemeContainer: {
+    backgroundColor: Colors.dark.button
+  },
+  lightThemeText: {
+    color: Colors.white
+  },
+  darkThemeText: {
+    color: Colors.white
   }
 })

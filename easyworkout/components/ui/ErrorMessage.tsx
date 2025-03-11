@@ -9,6 +9,8 @@ export default function ErrorMessage({message}: {message: string}) {
 const style = StyleSheet.create({
   error: {
     color: "red",
-    fontSize: 15
+    fontSize: 15,
+    fontFamily: 'Outfit',
+    textAlign: "center"
   }
 })

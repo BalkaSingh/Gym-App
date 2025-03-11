@@ -1,4 +1,4 @@
-import { Tabs, Redirect } from 'expo-router';
+import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -43,6 +43,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"home"}
           />,
@@ -57,6 +58,22 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key={"exercises"}
+          />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{ 
+              title: 'My Workouts',
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons 
+                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  color={color} 
+                  size={24} 
+                />
+              ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' },
             }}
             key={"exercises"}
           />,
@@ -71,20 +88,15 @@ export default function TabLayout() {
                   size={24}
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"profile"}
-          />,
-          <Tabs.Screen
-            name="profile/edit"
-            options={{
-              href: null,
-            }}
-            key={"profileEdit"}
           />,
           <Tabs.Screen
             name="login"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"login"}
           />,
@@ -92,9 +104,18 @@ export default function TabLayout() {
             name="register"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"register"}
           />,
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key="passwordReset"
+          />
         ]
       ) : (
         [
@@ -109,6 +130,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"home"}
           />,
@@ -123,6 +145,7 @@ export default function TabLayout() {
                   size={24} 
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }} 
             key={"exercises"}
           />,
@@ -130,15 +153,9 @@ export default function TabLayout() {
             name="profile/index"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"profile"}
-          />,
-          <Tabs.Screen
-            name="profile/edit"
-            options={{
-              href: null,
-            }}
-            key={"profileEdit"}
           />,
           <Tabs.Screen
             name="login"
@@ -151,6 +168,7 @@ export default function TabLayout() {
                   size={24}
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"login"}
           />,
@@ -158,8 +176,23 @@ export default function TabLayout() {
             name="register"
             options={{
               href: null,
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"register"}
+          />,
+          <Tabs.Screen
+            name="passwordReset"
+            options={{
+              href: null,
+            }}
+            key={"passwordReset"}
+          />,
+          <Tabs.Screen 
+            name="workoutPage" 
+            options={{
+              href: null, 
+            }}
+            key={"exercises"}
           />,
         ]
       )}

@@ -1,0 +1,219 @@
+import { View, Text, StyleSheet, useColorScheme } from "react-native";
+import { Link, router, useRouter } from "expo-router";
+import LikeButton from "./HeartButton";
+import ReverseButton from "./ReverseButton";
+import { Colors } from "@/constants/Colors";
+import { Exercise, User } from "@/types/Types";
+import {useState} from 'react';
+import { useSession } from "@/components/auth/ctx";
+import { API_HOST } from "@/api.config";
+import MenuButton from "./MenuButton";
+import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
+
+type SingleWorkoutProps = {
+  workout: {
+    _id: string;
+    name: string;
+    user: User;
+    description?: string;
+    exercises: {
+      exercise: Exercise;
+      sets: number;
+      reps: number;
+      weight?: number;
+    }[];
+    favoritesCount: number;
+  },
+  showViewProfile?: boolean
+};
+
+export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
+  const router = useRouter();
+  const [liked, setLiked] = useState(false); 
+  const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
+  const { session } = useSession();
+  const colorScheme = useColorScheme();
+  
+  const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
+
+  const handleLikePress = async () => {
+    try {
+      const response = await fetch(`${API_HOST}/user/favorite`, {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
+        },
+        body: JSON.stringify({
+          workoutId: workout._id,
+        }),
+      });
+      
+      if (response.ok) {
+        const updatedWorkout = await response.json();
+        setLiked(!liked);
+        setLikeCount(updatedWorkout.workout.favoritesCount);
+      } else {
+        const errorData = await response.json();
+        setError(errorData.message || "Failed to update favorite");
+      }
+    } catch (error) {
+      setError("Error while updating favorite!"+error);
+    }
+  };
+
+  return (
+    <View style={[style.workoutItem, workoutTheme]}>
+      <View style={style.topRow}>
+        <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
+        {session && <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />}
+      </View>
+
+      <View style={style.topRow}>
+        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/otherProfile/anotherUserProfile?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
+        <View style={style.likeContainer}>
+          <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
+          {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
+        </View>
+      </View>
+      
+      <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
+      {error && <Text style={style.errorText}>{error}</Text>}
+      {success && <Text style={style.successText}>{success}</Text>}
+      <ReverseButton
+            text="View Details"
+            onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
+        />
+    </View>
+  );
+}
+
+function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any }) {
+  const handleEdit = async () => {
+    router.push(`/workouts/edit?workout=${workout._id}`);
+  };
+
+  const handleDelete = async () => {
+    try {
+      const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${session}`
+        }
+      });
+
+      if (response.ok) {
+        setSuccess("Workout deleted successfully.");
+      }
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  };
+
+  return (
+    <Menu>
+      <MenuTrigger>
+        <MenuButton />
+      </MenuTrigger>
+
+      <MenuOptions>
+        <MenuOption onSelect={handleEdit}>
+          <Text>Edit</Text>
+        </MenuOption>
+        <MenuOption onSelect={handleDelete}>
+          <Text>Delete</Text>
+        </MenuOption>
+      </MenuOptions>
+    </Menu>
+  )
+}
+
+const style = StyleSheet.create({
+  topRow: {
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center"
+  },
+  workoutName: {
+    fontSize: 22,
+    fontWeight: "bold",
+    fontFamily: 'Satoshi'
+  },
+  workoutItem: {
+    width:"100%",
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
+    marginTop: 10,
+    padding: 10,
+    borderWidth: 2,
+    borderRadius: 8
+  },
+  exerciseTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    fontFamily: 'Satoshi'
+  },
+  exerciseDetails: {
+    fontSize: 14,
+    color: "#666",
+    marginVertical: 5,
+  },
+  lightTheme: {
+    backgroundColor: Colors.white,
+    borderColor: Colors.light.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  darkTheme: {
+    backgroundColor: Colors.dark.card,
+    borderColor: Colors.dark.border,
+    shadowColor: Colors.white,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  lightThemeText: {
+    color: Colors.black,
+    fontFamily: "Outfit"
+  },
+  darkThemeText: {
+    color: Colors.white,
+    fontFamily: "Outfit"
+  },
+  lightThemeName: {
+    color: Colors.light.tint
+  },
+  darkThemeName: {
+    color: Colors.dark.light
+  },
+  likeContainer: {
+    flexDirection: "row",
+    alignItems: "center"
+  },
+  likeCount: {
+    fontSize: 18
+  },
+  errorText: {
+    color: "red",
+    marginTop: 10,
+    fontSize: 14,
+  },
+  successText: {
+    color: "green",
+    marginTop: 10,
+    fontSize: 14,
+  },
+  authorUsername: {
+    fontWeight: "bold",
+  }
+});

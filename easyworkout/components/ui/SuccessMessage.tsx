@@ -9,6 +9,8 @@ export default function SuccessMessage({message}: {message: string}) {
 const style = StyleSheet.create({
   success: {
     color: "green",
-    fontSize: 15
+    fontSize: 15,
+    fontFamily: 'Outfit',
+    textAlign: "center"
   }
 })

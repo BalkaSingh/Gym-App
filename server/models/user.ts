@@ -1,14 +1,24 @@
 import { Schema, model } from 'mongoose';
 import bcrypt from 'bcrypt';
 import { Document } from 'mongoose';
+import Workout from './workout';
 
 export interface IUser extends Document {
+    email: string;
     username: string;
     password: string;
     imageUrl?: string;
+    favoriteWorkouts: (typeof Workout)[];
 }
 
 const UserSchema = new Schema<IUser>({
+    email: {
+        type: String, 
+        unique: [true, 'Email already exists'], 
+        required: [true, 'Email is required'],
+        trim: true,
+        lowercase: true,
+    },
     username: { 
         type: String, 
         unique: [true, 'Username already exists'], 
@@ -30,6 +40,7 @@ const UserSchema = new Schema<IUser>({
         type: String,
         default: "",
     },
+    favoriteWorkouts: [{ type: Schema.Types.ObjectId, ref: 'Workout' }],
 });
 
 UserSchema.pre<IUser>('save', async function(next) {

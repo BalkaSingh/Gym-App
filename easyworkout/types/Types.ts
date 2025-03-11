@@ -1,0 +1,32 @@
+export type User = {
+    _id: string;
+    username: string;
+    profilePic?: string;
+    email?: string;
+    favoriteWorkouts?: Workout[];
+};
+
+export type Exercise = {
+    _id: string;
+    title: string;
+    description: string;
+    type: string;
+    bodyPart:string;
+    equipment: string;
+    level: string;
+}
+  
+export type Workout = {
+    _id: string;
+    name: string;
+    description?: string;
+    exercises: {
+        exercise: Exercise;
+        sets: number;
+        reps: number;
+        weight?: number;
+    }[];
+    user: User; // Full user object
+    isPublic: boolean;
+    favoritesCount: number;
+};

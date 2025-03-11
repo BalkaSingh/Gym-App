@@ -1,58 +1,139 @@
-import { StyleSheet, Text, View } from "react-native";
-import Button from "./Button";
+import { StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Colors } from "@/constants/Colors";
+import ReverseButton from "./ReverseButton";
+import AntDesign from '@expo/vector-icons/AntDesign';
+import { useSession } from "../auth/ctx";
 
 type SingleExerciseProps = {
+  id: string
   title: string;
   description: string;
   type: string;
   bodyPart:string;
   equipment: string;
   level: string;
-  onClick: (query: string) => void
+  sets?: number;
+  reps?: number;
+  weight?: number;
+  onClick: (query: string) => void;
+  onPlusSignClick: () => void;
 }
 
 export default function SingleExercise({
-  title, description, type, bodyPart, equipment, level, onClick
+  id, title, description, type, bodyPart, equipment, level, sets, reps, weight, onClick, onPlusSignClick
 }: SingleExerciseProps) {
+  const colorScheme = useColorScheme();
+  const { session } = useSession();
+
+  const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const iconColor = colorScheme === "light" ? "black" : "white";
+  let levelColor = "";
+  let weightText = "";
+
+  if (level === "Beginner") levelColor = Colors.green
+  else if (level === "Intermediate") levelColor = Colors.yellow
+  else levelColor = Colors.red
+
+  if (weight) weightText = `| ${weight} lbs`;
+
   return (
-    <View style={style.exerciseCard}>
-      <Text style={style.exerciseTitle}>{title}</Text>
-      <Text style={style.exerciseDescription}>{description}</Text>
-      <Text style={style.exerciseInfo}>Type: {type}</Text>
-      <Text style={style.exerciseInfo}>Targets: {bodyPart}</Text>
-      <Text style={style.exerciseInfo}>Equipment: {equipment}</Text>
-      <Text style={style.exerciseInfo}>Level: {level}</Text>
-      <Button text="View Tutorial" onPress={() => onClick(title)}/>
+    <View style={[style.exerciseCard, exerciseTheme]}>
+      <View style={style.topRow}>
+        <Text style={[style.exerciseTitle, textColor]}>{title}</Text>
+        <View style={[style.level, { backgroundColor: levelColor }]}>
+          <Text style={[style.exerciseInfo, style.levelText]}>{level}</Text>
+        </View>
+      </View>
+
+      <View style={style.topRow}>
+        <View style={style.info}>
+          <Text style={[style.exerciseInfo, style.infoRow, textColor]}>{type} | {bodyPart}</Text>
+          <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Equipment: {equipment}</Text>
+          {
+            sets || reps || weight ? <Text style={[style.exerciseInfo, style.infoRow, textColor]}>{sets} sets | {reps} reps {weightText}</Text> : null
+          }
+        </View>
+        { !!session && <AntDesign style={style.plusIcon} onPress={onPlusSignClick} name="pluscircle" size={24} color={iconColor} /> }
+      </View>
+
+      <Text style={[style.exerciseInfo, textColor]}>{description}</Text>
+      
+      <ReverseButton text="View Tutorial" onPress={() => onClick(title)}/>
     </View>
   );
 }
 
 const style = StyleSheet.create({
   exerciseCard: {
-    backgroundColor: '#007bff',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
     padding: 20,
     borderRadius: 12,
-    width: '100%',
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    borderWidth: 2,
+    width: '100%'
+  },
+  plusIcon: {
+    alignSelf: 'flex-end'
   },
   exerciseTitle: {
+    flex: 2,
     fontSize: 20,
     fontWeight: 'bold',
-    color: 'white',
-    marginBottom: 6
-  },
-  exerciseDescription: {
-    fontSize: 14,
-    color: 'white',
-    marginTop: 6,
+    color: 'black',
+    fontFamily: 'Satoshi'
   },
   exerciseInfo: {
     fontSize: 14,
-    color: 'white',
-    marginBottom: 6,
+    color: 'black',
+    fontFamily: 'Outfit'
   },
+  info: {
+    gap: 1
+  },
+  infoRow: {
+    textAlign: 'center',
+    fontWeight: 'bold'
+  },
+  topRow: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 5
+  },
+  level: {
+    flex: 1,
+    padding: 5,
+    borderRadius: 5,
+    opacity: 0.5
+  },
+  levelText: {
+    textAlign: 'center'
+  },
+  lightTheme: {
+    backgroundColor: Colors.white,
+    borderColor: Colors.light.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  darkTheme: {
+    backgroundColor: Colors.dark.card,
+    borderColor: Colors.dark.border,
+    shadowColor: Colors.white,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  lightThemeText: {
+    color: Colors.black
+  },
+  darkThemeText: {
+    color: Colors.white
+  }
 });
