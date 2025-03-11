@@ -74,7 +74,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
       </View>
 
       <View style={style.topRow}>
-        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/otherProfile/anotherUserProfile?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
+        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/profiles?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
         <View style={style.likeContainer}>
           <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
           {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
