@@ -11,13 +11,43 @@ import User from '../models/user';
 import Workout from '../models/workout';
 import bcrypt from 'bcrypt';
  
-const deleteWorkouts = async () => await Workout.deleteMany();
-const deleteExercises = async () => await Exercise.deleteMany();
-const deleteUsers = async () => await User.deleteMany();
+/**
+ * Deletes workout from DB
+ * @return {Promise<void>} 
+ */
+const deleteWorkouts = async (): Promise<void> => {
+    await Workout.deleteMany();
+}
 
-const isCSV = (filePath: string) => path.extname(filePath) === ".csv";
+/**
+ * Deletes exercises from DB
+ * @return {Promise<void>} 
+ */ 
+const deleteExercises = async (): Promise<void> => {
+    await Exercise.deleteMany();
+}
 
-const isPathValid = async (path: string) => {
+/**
+ * Deletes users from DB
+ * @return {Promise<void>} 
+ */
+const deleteUsers = async (): Promise<void> => {
+    await User.deleteMany();
+}
+
+/**
+ * Checks if a file path extension is csv
+ * @param {String} filePath - CSV path
+ */
+const isCSV = (filePath: string): boolean => {
+    return path.extname(filePath) === ".csv";
+}
+
+/** 
+ * Checks if a file path is accessible 
+ * @param {String} filePath - CSV path
+ */
+const isPathValid = async (path: string): Promise<boolean> => {
     try {
         await fsPromise.access(path);
         return true;
@@ -26,13 +56,20 @@ const isPathValid = async (path: string) => {
     }
 }
 
-const isValidCSV = async (path: string) => {
+/**
+ * Checks if the CSV passed into the script is actually good
+ * @param {String} path - CSV path
+ */
+const isValidCSV = async (path: string): Promise<boolean> => {
     const validPath = await isPathValid(path);
     const isCSVFile = isCSV(path);
     return validPath && isCSVFile;
 }
-    
-const addUsers = async () => {
+
+/**
+ * Adds users in bulk
+ */
+const addUsers = async (): Promise<void> => {
     const password = 'password';
     const salt = await bcrypt.genSalt(12);
     const hash = await bcrypt.hash(password, salt);
@@ -45,7 +82,11 @@ const addUsers = async () => {
     await User.insertMany(userData);
 }
 
-const addExercises = async (path: string) => {
+/**
+ * Adds exercises in bulk
+ * @param {String} path - Path of CSV where exercises are
+ */
+const addExercises = async (path: string): Promise<void> => {
     const headers = ["id", "title", "desc", "type", "bodyPart", "equipment", "level", null, null];
     const parsed = fs.createReadStream(path).pipe(parse({
             delimiter: ",",
@@ -60,6 +101,9 @@ const addExercises = async (path: string) => {
     await Exercise.insertMany(exercises);
 };
 
+/**
+ * Adds workouts in bulk
+ */
 const addWorkoutsToEveryUser = async () => {
     const description = 'Lorem ipsum odor amet, consectetuer adipiscing elit. Laoreet leo vestibulum donec orci dis. Magna ornare magna vestibulum potenti tellus purus dapibus.';
     const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
