@@ -63,7 +63,7 @@ export default function TabLayout() {
             key={"exercises"}
           />,
           <Tabs.Screen 
-            name="workoutPage" 
+            name="workouts/index" 
             options={{ 
               title: 'My Workouts',
               tabBarIcon: ({ color, focused }) => (
@@ -75,7 +75,7 @@ export default function TabLayout() {
               ),
               tabBarLabelStyle: { fontFamily: 'Outfit' },
             }}
-            key={"exercises"}
+            key={"workouts"}
           />,
           <Tabs.Screen
             name="profile/index"
@@ -188,11 +188,11 @@ export default function TabLayout() {
             key={"passwordReset"}
           />,
           <Tabs.Screen 
-            name="workoutPage" 
+            name="workouts/index" 
             options={{
               href: null, 
             }}
-            key={"exercises"}
+            key={"workouts"}
           />,
         ]
       )}
