@@ -13,11 +13,18 @@ import { StyleSheet, Switch, Text, useColorScheme, View } from "react-native";
 import { Colors } from "@/constants/Colors";
 import Button from "@/components/ui/Button";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import ReverseButton from "@/components/ui/ReverseButton";
 
 type EditWorkoutFormData = {
   name: string;
   description: string;
   isPublic: boolean;
+}
+
+type EditExercisesFormData = {
+  sets: number;
+  reps: number;
+  weight: number;
 }
 
 export default function EditWorkout() {
@@ -37,9 +44,9 @@ export default function EditWorkout() {
     reset
   } = useForm<EditWorkoutFormData>({
     defaultValues: {
-      name: "",
-      description: "",
-      isPublic: true,
+      name: selectedWorkout?.name,
+      description: selectedWorkout?.description,
+      isPublic: selectedWorkout?.isPublic,
     },
   });
 
@@ -117,14 +124,14 @@ export default function EditWorkout() {
           <FormInput
             control={control}
             rules={{ required: false }}
-            placeholder={`${selectedWorkout?.name}`}
+            placeholder={"Name"}
             name="name"
             secureTextEntry={false}
           />
           <DescriptionInput 
             control={control}
             rules={{ required: false }}
-            placeholder={`${selectedWorkout?.description}`}
+            placeholder={"Description"}
             name="description"
             secureTextEntry={false}
           />
@@ -146,10 +153,72 @@ export default function EditWorkout() {
           </View>
 
           {/* TODO: Implement updating individual exercises for this workout (sets, reps, weight) */}
+          <Text style={[style.switchText, textColor, { textAlign: "center" }]}>Exercises</Text>
+
+          {
+            selectedWorkout?.exercises.map((ex) => {
+              return <Exercise exercise={ex} />
+            })
+          }
 
         <Button text="Update Workout" onPress={handleSubmit(updateWorkout)} />
       </View>
     </Container>
+  )
+}
+
+function Exercise({ exercise }: any) {
+  const colorScheme = useColorScheme();
+  const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+
+  const { 
+    control, 
+    handleSubmit, 
+    formState: { errors },
+    reset
+  } = useForm<EditExercisesFormData>({
+    defaultValues: {
+      sets: exercise.sets,
+      reps: exercise.reps,
+      weight: exercise.weight
+    },
+  });
+
+  const updateExercise = () => {
+    console.log(exercise.exercise.title);
+  }
+  
+  return (
+    <View style={[style.exerciseContainer, exerciseTheme]}>
+      <Text style={style.exerciseTitle}>{exercise.exercise.title}</Text>
+      <View style={style.updateFields}>
+        <FormInput 
+          control={control}
+          rules={{ required: false }}
+          placeholder={"Sets"}
+          name="sets"
+          secureTextEntry={false}
+          isNumberInput={true}
+        />
+        <FormInput 
+          control={control}
+          rules={{ required: false }}
+          placeholder={"Reps"}
+          name="reps"
+          secureTextEntry={false}
+          isNumberInput={true}
+        />
+        <FormInput 
+          control={control}
+          rules={{ required: false }}
+          placeholder={"Weight"}
+          name="weight"
+          secureTextEntry={false}
+          isNumberInput={true}
+        />
+      </View>
+      <ReverseButton text="Update Exercise" onPress={updateExercise} />
+    </View>
   )
 }
 
@@ -168,12 +237,49 @@ const style = StyleSheet.create({
     gap: 10,
   },
   exerciseContainer: {
-    padding: 10,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
+    padding: 20,
+    borderRadius: 12,
+    borderWidth: 2,
+    width: '100%'
+  },
+  exerciseTitle: {
+    flex: 2,
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'black',
+    fontFamily: 'Satoshi'
   },
   switchText: {
     fontSize: 20,
     fontWeight: '500',
     fontFamily: 'Outfit'
+  },
+  updateFields: {
+    width: "100%",
+    display: "flex",
+    flexDirection: "row",
+    gap: 10
+  },
+  lightTheme: {
+    backgroundColor: Colors.white,
+    borderColor: Colors.light.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  darkTheme: {
+    backgroundColor: Colors.dark.card,
+    borderColor: Colors.dark.border,
+    shadowColor: Colors.white,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
   },
   lightThemeText: {
     color: Colors.black
