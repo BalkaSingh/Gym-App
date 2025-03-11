@@ -54,7 +54,7 @@ export default function SingleWorkoutPage({ name, description, user, exercises }
       </Modal>
 
       <PageHeading text={name}/>
-      <Text>Created by: {user.username}</Text>
+      <Text style={[style.user, textColor]}>Made by {user.username}</Text>
       <Text style={[style.desc, textColor]}>{description}</Text>
 
       {exercises.map(({ exercise, sets, reps, weight }, index) => (
@@ -90,6 +90,11 @@ const style = StyleSheet.create({
     marginBottom: 15,
     color: "#333",
     textAlign: "center",
+  },
+  user: {
+    fontSize: 16,
+    fontFamily: "Outfit",
+    textAlign: "center"
   },
   desc: {
     margin: 10,
