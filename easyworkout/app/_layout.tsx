@@ -67,7 +67,7 @@ export default function RootLayout() {
               presentation: 'modal',
           }} />
             <Stack.Screen
-              name="otherProfile/anotherUserProfile"
+              name="profiles/index"
               options={{ 
                 presentation: 'modal',
                 title: 'Profile' 
