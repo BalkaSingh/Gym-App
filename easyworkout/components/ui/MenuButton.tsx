@@ -1,5 +1,5 @@
 import { StyleSheet, useColorScheme, View } from "react-native";
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function MenuButton() {
   const colorScheme = useColorScheme();
@@ -18,6 +18,7 @@ const style = StyleSheet.create({
     width: "10%",
     display: "flex",
     flexDirection: "row",
-    justifyContent: "center"
+    justifyContent: "center",
+    zIndex: 100
   }
 });
