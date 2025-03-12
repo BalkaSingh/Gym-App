@@ -5,7 +5,7 @@ const router = express.Router();
 
 /**
  * @swagger
- * /:
+ * /api/exercises:
  *   get:
  *     summary: Retrieve a list of exercises with optional filters
  *     description: Fetch exercises from the database, applying optional filters such as title, type, body part, level, and equipment. Supports pagination with page and limit query parameters.
@@ -47,16 +47,18 @@ const router = express.Router();
  *         description: The page number for pagination.
  *         required: false
  *         schema:
- *           type: string
+ *           type: integer
+ *           example: 1
  *       - name: limit
  *         in: query
  *         description: The number of items per page for pagination.
  *         required: false
  *         schema:
- *           type: string
+ *           type: integer
+ *           example: 10
  *     responses:
  *       200:
- *         description: List of exercises matching the filter criteria.
+ *         description: A list of exercises matching the filter criteria.
  *         content:
  *           application/json:
  *             schema:
@@ -83,33 +85,6 @@ const router = express.Router();
  *                 message:
  *                   type: string
  *                   example: "Internal server error"
- */
-
-/**
- * @swagger
- * components:
- *   schemas:
- *     Exercise:
- *       type: object
- *       properties:
- *         id:
- *           type: string
- *           description: The unique identifier for the exercise.
- *         title:
- *           type: string
- *           description: The title of the exercise.
- *         type:
- *           type: string
- *           description: The type of exercise.
- *         bodyPart:
- *           type: string
- *           description: The body part targeted by the exercise.
- *         level:
- *           type: string
- *           description: The difficulty level of the exercise.
- *         equipment:
- *           type: string
- *           description: The equipment used for the exercise.
  */
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -149,7 +124,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 
 /**
  * @swagger
- * /random:
+ * api/exercises/random:
  *   get:
  *     summary: Retrieve a random list of exercises
  *     description: Fetch a random selection of exercises from the database. Returns a fixed number (10) of random exercises.

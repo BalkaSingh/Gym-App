@@ -26,7 +26,7 @@ router.get('/', (req, res) => {
 
 /**
  * @swagger
- * /generate-email-verification-code:
+ * /api/auth/generate-email-verification-code:
  *   post:
  *     summary: Generate and send an email verification code
  *     description: >
@@ -118,7 +118,7 @@ router.post('/generate-email-verification-code', async (req, res, next) => {
 
 /**
  * @swagger
- * /verify-email-verification-code:
+ * /api/auth/verify-email-verification-code:
  *   post:
  *     summary: Verify an email verification code
  *     description: Validates the provided verification code for the given email. If the code is correct and not expired, the email is verified.
@@ -214,7 +214,7 @@ router.post('/verify-email-verification-code', async (req,res,next) => {
 
 /**
  * @swagger
- * /register:
+ * /api/auth/register:
  *   post:
  *     summary: Register a new user
  *     description: Creates a new user account with a username, password, and email. Returns a JWT token and sets it in an HTTP-only cookie.
@@ -302,7 +302,7 @@ router.post('/register', async (req, res, next) => {
 
 /**
  * @swagger
- * /signin:
+ * /api/auth/signin:
  *   post:
  *     summary: User Sign-in
  *     description: Authenticates a user with their username and password, then returns a JWT token and sets it in an HTTP-only cookie.
@@ -416,7 +416,7 @@ router.post('/signin', async (req, res, next) => {
 
 /**
  * @swagger
- * /reset-password-email:
+ * /api/auth/reset-password-email:
  *   post:
  *     summary: Request a password reset email
  *     description: Sends an email with a password reset link containing a JWT token that expires in 15 minutes.
@@ -508,7 +508,7 @@ router.post('/reset-password-email', async (req, res, next) => {
 
 /**
  * @swagger
- * /reset-password-page:
+ * /api/auth/reset-password-page:
  *   get:
  *     summary: Serves the password reset page
  *     description: Validates the JWT token from the query parameter and returns the reset password HTML page.
@@ -577,7 +577,7 @@ router.get('/reset-password-page', async (req, res, next) => {
 
 /**
  * @swagger
- * /reset-password-page:
+ * /api/auth/reset-password-page:
  *   post:
  *     summary: Reset the user's password using the provided token and new password
  *     description: Validates the provided JWT token and updates the user's password with the new one.
@@ -684,7 +684,7 @@ router.post("/reset-password-page", async (req, res, next) => {
 
 /**
  * @swagger
- * /logout:
+ * /api/auth/logout:
  *   get:
  *     summary: Log out the user by clearing the session cookie
  *     description: Clears the authentication token cookie and logs out the user.
