@@ -104,7 +104,7 @@ const addExercises = async (path: string): Promise<void> => {
 /**
  * Adds workouts in bulk
  */
-const addWorkoutsToEveryUser = async () => {
+const addWorkoutsToEveryUser = async (): Promise<void> => {
     const description = 'Lorem ipsum odor amet, consectetuer adipiscing elit. Laoreet leo vestibulum donec orci dis. Magna ornare magna vestibulum potenti tellus purus dapibus.';
     const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
     const exercises = await Exercise.find();

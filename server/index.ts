@@ -9,6 +9,8 @@ import cookieParser from "cookie-parser";
 import { BlobServiceClient} from '@azure/storage-blob';
 import nodemailer from "nodemailer";
 import "dotenv/config";
+import swaggerJsDoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 
 // Azure blob setup
 const sasToken = process.env.AZURE_SAS;
@@ -29,9 +31,31 @@ const transport = nodemailer.createTransport({
     secure: false
 });
 
+// swagger setup
+const options = {
+    definition: {
+        openapi: '3.0.0',
+        info: {
+            title: '620 EasyWorkout API',
+            version: '1.0.0',
+            description: 'API for final 620 workout application'
+        },
+        servers: [
+            {
+                url: 'http://localhost:8080'
+            },
+            {
+                url: 'https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net'
+            }
+        ]
+    },
+    apis: ['./routers/*.js']
+};
+const swagger = swaggerJsDoc(options);
+
 const app = express();
 
-
+app.use('/documentation', swaggerUi.serve, swaggerUi.setup(swagger));
 app.use(cookieParser());
 app.use(cors());
 app.use(express.json());
