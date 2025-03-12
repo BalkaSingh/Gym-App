@@ -18,11 +18,10 @@ export interface AuthRequest extends Request {
 
 const router = Router();
 
+/**
+ * Generates a random 4 digit verification code
+ */
 const random4digitCode = (): number => Math.floor(1000 + Math.random() * 9000);
-
-router.get('/', (req, res) => {
-    res.status(200).json({ message: 'reached auth' });
-});
 
 /**
  * @swagger
