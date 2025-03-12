@@ -49,7 +49,7 @@ const options = {
             }
         ]
     },
-    apis: ['./routers/*.js']
+    apis: ['routers/auth.router.ts']
 };
 const swagger = swaggerJsDoc(options);
 
