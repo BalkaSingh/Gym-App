@@ -15,6 +15,7 @@ type SingleWorkoutProps = {
   showViewProfile?: boolean
 };
 
+// This is a generic custom workout card component that can be used throughout the app.
 export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
   const [liked, setLiked] = useState(false); 

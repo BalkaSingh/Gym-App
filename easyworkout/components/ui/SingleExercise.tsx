@@ -14,6 +14,7 @@ type SingleExerciseProps = {
   onPlusSignClick: () => void;
 }
 
+// This is a generic custom exercise card component that can be used throughout the app.
 export default function SingleExercise({
   exercise, sets, reps, weight, onClick, onPlusSignClick
 }: SingleExerciseProps) {

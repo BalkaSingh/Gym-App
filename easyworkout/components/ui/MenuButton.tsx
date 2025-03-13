@@ -1,6 +1,8 @@
 import { StyleSheet, useColorScheme, View } from "react-native";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
+// This is a generic custom menu button component that can be used throughout the app.
+// It is used to display the edit and delete options in the workout list.
 export default function MenuButton() {
   const colorScheme = useColorScheme();
 

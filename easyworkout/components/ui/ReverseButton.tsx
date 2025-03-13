@@ -7,6 +7,7 @@ type ButtonProps = {
   onPress: () => void; 
 }
 
+// Same as Button but with a different style
 export default function ReverseButton({text, onPress}: ButtonProps) {
   const colorScheme = useColorScheme();
 
