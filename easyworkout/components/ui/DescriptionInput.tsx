@@ -10,6 +10,8 @@ type FormInputProps = {
   rules: RegisterOptions
 }
 
+// This is a form input component that accepts multiline text input.
+// Its used when creating a new workout to write the description
 export default function FormInput({
   control, 
   name, 

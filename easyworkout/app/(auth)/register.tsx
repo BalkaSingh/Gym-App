@@ -68,6 +68,7 @@ export default function RegisterScreen() {
     try {
       await register(data);
       setSuccess("Successfully registered user");
+      // if user registered successfully, go to home page
       router.replace('/')
     } catch (error: any) {
       if (error as Error) {
@@ -78,6 +79,7 @@ export default function RegisterScreen() {
     }
   };
 
+  // handler for when the user clicks the verify email button
   const getEmailVerificationCode = async (data: RegisterFormData) => {
     setError("");
     setLoading(true);
@@ -94,6 +96,8 @@ export default function RegisterScreen() {
     }
   }
 
+  // handler for when the user clicks the validate code button
+  // this will verify the code sent to the user's email
   const validateEmailCode = async (data: RegisterFormData) => {
     setError("");
     setLoading(true);

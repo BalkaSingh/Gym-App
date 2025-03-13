@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 // from https://docs.expo.dev/router/reference/authentication/
+// used to store things like user tokens, etc.
 import  { useEffect, useCallback, useReducer } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';

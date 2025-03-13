@@ -1,6 +1,6 @@
 import { Exercise } from "@/app/(tabs)/exercises"
 import { Workout } from "@/app/(tabs)/exercises";
-import { View, Text, StyleSheet, Alert, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, useColorScheme } from "react-native";
 import Button from "./Button";
 import { useForm } from "react-hook-form";
 import FormInput from "./FormInput";
@@ -27,6 +27,7 @@ type AddExerciseToWorkoutFormData = {
   weight: number;
 }
 
+// This component is the modal that appears when the user clicks on the Plus button to add an exercise to a workout
 export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
   const { session } = useSession();
   useEffect(() => {
@@ -70,11 +71,12 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
     },
   });
 
+  // Handles the submission of the form
   const addExerciseToWorkout = async (data: AddExerciseToWorkoutFormData) => {
     setSuccess("");
     setError("");
     try {
-      if (selectedWorkout == undefined) {
+      if (selectedWorkout === undefined) {
         throw new Error("Please select a workout");
       }
       if (data.sets <= 0 || data.reps <= 0 || data.weight <= 0) {

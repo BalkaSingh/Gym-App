@@ -140,6 +140,35 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   }
 });
 
+// gets a workout by ID
+router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId  = req.user?._id;
+    const { id } = req.params;
+    const workout = await Workout.findById(id).populate("user", "-password -__v").populate("exercises.exercise");
+    if (!workout) {
+      throw new AppError("Workout not found", 404);
+    }
+
+    // if userId is not defined, workout must be public
+    if (userId === undefined) {  
+      if (!workout.isPublic) {
+        throw new AppError("Workout is private", 401);
+      }
+    } 
+    // else userId is defined, check if the workout belongs to the user
+    else {
+      if (!(userId as any).equals((workout.user as any)._id) && !workout.isPublic) {
+        throw new AppError("Workout does not belong to user, and is marked as private", 401);
+      }
+    }
+
+    res.status(200).json(workout);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // protect is here, anything above is open
 router.use(protect);
 
@@ -165,25 +194,6 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
       .populate("exercises.exercise");
 
     res.status(200).json(randomWorkout);
-  } catch (error) {
-    next(error);
-  }
-});
-
-
-// gets a workout by ID
-router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
-  try {
-    const userId  = req.user?._id;
-    const { id } = req.params;
-    const workout = await Workout.findById(id).populate("user", "-password -__v").populate("exercises.exercise");
-    if (!workout) {
-      throw new AppError("Workout not found", 404);
-    }
-    if (!(userId as any).equals((workout.user as any)._id) && !workout.isPublic) {
-      throw new AppError("Workout does not belong to user, and is marked as private", 401);
-    }
-    res.status(200).json(workout);
   } catch (error) {
     next(error);
   }

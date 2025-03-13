@@ -12,6 +12,7 @@ type FormInputProps = {
   isNumberInput?: boolean
 }
 
+// This is a form input component that accepts single line text input.
 export default function FormInput({
   control, 
   name, 

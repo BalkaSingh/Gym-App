@@ -1,7 +1,6 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { Colors } from "@/constants/Colors";
-import { StyleSheet, View, Text, ScrollView } from "react-native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
 import { useForm } from "react-hook-form";
@@ -10,20 +9,20 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-import {Workout} from "@/constants/Workout";
+import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
-import { router, useFocusEffect } from "expo-router";
-import PlusButton from "@/components/ui/PlusButton";
-import ReverseButton from "@/components/ui/ReverseButton";
+import { useFocusEffect } from "expo-router";
 
 type WorkoutSearchData = {
   workoutName: string;
 };
 
+// set up the options for the dropdown menus
 const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp) => ({ label: bp, value: bp }));
 const typesOptions: DropDownItem[] = Filters.typeList.map((t) => ({ label: t, value: t }));
 
+// corresponds to the / route
 export default function HomeScreen() {
   const { session } = useSession();
   const [loading, setLoading] = useState<boolean>(false);
@@ -32,6 +31,7 @@ export default function HomeScreen() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
 
+  // used to keep track of the current page when loading more exercises
   let page = useRef(1);
 
   const { 
@@ -43,11 +43,13 @@ export default function HomeScreen() {
     },
   });
 
+  // will be called whenever the page is focused
   useFocusEffect(
     useCallback(()=>{
       (async()=> {
         setLoading(true);
       try {
+        // we want to display the workouts that have the most favourites
         const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
           headers: {
             Authorization: `Bearer ${session}`,
@@ -126,13 +128,6 @@ export default function HomeScreen() {
         </View>
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
-
-        {error && 
-          <View style={style.workoutsContainer}>
-            <Text style={style.errorText}>{error}</Text>
-            <ReverseButton text="Create a workout" onPress={() => router.push("/profile/createWorkout")} />
-          </View>
-        }
 
         <View style={style.workoutsContainer}>
           {workouts.map((workout) => (

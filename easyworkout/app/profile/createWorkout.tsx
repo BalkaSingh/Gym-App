@@ -7,7 +7,7 @@ import PageHeading from "@/components/ui/PageHeading";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useSession } from "@/components/auth/ctx";
 import { useState, useCallback } from "react";
-import { Controller, set, useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { StyleSheet, View, Text, Switch, useColorScheme } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
@@ -20,6 +20,7 @@ type CreateWorkoutFormData = {
   isPublic: boolean;
 }
 
+// corresponds to /profile/createWorkout
 export default function CreateWorkoutScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -69,6 +70,7 @@ export default function CreateWorkoutScreen() {
       
       if (response.status === 201) {
         setSuccess("Workout created successfully");
+        // when the workout is created, redirect to the page for that workout
         router.replace(`/workouts/workout?id=${json._id}`);
       }
       else {
