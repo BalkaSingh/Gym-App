@@ -18,6 +18,8 @@ export default function TabLayout() {
     return <Loading size='small' color='white' />;
   }
 
+  // depending on the session, we can show different tabs
+  // href null is used to disable the tab so it won't be shown
   return (
     <Tabs
       screenOptions={{
