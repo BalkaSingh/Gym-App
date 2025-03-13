@@ -16,6 +16,7 @@ import { API_HOST } from "@/api.config";
 import Container from "@/components/ui/Container";
 import { Colors } from "@/constants/Colors";
 
+// need to use require as import does not work well for getting images
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
 type PasswordFormData = {
@@ -29,12 +30,17 @@ type PasswordRouteParams = {
   newPassword: string;
 }
 
+// corresponds to /profile/edit
 export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
   const { session, signOut, isLoading, user, updateUser } = useSession();
 
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
+  // each form needs its own useForm hook
   const {
     control : controlProfilePic,
     handleSubmit : handleSubmitProfilePic,
@@ -51,9 +57,6 @@ export default function ProfileScreen() {
       newPassword: "",
     },
   });
-
-  const colorScheme = useColorScheme();
-  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   if (loading || isLoading) {
     return <Loading size="large" color="#000000"/>
@@ -74,15 +77,20 @@ export default function ProfileScreen() {
       allowsEditing: true,
       quality: 1
     });
+
+    // if the user cancels the image picker
     if (result.canceled) {
       setError("You did not pick an image");
       return;
     }
+
+    // the image is stored in the first asset as it could theoretically be multiple
     let img = result.assets[0];
     
     try {
       setLoading(true);
       const formData = new FormData();
+      // form needs to be in a very specific format for the backend to accept it
       formData.append('username', user?.username!);
       formData.append('file', {
         uri: img?.uri,
@@ -97,6 +105,8 @@ export default function ProfileScreen() {
         throw new Error("Something went wrong uploading the image and name");
       }
       
+      // update the user in the session's profile pic to avoid an extra fetch
+      // cheecky little optimization hihi
       updateUser({
         profilePic: img.uri,
       });
@@ -118,6 +128,7 @@ export default function ProfileScreen() {
       signOut();
       return;
     }
+    // construct the params to include username in the request as it is not inside data
     const params : PasswordRouteParams = {
       username: user?.username,
       oldPassword: data.oldPassword,
