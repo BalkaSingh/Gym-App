@@ -1,17 +1,14 @@
-import PageHeading from "@/components/ui/PageHeading";
 import { StyleSheet, View, Text, useColorScheme } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
-import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
-import { navigate } from "expo-router/build/global-state/routing";
 import { Colors } from "@/constants/Colors";
-import { useCallback, useEffect, useState} from "react";
+import { useCallback, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";

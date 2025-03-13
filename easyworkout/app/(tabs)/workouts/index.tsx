@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { StyleSheet, View, Text } from "react-native";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import PageHeading from "@/components/ui/PageHeading";

@@ -1,7 +1,6 @@
-import { View, Text, ScrollView, StyleSheet, Linking, Modal, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, Linking, Modal, useColorScheme } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import SingleWorkoutPage from "@/components/ui/SingleWorkoutPage";
-import { Exercise, User, Workout } from "@/types/Types";
+import { Exercise, Workout } from "@/types/Types";
 import { useEffect, useState } from "react";
 import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
@@ -11,7 +10,6 @@ import Container from "@/components/ui/Container";
 import PageHeading from "@/components/ui/PageHeading";
 import ReverseButton from "@/components/ui/ReverseButton";
 import SingleExercise from "@/components/ui/SingleExercise";
-import exercises from "../(tabs)/exercises";
 import { Colors } from "@/constants/Colors";
 
 // open youtube app if installed, otherwise open the web version

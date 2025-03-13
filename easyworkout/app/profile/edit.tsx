@@ -1,7 +1,6 @@
 import { StyleSheet, View, Text, TouchableOpacity, useColorScheme } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
-import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import { useState } from "react";
@@ -11,7 +10,7 @@ import ErrorMessage from "@/components/ui/ErrorMessage";
 import FormInput from "@/components/ui/FormInput";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { Redirect } from "expo-router";
-import { ImagePickerAsset, ImagePickerResult, launchImageLibraryAsync } from "expo-image-picker"
+import { ImagePickerResult, launchImageLibraryAsync } from "expo-image-picker"
 import { API_HOST } from "@/api.config";
 import Container from "@/components/ui/Container";
 import { Colors } from "@/constants/Colors";

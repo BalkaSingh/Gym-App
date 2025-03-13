@@ -6,7 +6,6 @@ import {AppError} from "../middleware/error.middleware";
 import { protect, AuthRequest } from "./auth.router";
 import User from "../models/user";
 import mongoose from "mongoose";
-import e from "express";
 
 const router = express.Router();
 

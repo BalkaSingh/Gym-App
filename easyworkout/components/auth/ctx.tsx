@@ -1,9 +1,8 @@
 // from https://docs.expo.dev/router/reference/authentication/
 import { useContext, createContext, type PropsWithChildren, useMemo, useCallback } from 'react';
-import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
+import { useStorageState } from '@/hooks/useStorageState';
 import { API_HOST } from '@/api.config';
 import { User } from '@/types/Types';
-import { set } from 'react-hook-form';
 
 type LoginFormData = {
   username: string;

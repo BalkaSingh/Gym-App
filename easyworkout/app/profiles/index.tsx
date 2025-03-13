@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { Text, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Container from "@/components/ui/Container";
 import { useEffect, useState } from "react";
 import ErrorMessage from "@/components/ui/ErrorMessage";

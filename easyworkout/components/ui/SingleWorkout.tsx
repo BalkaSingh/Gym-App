@@ -3,7 +3,7 @@ import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
-import { Exercise, User, Workout } from "@/types/Types";
+import { Workout } from "@/types/Types";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";

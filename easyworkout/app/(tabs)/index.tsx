@@ -1,7 +1,6 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { Colors } from "@/constants/Colors";
-import { StyleSheet, View, Text, ScrollView } from "react-native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
 import { useForm } from "react-hook-form";
@@ -10,12 +9,10 @@ import * as Filters from "../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
-import {Workout} from "@/constants/Workout";
+import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
-import { router, useFocusEffect } from "expo-router";
-import PlusButton from "@/components/ui/PlusButton";
-import ReverseButton from "@/components/ui/ReverseButton";
+import { useFocusEffect } from "expo-router";
 
 type WorkoutSearchData = {
   workoutName: string;
