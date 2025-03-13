@@ -180,14 +180,8 @@ export default function Exercises() {
             {
               exercises.map((exercise) => {
                 return <SingleExercise
-                  id={exercise._id}
+                  exercise={exercise}
                   key={exercise._id}
-                  title={exercise.title}
-                  description={exercise.description}
-                  type={exercise.type}
-                  bodyPart={exercise.bodyPart}
-                  equipment={exercise.equipment}
-                  level={exercise.level}
                   onClick={openYoutube}
                   onPlusSignClick={() => {
                     setSelectedExercise(exercise);
