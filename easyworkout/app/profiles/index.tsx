@@ -10,7 +10,9 @@ import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import PageHeading from "@/components/ui/PageHeading";
 
+// corresponds to /profiles?userId
 export default function AnotherUserProfile() {
+  // get the userId from the URL
   const { userId } = useLocalSearchParams(); 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -18,6 +20,7 @@ export default function AnotherUserProfile() {
   const [uname, setUname] = useState<string>("");
   const [workouts, setWorkouts] = useState<Workout[]>([]);
 
+  // fetch the user profile from the API
   useEffect(() => {
     (async () => {
       setLoading(true);
