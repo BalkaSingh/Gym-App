@@ -10,6 +10,7 @@ type LoginFormData = {
   password: string;
 }
 
+// This is the context that will be used to provide the authentication data to the app
 type AuthContextData = {
   signIn: (data: LoginFormData) => Promise<void>;
   register: (data: LoginFormData) => Promise<void>;
@@ -25,7 +26,6 @@ type AuthContextData = {
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
-
 // This hook can be used to access the user info.
 export function useSession() {
   const value = useContext(AuthContext);
@@ -38,6 +38,7 @@ export function useSession() {
   return value;
 }
 
+// This will be used to wrap the app and provide the authentication data to the app
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState('session');
   const [[userIsLoading, storedUser], setStoredUser] = useStorageState('user');
@@ -70,7 +71,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
             }
           });
           const json = await response.json();
-          // setSuccess("Successfully logged in user");
           if (response.status === 500) {
             throw new Error("Server error");
           }
@@ -82,6 +82,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
+          // Perform registration logic here
           const response = await fetch(`${API_HOST}/auth/register`, {
             method: "POST",
             body: JSON.stringify(data),
@@ -101,6 +102,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         signOut: async () => {
+          // Perform sign-out logic here
           await fetch(`${API_HOST}/auth/logout`, {
             method: "GET",
             headers: {
@@ -112,6 +114,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(null);
         },
         getEmailCode: async (email: string, username: string) => {
+          // Perform email code generation logic here
           const response = await fetch(`${API_HOST}/auth/generate-email-verification-code`, {
             method: "POST",
             headers: {
@@ -124,6 +127,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }          
         },
         verifyEmailCode: async (email: string, code: string) => {
+          // Perform email code verification logic here
           const response = await fetch(`${API_HOST}/auth/verify-email-verification-code`, {
             method: "POST",
             headers: {
@@ -136,6 +140,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           } 
         },
         sendPasswordResetEmail: async (email: string) => {
+          // Perform password reset email sending logic here
           const response = await fetch(`${API_HOST}/auth/reset-password-email`, {
             method: "POST",
             headers: {
