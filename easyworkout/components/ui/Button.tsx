@@ -7,6 +7,7 @@ type ButtonProps = {
   disabled?: boolean;
 }
 
+// This is a generic custom button component that can be used throughout the app.
 export default function Button({text, onPress, disabled=false}: ButtonProps) {
   const colorScheme = useColorScheme();
 

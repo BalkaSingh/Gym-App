@@ -20,7 +20,9 @@ type EditWorkoutFormData = {
   isPublic: boolean;
 }
 
+// corresponds to /workouts/edit?workoutId
 export default function EditWorkout() {
+  // get the workoutId from the URL
   const { workout } = useLocalSearchParams();
   const { session } = useSession();
   const [selectedWorkout, setSelectedWorkout] = useState<Workout>();
@@ -51,6 +53,7 @@ export default function EditWorkout() {
     }, [])
   );
 
+  // TODO combine this with useFocusEffect above
   useEffect(() => {
     (async () => {
       try {
@@ -83,6 +86,7 @@ export default function EditWorkout() {
       isPublic: data.isPublic
     }
 
+    // if the user doesn't change the name or description, use the existing ones
     if (body.name === "") body.name = `${selectedWorkout?.name}`;
     if (body.description === "") body.description = `${selectedWorkout?.description}`;
 

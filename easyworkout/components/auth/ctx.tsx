@@ -1,15 +1,15 @@
 // from https://docs.expo.dev/router/reference/authentication/
 import { useContext, createContext, type PropsWithChildren, useMemo, useCallback } from 'react';
-import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
+import { useStorageState } from '@/hooks/useStorageState';
 import { API_HOST } from '@/api.config';
 import { User } from '@/types/Types';
-import { set } from 'react-hook-form';
 
 type LoginFormData = {
   username: string;
   password: string;
 }
 
+// This is the context that will be used to provide the authentication data to the app
 type AuthContextData = {
   signIn: (data: LoginFormData) => Promise<void>;
   register: (data: LoginFormData) => Promise<void>;
@@ -25,7 +25,6 @@ type AuthContextData = {
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
-
 // This hook can be used to access the user info.
 export function useSession() {
   const value = useContext(AuthContext);
@@ -38,6 +37,7 @@ export function useSession() {
   return value;
 }
 
+// This will be used to wrap the app and provide the authentication data to the app
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState('session');
   const [[userIsLoading, storedUser], setStoredUser] = useStorageState('user');
@@ -70,7 +70,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
             }
           });
           const json = await response.json();
-          // setSuccess("Successfully logged in user");
           if (response.status === 500) {
             throw new Error("Server error");
           }

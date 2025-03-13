@@ -19,11 +19,13 @@ type ExerciseTitleSearchData = {
   exerciseTitle: string;
 }
 
+// set up the options for the dropdown menus
 const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp) => { return { label: bp, value: bp } });
 const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e) => { return { label: e, value: e } });
 const levelsOptions: DropDownItem[] = Filters.levelList.map((l) => { return { label: l, value: l } });
 const typesOptions: DropDownItem[] = Filters.typeList.map((t) => { return { label: t, value: t } });
 
+// screen that displays all available exercises
 export default function Exercises() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -32,9 +34,11 @@ export default function Exercises() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
   const [equipment, setEquipment] = useState<string>("");
+  // used to show the button to add the exercise to the workout if the user is logged in
   const [showAddToWorkoutModal, setShowAddToWorkoutModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
 
+  // used to keep track of the current page when loading more exercises
   let page = useRef(1);
 
   const { 
@@ -68,6 +72,8 @@ export default function Exercises() {
     })();
   }, []);
 
+  // function to open the youtube app or website, depending on the user's device
+  // if the app is installed, it will open the app, otherwise it will open the website
   const openYoutube = async (query: string) => {
     const encodedQuery = encodeURIComponent(query);
     const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
@@ -81,9 +87,11 @@ export default function Exercises() {
     }
   }
 
+  // when the user clicks the search button, this function will be called
   const onSearch = async (data: ExerciseTitleSearchData) => {
     setError("");
 
+    // reset the page to 1 when the user searches for a new exercise
     page.current = 1;
     try {
       setLoading(true);
@@ -105,6 +113,7 @@ export default function Exercises() {
   const loadMore = async (data: ExerciseTitleSearchData) => {
     setError("");
 
+    // when you load more exercises, increment the page by 1
     page.current = page.current + 1;
     try {
       setLoading(true);
@@ -180,14 +189,8 @@ export default function Exercises() {
             {
               exercises.map((exercise) => {
                 return <SingleExercise
-                  id={exercise._id}
+                  exercise={exercise}
                   key={exercise._id}
-                  title={exercise.title}
-                  description={exercise.description}
-                  type={exercise.type}
-                  bodyPart={exercise.bodyPart}
-                  equipment={exercise.equipment}
-                  level={exercise.level}
                   onClick={openYoutube}
                   onPlusSignClick={() => {
                     setSelectedExercise(exercise);

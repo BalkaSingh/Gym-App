@@ -3,7 +3,7 @@ import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
-import { Exercise, User } from "@/types/Types";
+import { Workout } from "@/types/Types";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
@@ -11,22 +11,11 @@ import MenuButton from "./MenuButton";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 
 type SingleWorkoutProps = {
-  workout: {
-    _id: string;
-    name: string;
-    user: User;
-    description?: string;
-    exercises: {
-      exercise: Exercise;
-      sets: number;
-      reps: number;
-      weight?: number;
-    }[];
-    favoritesCount: number;
-  },
+  workout: Workout;
   showViewProfile?: boolean
 };
 
+// This is a generic custom workout card component that can be used throughout the app.
 export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
   const [liked, setLiked] = useState(false); 
@@ -74,7 +63,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
       </View>
 
       <View style={style.topRow}>
-        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/otherProfile/anotherUserProfile?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
+        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/profiles?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
         <View style={style.likeContainer}>
           <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
           {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
