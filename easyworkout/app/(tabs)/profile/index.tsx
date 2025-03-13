@@ -34,7 +34,7 @@ export default function ProfileScreen() {
       }
       const fetchFavoriteWorkouts = async () => {
         try {
-          const response = await fetch(`${API_HOST}/user/favorites`, {
+          const response = await fetch(`${API_HOST}/api/user/favorites`, {
             headers: {
               Authorization: `Bearer ${session}`,
             },
