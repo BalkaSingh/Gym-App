@@ -6,6 +6,7 @@ type LoadingProps = {
   color: string;
 }
 
+// This is a generic custom loading component that can be used throughout the app.
 export default function Loading({size, color}: LoadingProps) {
   return (
     <SafeAreaProvider style={style.loading}>

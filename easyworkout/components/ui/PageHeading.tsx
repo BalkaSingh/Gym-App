@@ -1,6 +1,7 @@
 import { Colors } from "@/constants/Colors";
 import { Text, StyleSheet, useColorScheme } from "react-native";
 
+// This is a generic custom heading component that can be used throughout the app.
 export default function PageHeading({ text }: { text: string }) {
   const colorScheme = useColorScheme();
 

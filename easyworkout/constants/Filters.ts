@@ -1,3 +1,4 @@
+// This file contains the constants for the filters used in the app.
 export const bodyPartList = [
     "Abdominals", "Adductors", "Abductors", "Biceps", "Calves", "Chest", "Forearms", "Glutes", "Hamstrings",
     "Lats", "Lower Back", "Middle Back", "Traps", "Neck", "Quadriceps", "Shoulders", "Triceps"

@@ -1,23 +1,21 @@
-import PageHeading from "@/components/ui/PageHeading";
 import { StyleSheet, View, Text, useColorScheme } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
-import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
-import { navigate } from "expo-router/build/global-state/routing";
 import { Colors } from "@/constants/Colors";
-import { useCallback, useEffect, useState} from "react";
+import { useCallback, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
+// corresponds to the /profile route
 export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const { session, isLoading, signOut, user } = useSession();
@@ -26,7 +24,7 @@ export default function ProfileScreen() {
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
-  // Fetch favorite workouts when the session is valid
+  // Fetch favorite workouts when the session is valid and page is focused
   useFocusEffect(
     useCallback(()=>{
       if (!session) {
@@ -45,6 +43,7 @@ export default function ProfileScreen() {
           }
   
           const data = await response.json();
+          // the response is an array of workouts sotred in the data property
           setFavoriteWorkouts(data.data); 
         } catch (err) {
           setError((err as Error).message);

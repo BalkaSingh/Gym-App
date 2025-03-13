@@ -7,6 +7,7 @@ type ContainerProps = {
   children: ReactNode
 }
 
+// This is a generic custom container component that can be used throughout the app.
 export default function Container({children}: ContainerProps) {
   const colorScheme = useColorScheme();
 
