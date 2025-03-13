@@ -21,9 +21,11 @@ type WorkoutSearchData = {
   workoutName: string;
 };
 
+// set up the options for the dropdown menus
 const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp) => ({ label: bp, value: bp }));
 const typesOptions: DropDownItem[] = Filters.typeList.map((t) => ({ label: t, value: t }));
 
+// corresponds to the / route
 export default function HomeScreen() {
   const { session } = useSession();
   const [loading, setLoading] = useState<boolean>(false);
@@ -32,6 +34,7 @@ export default function HomeScreen() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
 
+  // used to keep track of the current page when loading more exercises
   let page = useRef(1);
 
   const { 
@@ -43,11 +46,13 @@ export default function HomeScreen() {
     },
   });
 
+  // will be called whenever the page is focused
   useFocusEffect(
     useCallback(()=>{
       (async()=> {
         setLoading(true);
       try {
+        // we want to display the workouts that have the most favourites
         const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
           headers: {
             Authorization: `Bearer ${session}`,
