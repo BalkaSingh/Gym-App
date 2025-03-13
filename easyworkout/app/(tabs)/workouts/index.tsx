@@ -10,6 +10,7 @@ import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
 
+// corresponds to the /workouts route
 export default function WorkoutPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -50,9 +51,7 @@ export default function WorkoutPage() {
         }
       };
 
-      if (session) {
-        fetchWorkouts();
-      }
+      fetchWorkouts();
 
       // cleanup
       return () => {

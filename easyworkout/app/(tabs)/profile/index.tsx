@@ -18,6 +18,7 @@ import { Workout } from "@/types/Types";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
+// corresponds to the /profile route
 export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
   const { session, isLoading, signOut, user } = useSession();
@@ -26,7 +27,7 @@ export default function ProfileScreen() {
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
-  // Fetch favorite workouts when the session is valid
+  // Fetch favorite workouts when the session is valid and page is focused
   useFocusEffect(
     useCallback(()=>{
       if (!session) {
@@ -45,6 +46,7 @@ export default function ProfileScreen() {
           }
   
           const data = await response.json();
+          // the response is an array of workouts sotred in the data property
           setFavoriteWorkouts(data.data); 
         } catch (err) {
           setError((err as Error).message);
