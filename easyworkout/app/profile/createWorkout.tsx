@@ -20,6 +20,7 @@ type CreateWorkoutFormData = {
   isPublic: boolean;
 }
 
+// corresponds to /profile/createWorkout
 export default function CreateWorkoutScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -69,6 +70,7 @@ export default function CreateWorkoutScreen() {
       
       if (response.status === 201) {
         setSuccess("Workout created successfully");
+        // when the workout is created, redirect to the page for that workout
         router.replace(`/workouts/workout?id=${json._id}`);
       }
       else {
