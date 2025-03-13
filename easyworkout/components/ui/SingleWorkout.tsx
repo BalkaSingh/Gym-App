@@ -11,19 +11,6 @@ import MenuButton from "./MenuButton";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 
 type SingleWorkoutProps = {
-  // workout: {
-  //   _id: string;
-  //   name: string;
-  //   user: User;
-  //   description?: string;
-  //   exercises: {
-  //     exercise: Exercise;
-  //     sets: number;
-  //     reps: number;
-  //     weight?: number;
-  //   }[];
-  //   favoritesCount: number;
-  // },
   workout: Workout;
   showViewProfile?: boolean
 };
