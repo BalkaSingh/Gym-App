@@ -3,7 +3,7 @@ import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./HeartButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
-import { Exercise, User } from "@/types/Types";
+import { Exercise, User, Workout } from "@/types/Types";
 import {useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
@@ -11,19 +11,20 @@ import MenuButton from "./MenuButton";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 
 type SingleWorkoutProps = {
-  workout: {
-    _id: string;
-    name: string;
-    user: User;
-    description?: string;
-    exercises: {
-      exercise: Exercise;
-      sets: number;
-      reps: number;
-      weight?: number;
-    }[];
-    favoritesCount: number;
-  },
+  // workout: {
+  //   _id: string;
+  //   name: string;
+  //   user: User;
+  //   description?: string;
+  //   exercises: {
+  //     exercise: Exercise;
+  //     sets: number;
+  //     reps: number;
+  //     weight?: number;
+  //   }[];
+  //   favoritesCount: number;
+  // },
+  workout: Workout;
   showViewProfile?: boolean
 };
 

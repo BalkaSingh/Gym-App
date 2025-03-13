@@ -97,13 +97,8 @@ export default function WorkoutScreen() {
       {workout.exercises.map(({ exercise, sets, reps, weight }, index) => (
         <View key={exercise._id} style={style.exerciseContainer}>
           <SingleExercise
-            id={exercise._id}
-            title={`${++index} - ${exercise.title}`}
-            description={exercise.description}
-            type={exercise.type}
-            bodyPart={exercise.bodyPart}
-            equipment={exercise.equipment}
-            level={exercise.level}
+            // add the index to the title using spread operator
+            exercise={{ ...exercise, title: `${index + 1} - ${exercise.title}` }}
             sets={sets}
             reps={reps}
             weight={weight}
