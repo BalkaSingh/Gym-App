@@ -14,6 +14,7 @@ import SingleExercise from "@/components/ui/SingleExercise";
 import exercises from "../(tabs)/exercises";
 import { Colors } from "@/constants/Colors";
 
+// open youtube app if installed, otherwise open the web version
 const openYoutube = async (query: string) => {
   const encodedQuery = encodeURIComponent(query);
   const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
@@ -27,12 +28,15 @@ const openYoutube = async (query: string) => {
   }
 };
 
+// corresponds to the route /workouts/workout?id
 export default function WorkoutScreen() {
+  // get the workout ID from the URL
   const { id } = useLocalSearchParams();
   const { session } = useSession();
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
+  // used to show the the add to workout plus sign only when the user is logged in 
   const [modalIsVisible, setModalIsVisible] = useState<boolean>(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
 
@@ -43,6 +47,7 @@ export default function WorkoutScreen() {
     const fetchWorkouts = async () => {
       try {
         // Fetch all workouts for the user
+        // The api endpoint handle what should be shown based on the user and if the user is logged in or not
         const response = await fetch(`${API_HOST}/api/workouts/workout/${id}`, {
           headers: {
             Authorization: `Bearer ${session}`,
