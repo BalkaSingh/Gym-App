@@ -68,6 +68,8 @@ export default function ProfileScreen() {
       return <Redirect href="/login" />;
   }
 
+  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
   // Combination of onSubmit and openGallery function from POC
   const onProfilePicSubmit: SubmitHandler<any> = async (data): Promise<void> => {
     setError("");
@@ -85,6 +87,12 @@ export default function ProfileScreen() {
 
     // the image is stored in the first asset as it could theoretically be multiple
     let img = result.assets[0];
+
+    // Restrict file size
+    if (img.fileSize && img.fileSize >= MAX_FILE_SIZE) {
+      setError("File size must be 5MB or less !");
+      return;
+    }
     
     try {
       setLoading(true);
