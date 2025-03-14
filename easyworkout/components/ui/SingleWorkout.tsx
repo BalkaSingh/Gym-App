@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, useColorScheme } from "react-native";
 import { Link, router, useRouter } from "expo-router";
-import LikeButton from "./HeartButton";
+import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
 import { Workout } from "@/types/Types";
@@ -18,11 +18,11 @@ type SingleWorkoutProps = {
 // This is a generic custom workout card component that can be used throughout the app.
 export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
-  const [liked, setLiked] = useState(false); 
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
-  const { session } = useSession();
+  const { session, user, updateUser } = useSession();
+  const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false);
   const colorScheme = useColorScheme();
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
@@ -46,6 +46,22 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         const updatedWorkout = await response.json();
         setLiked(!liked);
         setLikeCount(updatedWorkout.workout.favoritesCount);
+        // if the workout is not already in the user's favorites, add it to the list
+        if (!user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id)) {
+          updateUser({
+            ...user,
+            // grab the existing user favorites and if its undefined then set it to an empty list with the new liked workout
+            favoriteWorkouts: [...(user?.favoriteWorkouts ?? []), updatedWorkout.workout]
+          });
+        }
+        // if the workout is already in the user's favorites, remove it from the list 
+        else {
+          updateUser({
+            ...user,
+            // filter through the favorite workout and keep every workout except for the favorite one since its no longer liked
+            favoriteWorkouts: user?.favoriteWorkouts.filter((favWorkout) => favWorkout._id !== workout._id)
+          });
+        }
       } else {
         const errorData = await response.json();
         setError(errorData.message || "Failed to update favorite");
