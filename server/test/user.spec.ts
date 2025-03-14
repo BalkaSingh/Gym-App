@@ -4,6 +4,7 @@ import sinon from "sinon";
 import {app} from "../index";
 import User from "../models/user";
 import { containerClient } from "../index";
+import { describe, it, afterEach } from "mocha";
 import bcrypt from "bcrypt";
 
 describe("User API", () => {
