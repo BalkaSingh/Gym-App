@@ -107,9 +107,8 @@ export default function EditWorkout() {
         throw new Error("Could not update workout.");
       }
 
-      const data = await response.json();
+      await response.json();
       setSuccess("Successfully updated workout.");
-      console.log(data);
     } catch (error) {
       setError((error as Error).message)
     }
@@ -169,13 +168,16 @@ export default function EditWorkout() {
 function Exercise({ id, exercise, workout }: any) {
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
+  const { session } = useSession();
   const colorScheme = useColorScheme();
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const { 
     control,
-    formState: { errors }
+    handleSubmit,
+    formState: { errors },
+    reset
   } = useForm<EditExercisesFormData>({
     defaultValues: {
       sets: exercise.sets,
@@ -184,11 +186,41 @@ function Exercise({ id, exercise, workout }: any) {
     },
   });
 
-  const updateExercise = () => {
+  const updateExercise = async (data: EditExercisesFormData) => {
     setSuccess("");
     setError("");
 
-    setSuccess("Successfully updated exercise.");
+    const newExercises = [...workout.exercises];
+    newExercises[id].sets = data.sets;
+    newExercises[id].reps = data.reps;
+    newExercises[id].weight = data.weight;
+
+    const body = {
+      name: workout.name,
+      description: workout.description,
+      exercises: newExercises,
+      isPublic: workout.isPublic
+    }
+
+    try {
+      const response = await fetch(`${API_HOST}/api/workouts/${workout._id}`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+        headers: {
+          "Content-type": "application/json",
+          "Authorization": `Bearer ${session}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not update exercise.");
+      }
+
+      await response.json();
+      setSuccess("Successfully updated exercise.");
+    } catch (error) {
+      setError((error as Error).message)
+    }
   }
   
   return (
@@ -220,7 +252,7 @@ function Exercise({ id, exercise, workout }: any) {
           isNumberInput={true}
         />
       </View>
-      <ReverseButton text="Update Exercise" onPress={updateExercise} />
+      <ReverseButton text="Update Exercise" onPress={handleSubmit(updateExercise)} />
 
       { !!success && <SuccessMessage message={success} /> }
       { !!error && <ErrorMessage message={error} /> }
