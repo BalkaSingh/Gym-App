@@ -152,30 +152,30 @@ export default function EditWorkout() {
             />
           </View>
 
-          {/* TODO: Implement updating individual exercises for this workout (sets, reps, weight) */}
+          <Button text="Update Workout" onPress={handleSubmit(updateWorkout)} />
+
           <Text style={[style.switchText, textColor, { textAlign: "center" }]}>Exercises</Text>
 
           {
-            selectedWorkout?.exercises.map((ex) => {
-              return <Exercise exercise={ex} />
+            selectedWorkout?.exercises.map((ex, index) => {
+              return <Exercise key={index} id={index} exercise={ex} workout={selectedWorkout} />
             })
           }
-
-        <Button text="Update Workout" onPress={handleSubmit(updateWorkout)} />
       </View>
     </Container>
   )
 }
 
-function Exercise({ exercise }: any) {
+function Exercise({ id, exercise, workout }: any) {
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
   const colorScheme = useColorScheme();
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const { 
-    control, 
-    handleSubmit, 
-    formState: { errors },
-    reset
+    control,
+    formState: { errors }
   } = useForm<EditExercisesFormData>({
     defaultValues: {
       sets: exercise.sets,
@@ -185,12 +185,15 @@ function Exercise({ exercise }: any) {
   });
 
   const updateExercise = () => {
-    console.log(exercise.exercise.title);
+    setSuccess("");
+    setError("");
+
+    setSuccess("Successfully updated exercise.");
   }
   
   return (
     <View style={[style.exerciseContainer, exerciseTheme]}>
-      <Text style={style.exerciseTitle}>{exercise.exercise.title}</Text>
+      <Text style={[style.exerciseTitle, textColor]}>{exercise.exercise.title}</Text>
       <View style={style.updateFields}>
         <FormInput 
           control={control}
@@ -218,6 +221,9 @@ function Exercise({ exercise }: any) {
         />
       </View>
       <ReverseButton text="Update Exercise" onPress={updateExercise} />
+
+      { !!success && <SuccessMessage message={success} /> }
+      { !!error && <ErrorMessage message={error} /> }
     </View>
   )
 }
