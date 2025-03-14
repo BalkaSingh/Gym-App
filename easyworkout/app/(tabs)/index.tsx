@@ -1,6 +1,6 @@
 import PageHeading from "@/components/ui/PageHeading";
 import { StyleSheet, View } from "react-native";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
 import { useForm } from "react-hook-form";
@@ -43,34 +43,64 @@ export default function HomeScreen() {
     },
   });
 
+  useEffect(() => {
+    (async()=> {
+      setLoading(true);
+        try {
+          const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
+            headers: {
+              Authorization: `Bearer ${session}`,
+            },
+          });
+      
+          if (!response.ok) {
+            throw new Error("You have no personal workouts.");
+          }
+      
+          const data = await response.json();
+          setWorkouts(data);
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setLoading(false);
+        }
+      })();
+  }, [session]);
+
+  /*
   // will be called whenever the page is focused
   useFocusEffect(
-    useCallback(()=>{
-      (async()=> {
-        setLoading(true);
-      try {
-        // we want to display the workouts that have the most favourites
-        const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
-          headers: {
-            Authorization: `Bearer ${session}`,
-          },
-        });
-    
-        if (!response.ok) {
-          throw new Error("You have no personal workouts.");
-        }
-    
-        const data = await response.json();
-        setWorkouts(data);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        setLoading(false);
+    useCallback(() => {
+      if (workouts) {
+        return;
       }
-      })();
-    }, [session])
-  );
+      else {
 
+        (async()=> {
+          setLoading(true);
+          try {
+            const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
+              headers: {
+                Authorization: `Bearer ${session}`,
+              },
+            });
+      
+            if (!response.ok) {
+              throw new Error("You have no personal workouts.");
+            }
+      
+            const data = await response.json();
+            setWorkouts(data);
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setLoading(false);
+          }
+        })();
+      }
+    }, [session, workouts])
+  );
+*/
   const onSearch = async (data: WorkoutSearchData) => {
     setLoading(true);
     try {
