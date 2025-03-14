@@ -65,12 +65,14 @@ describe("POST /api/auth/register", () => {
 describe("POST /api/auth/signin", () => {
   it("Should return 400 cause user not found", async () => {
     sinon.stub(User, "findOne").returns({
-      select: sinon.stub().returns(Promise.resolve(undefined))
+      select: sinon.stub().returns({
+        populate: sinon.stub().returns(null)
+      })
     } as any);
     const response = await supertest(app).post("/api/auth/signin").send({
       username: "no-exist",
       password: "password",
-      email: "email"
+      email: "email",
     });
     expect(response.status).to.eq(400);
     expect(response.body.message).to.eq("Invalid username or password");
@@ -85,7 +87,9 @@ describe("POST /api/auth/signin", () => {
     };
     sinon.stub(bcrypt, "compare").resolves(false);
     sinon.stub(User, "findOne").returns({
-      select: sinon.stub().returns(Promise.resolve(user))
+      select: sinon.stub().returns({
+        populate: sinon.stub().returns(user)
+      })
     } as any);
     const response = await supertest(app).post("/api/auth/signin").send({
       username: "exists",
@@ -117,7 +121,9 @@ describe("POST /api/auth/signin", () => {
     sinon.stub(jwt, "sign").resolves("token");
     sinon.stub(bcrypt, "compare").resolves(true);
     sinon.stub(User, "findOne").returns({
-      select: sinon.stub().resolves(user)
+      select: sinon.stub().returns({
+        populate: sinon.stub().returns(user)
+      })
     } as any);
     const response = await supertest(app).post("/api/auth/signin").send({
       username: "username",
