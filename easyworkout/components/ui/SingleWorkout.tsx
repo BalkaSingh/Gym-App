@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, useColorScheme } from "react-native";
 import { Link, router, useRouter } from "expo-router";
-import LikeButton from "./HeartButton";
+import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
 import { Workout } from "@/types/Types";
