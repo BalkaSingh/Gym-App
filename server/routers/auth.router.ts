@@ -125,7 +125,7 @@ router.post('/register', async (req, res, next) => {
 router.post('/signin', async (req, res, next) => {
   try {
     const { username, password } = req.body;
-    const user = await User.findOne({ username }).select('+password');
+    const user = await User.findOne({ username }).select('+password').populate('favoriteWorkouts');
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new AppError("Invalid username or password", 400);
     }
