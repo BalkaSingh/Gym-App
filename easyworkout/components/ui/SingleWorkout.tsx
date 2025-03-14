@@ -22,7 +22,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
   const { session, user, updateUser } = useSession();
-  const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id));
+  const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false);
   const colorScheme = useColorScheme();
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
@@ -46,6 +46,22 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         const updatedWorkout = await response.json();
         setLiked(!liked);
         setLikeCount(updatedWorkout.workout.favoritesCount);
+        // if the workout is not already in the user's favorites, add it to the list
+        if (!user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id)) {
+          updateUser({
+            ...user,
+            // grab the existing user favorites and if its undefined then set it to an empty list with the new liked workout
+            favoriteWorkouts: [...(user?.favoriteWorkouts ?? []), updatedWorkout.workout]
+          });
+        }
+        // if the workout is already in the user's favorites, remove it from the list 
+        else {
+          updateUser({
+            ...user,
+            // filter through the favorite workout and keep every workout except for the favorite one since its no longer liked
+            favoriteWorkouts: user?.favoriteWorkouts.filter((favWorkout) => favWorkout._id !== workout._id)
+          });
+        }
       } else {
         const errorData = await response.json();
         setError(errorData.message || "Failed to update favorite");
