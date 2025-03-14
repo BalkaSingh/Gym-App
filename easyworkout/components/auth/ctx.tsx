@@ -62,7 +62,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       value={{
         signIn: async (data: LoginFormData) => {
           // Perform sign-in logic here
-          const response = await fetch(`${API_HOST}/auth/signin`, {
+          const response = await fetch(`${API_HOST}/api/auth/signin`, {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -81,8 +81,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
-          // Perform registration logic here
-          const response = await fetch(`${API_HOST}/auth/register`, {
+          const response = await fetch(`${API_HOST}/api/auth/register`, {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -101,8 +100,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         signOut: async () => {
-          // Perform sign-out logic here
-          await fetch(`${API_HOST}/auth/logout`, {
+          await fetch(`${API_HOST}/api/auth/logout`, {
             method: "GET",
             headers: {
               "Content-type": "application/json"
@@ -113,8 +111,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(null);
         },
         getEmailCode: async (email: string, username: string) => {
-          // Perform email code generation logic here
-          const response = await fetch(`${API_HOST}/auth/generate-email-verification-code`, {
+          const response = await fetch(`${API_HOST}/api/auth/generate-email-verification-code`, {
             method: "POST",
             headers: {
               "Content-type": "application/json"
@@ -126,8 +123,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }          
         },
         verifyEmailCode: async (email: string, code: string) => {
-          // Perform email code verification logic here
-          const response = await fetch(`${API_HOST}/auth/verify-email-verification-code`, {
+          const response = await fetch(`${API_HOST}/api/auth/verify-email-verification-code`, {
             method: "POST",
             headers: {
               "Content-type": "application/json"
@@ -139,8 +135,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           } 
         },
         sendPasswordResetEmail: async (email: string) => {
-          // Perform password reset email sending logic here
-          const response = await fetch(`${API_HOST}/auth/reset-password-email`, {
+          const response = await fetch(`${API_HOST}/api/auth/reset-password-email`, {
             method: "POST",
             headers: {
               "Content-type": "application/json"

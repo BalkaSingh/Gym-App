@@ -104,7 +104,7 @@ export default function ProfileScreen() {
         name: img?.fileName || "upload.jpg",
         type: img?.mimeType || "image/jpeg"
       } as any);
-      const response = await fetch(`${API_HOST}/user/upload`, {
+      const response = await fetch(`${API_HOST}/api/user/upload`, {
         method: "PUT",
         body: formData
       });
@@ -142,7 +142,7 @@ export default function ProfileScreen() {
       newPassword: data.newPassword
     };
     try {
-      const response = await fetch(`${API_HOST}/user/password`, {
+      const response = await fetch(`${API_HOST}/api/user/password`, {
         method: "PUT",
         body: JSON.stringify(params),
         headers: {
