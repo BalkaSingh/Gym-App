@@ -18,11 +18,14 @@ type SingleWorkoutProps = {
 // This is a generic custom workout card component that can be used throughout the app.
 export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
   const router = useRouter();
-  const [liked, setLiked] = useState(false); 
+  //const [liked, setLiked] = useState(false); 
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
-  const { session } = useSession();
+  const { session, user, updateUser } = useSession();
+  console.log("favoriteWorkouts", user?.favoriteWorkouts);
+  const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false);
+  console.log("liked", liked);
   const colorScheme = useColorScheme();
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;

@@ -134,7 +134,6 @@ export default function HomeScreen() {
             <SingleWorkout key={workout._id} workout={workout} />
           ))}
         </View>
-
       </View>
     </Container>
   );

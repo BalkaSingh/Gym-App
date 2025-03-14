@@ -112,7 +112,8 @@ router.post('/register', async (req, res, next) => {
           user: {
             id: user._id,
             username: user.username,
-            profilePic: user.imageUrl
+            profilePic: user.imageUrl,
+            favoriteWorkouts: user.favoriteWorkouts,
           }
         }
       });
@@ -147,6 +148,7 @@ router.post('/signin', async (req, res, next) => {
           id: user._id,
           username: user.username,
           profilePic: user.imageUrl,
+          favoriteWorkouts: user.favoriteWorkouts,
         }
       }
     });
