@@ -23,9 +23,12 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
   const { session, user, updateUser } = useSession();
-  console.log("favoriteWorkouts", user?.favoriteWorkouts);
-  const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false);
-  console.log("liked", liked);
+  console.log("favoriteWorkouts", user?.favoriteWorkouts![0]);
+  console.log("workoutID", workout._id);
+  console.log("workouutName", workout.name);
+  // console.log("workout is in favorits", );
+  const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout === workout._id));
+  console.log("liked", user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id));
   const colorScheme = useColorScheme();
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
