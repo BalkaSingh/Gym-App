@@ -67,40 +67,6 @@ export default function HomeScreen() {
       })();
   }, [session]);
 
-  /*
-  // will be called whenever the page is focused
-  useFocusEffect(
-    useCallback(() => {
-      if (workouts) {
-        return;
-      }
-      else {
-
-        (async()=> {
-          setLoading(true);
-          try {
-            const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
-              headers: {
-                Authorization: `Bearer ${session}`,
-              },
-            });
-      
-            if (!response.ok) {
-              throw new Error("You have no personal workouts.");
-            }
-      
-            const data = await response.json();
-            setWorkouts(data);
-          } catch (err) {
-            setError((err as Error).message);
-          } finally {
-            setLoading(false);
-          }
-        })();
-      }
-    }, [session, workouts])
-  );
-*/
   const onSearch = async (data: WorkoutSearchData) => {
     setLoading(true);
     try {
