@@ -382,10 +382,8 @@ router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: 
 
         const user = await User.findById(userId);
         if (!user) throw new AppError("User not found", 404);
-
         const workout = await Workout.findById(workoutId);
         if (!workout) throw new AppError("Workout not found", 404);
-
         const isFavorited = user.favoriteWorkouts.includes(workoutId);
         if (isFavorited) {
             user.favoriteWorkouts = user.favoriteWorkouts.filter(id => id.toString() !== workoutId);

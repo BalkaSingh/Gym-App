@@ -49,9 +49,15 @@ export default function ProfileScreen() {
           setError((err as Error).message);
         }
       };
-  
-      fetchFavoriteWorkouts();
-    }, [session, setError, setFavoriteWorkouts])
+      // if the user has already fetched their favorite workouts use them
+      if (user?.favoriteWorkouts && user?.favoriteWorkouts.length > 0) {
+        setFavoriteWorkouts(user.favoriteWorkouts);
+      }
+      // otherwise fetch them from API
+      else {
+        fetchFavoriteWorkouts();
+      }
+    }, [session, setError, setFavoriteWorkouts, user])
   );
 
   if (isLoading) {

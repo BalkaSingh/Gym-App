@@ -31,7 +31,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 
   const handleLikePress = async () => {
     try {
-      const response = await fetch(`${API_HOST}/user/favorite`, {
+      const response = await fetch(`${API_HOST}/api/user/favorite`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -41,7 +41,6 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
           workoutId: workout._id,
         }),
       });
-      
       if (response.ok) {
         const updatedWorkout = await response.json();
         setLiked(!liked);
