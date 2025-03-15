@@ -10,6 +10,8 @@ import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import PageHeading from "@/components/ui/PageHeading";
 
+const PlaceholderImage = require('@/assets/images/react-logo.png');
+
 // corresponds to /profiles?userId
 export default function AnotherUserProfile() {
   // get the userId from the URL
@@ -48,7 +50,8 @@ export default function AnotherUserProfile() {
         !loading && error ? <ErrorMessage message={error} /> : (     
           <View style={style.profileInfo}>
             <Image 
-              source={pfp} 
+              // If the user has a profile picture, use it. If not, use the placeholder image
+              source={pfp ? { uri: pfp } : PlaceholderImage} 
               style={{ width: 120, height: 120, borderRadius: 100 }} 
               cachePolicy={'none'}
             />
