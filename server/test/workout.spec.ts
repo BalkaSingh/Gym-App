@@ -279,6 +279,7 @@ describe("Workouts api", () => {
   });
 
   it("Should create a new workout", async () => {
+    findOneWorkoutStub.resolves(undefined)
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
     createWorkoutStub.resolves(workoutMock);
