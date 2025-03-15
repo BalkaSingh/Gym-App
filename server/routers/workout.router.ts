@@ -654,9 +654,15 @@ router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => 
       throw new AppError("Name and exercises are required",400)  
     }
 
-    const possibleWorkout = await Workout.findOne({ name: name, user: userId });
+    const possibleWorkout = await Workout.findOne({ 
+      name: {
+        $regex: name,
+        $options: "i"
+      }, 
+      user: userId 
+    });
     if (possibleWorkout) {
-      throw new AppError(`You aready have a workout called ${name}` , 400);
+      throw new AppError(`You already have a workout called ${name}` , 400);
     }
 
     const newWorkout = new Workout({ name, description, exercises, user: userId, isPublic: isPublic });
