@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, useColorScheme, Alert } from "react-native";
 import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
@@ -106,6 +106,19 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
   };
 
   const handleDelete = async () => {
+    Alert.alert("Delete Workout", "Are you sure you want to delete this workout?", [
+      {
+        text: "Delete",
+        onPress: async () => await deleteWorkout()
+      },
+      {
+        text: "Cancel",
+        onPress: () => {}
+      }
+    ], { cancelable: true })
+  };
+
+  const deleteWorkout = async () => {
     try {
       const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
         method: "DELETE",
