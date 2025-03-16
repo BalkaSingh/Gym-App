@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, Linking, Modal, useColorScheme } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { Exercise, Workout } from "@/types/Types";
 import { useEffect, useState } from "react";
 import { API_HOST } from "@/api.config";
@@ -40,6 +40,7 @@ export default function WorkoutScreen() {
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
 
   useEffect(() => {
     const fetchWorkouts = async () => {
@@ -94,7 +95,7 @@ export default function WorkoutScreen() {
       </Modal>
 
       <PageHeading text={workout.name}/>
-      <Text>Created by: {workout.user.username}</Text>
+      <Link style={[style.user, textColor]} href={`/profiles?userId=${workout.user._id}`}>Made by <Text style={[nameColor]}>{workout.user.username}</Text></Link>
       <Text style={[style.desc, textColor]}>{workout.description}</Text>
 
       {workout.exercises.map(({ exercise, sets, reps, weight }, index) => (
@@ -126,6 +127,12 @@ const style = StyleSheet.create({
     color: "#333",
     textAlign: "center",
   },
+  user: {
+    fontSize: 16,
+    fontFamily: "Outfit",
+    textAlign: "center",
+    padding: 10
+  },
   desc: {
     margin: 10,
     fontFamily: 'Outfit'
@@ -143,6 +150,14 @@ const style = StyleSheet.create({
   },
   darkThemeText: {
     color: Colors.white
+  },
+  lightThemeName: {
+    color: Colors.light.tint,
+    fontWeight: "bold"
+  },
+  darkThemeName: {
+    color: Colors.dark.light,
+    fontWeight: "bold"
   },
   errorText: {
     fontSize: 18,
