@@ -578,7 +578,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
  * /api/workouts:
  *   post:
  *     summary: Create a new workout
- *     description: Creates a new workout with the provided details, including the workout name, description, exercises, and visibility. The workout is associated with the currently authenticated user.
+ *     description: Creates a new workout with the provided details, including the workout name, description, exercises, and visibility. The workout is associated with the currently authenticated user. Duplicate workout names are not allowed for the same user.
  *     tags:
  *       - Workouts
  *     security:
@@ -595,7 +595,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
  *             properties:
  *               name:
  *                 type: string
- *                 description: The name of the workout.
+ *                 description: The name of the workout. Must be unique for the user.
  *               description:
  *                 type: string
  *                 description: A description of the workout (optional).
@@ -615,7 +615,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
  *             schema:
  *               $ref: '#/components/schemas/Workout'
  *       400:
- *         description: Bad request. Missing name or exercises.
+ *         description: Bad request. Missing name, exercises, or duplicate workout name.
  *         content:
  *           application/json:
  *             schema:
@@ -623,7 +623,7 @@ router.get("/", async (req: AuthRequest, res: Response, next: NextFunction) => {
  *               properties:
  *                 message:
  *                   type: string
- *                   example: "Name and exercises are required"
+ *                   example: "Name and exercises are required or You already have a workout called [name]"
  *       401:
  *         description: User is not authorized (no authentication token provided or invalid token).
  *         content:
@@ -652,6 +652,17 @@ router.post("/", async (req: AuthRequest, res: Response, next: NextFunction) => 
 
     if (!name || !Array.isArray(exercises)) {
       throw new AppError("Name and exercises are required",400)  
+    }
+
+    const possibleWorkout = await Workout.findOne({ 
+      name: {
+        $regex: name,
+        $options: "i"
+      }, 
+      user: userId 
+    });
+    if (possibleWorkout) {
+      throw new AppError(`You already have a workout called ${name}` , 400);
     }
 
     const newWorkout = new Workout({ name, description, exercises, user: userId, isPublic: isPublic });
