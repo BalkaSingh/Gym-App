@@ -17,7 +17,7 @@ export default function MenuButton() {
 
 const style = StyleSheet.create({
   menu: {
-    width: "10%",
+    marginRight: 10,
     display: "flex",
     flexDirection: "row",
     justifyContent: "center"
