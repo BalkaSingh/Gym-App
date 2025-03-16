@@ -1,3 +1,4 @@
+// This file contains the common types used in the application.
 export type User = {
     _id: string;
     username: string;

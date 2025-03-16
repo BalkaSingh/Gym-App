@@ -1,15 +1,15 @@
 // from https://docs.expo.dev/router/reference/authentication/
 import { useContext, createContext, type PropsWithChildren, useMemo, useCallback } from 'react';
-import { setStorageItemAsync, useStorageState } from '@/hooks/useStorageState';
+import { useStorageState } from '@/hooks/useStorageState';
 import { API_HOST } from '@/api.config';
 import { User } from '@/types/Types';
-import { set } from 'react-hook-form';
 
 type LoginFormData = {
   username: string;
   password: string;
 }
 
+// This is the context that will be used to provide the authentication data to the app
 type AuthContextData = {
   signIn: (data: LoginFormData) => Promise<void>;
   register: (data: LoginFormData) => Promise<void>;
@@ -25,7 +25,6 @@ type AuthContextData = {
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
-
 // This hook can be used to access the user info.
 export function useSession() {
   const value = useContext(AuthContext);
@@ -38,6 +37,7 @@ export function useSession() {
   return value;
 }
 
+// This will be used to wrap the app and provide the authentication data to the app
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState('session');
   const [[userIsLoading, storedUser], setStoredUser] = useStorageState('user');
@@ -62,7 +62,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       value={{
         signIn: async (data: LoginFormData) => {
           // Perform sign-in logic here
-          const response = await fetch(`${API_HOST}/auth/signin`, {
+          const response = await fetch(`${API_HOST}/api/auth/signin`, {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -70,7 +70,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
             }
           });
           const json = await response.json();
-          // setSuccess("Successfully logged in user");
           if (response.status === 500) {
             throw new Error("Server error");
           }
@@ -82,7 +81,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         register: async (data: LoginFormData) => {
-          const response = await fetch(`${API_HOST}/auth/register`, {
+          const response = await fetch(`${API_HOST}/api/auth/register`, {
             method: "POST",
             body: JSON.stringify(data),
             headers: {
@@ -101,7 +100,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(json.token);
         },
         signOut: async () => {
-          await fetch(`${API_HOST}/auth/logout`, {
+          await fetch(`${API_HOST}/api/auth/logout`, {
             method: "GET",
             headers: {
               "Content-type": "application/json"
@@ -112,7 +111,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           setSession(null);
         },
         getEmailCode: async (email: string, username: string) => {
-          const response = await fetch(`${API_HOST}/auth/generate-email-verification-code`, {
+          const response = await fetch(`${API_HOST}/api/auth/generate-email-verification-code`, {
             method: "POST",
             headers: {
               "Content-type": "application/json"
@@ -124,7 +123,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }          
         },
         verifyEmailCode: async (email: string, code: string) => {
-          const response = await fetch(`${API_HOST}/auth/verify-email-verification-code`, {
+          const response = await fetch(`${API_HOST}/api/auth/verify-email-verification-code`, {
             method: "POST",
             headers: {
               "Content-type": "application/json"
@@ -136,7 +135,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           } 
         },
         sendPasswordResetEmail: async (email: string) => {
-          const response = await fetch(`${API_HOST}/auth/reset-password-email`, {
+          const response = await fetch(`${API_HOST}/api/auth/reset-password-email`, {
             method: "POST",
             headers: {
               "Content-type": "application/json"

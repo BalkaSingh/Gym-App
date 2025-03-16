@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { Text, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Container from "@/components/ui/Container";
 import { useEffect, useState } from "react";
 import ErrorMessage from "@/components/ui/ErrorMessage";
@@ -10,7 +10,11 @@ import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import PageHeading from "@/components/ui/PageHeading";
 
+const PlaceholderImage = require('@/assets/images/react-logo.png');
+
+// corresponds to /profiles?userId
 export default function AnotherUserProfile() {
+  // get the userId from the URL
   const { userId } = useLocalSearchParams(); 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -18,6 +22,7 @@ export default function AnotherUserProfile() {
   const [uname, setUname] = useState<string>("");
   const [workouts, setWorkouts] = useState<Workout[]>([]);
 
+  // fetch the user profile from the API
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -45,7 +50,8 @@ export default function AnotherUserProfile() {
         !loading && error ? <ErrorMessage message={error} /> : (     
           <View style={style.profileInfo}>
             <Image 
-              source={pfp} 
+              // If the user has a profile picture, use it. If not, use the placeholder image
+              source={pfp ? { uri: pfp } : PlaceholderImage} 
               style={{ width: 120, height: 120, borderRadius: 100 }} 
               cachePolicy={'none'}
             />

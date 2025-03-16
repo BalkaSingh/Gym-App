@@ -18,6 +18,8 @@ export default function TabLayout() {
     return <Loading size='small' color='white' />;
   }
 
+  // depending on the session, we can show different tabs
+  // href null is used to disable the tab so it won't be shown
   return (
     <Tabs
       screenOptions={{
@@ -63,7 +65,7 @@ export default function TabLayout() {
             key={"exercises"}
           />,
           <Tabs.Screen 
-            name="workoutPage" 
+            name="workouts/index" 
             options={{ 
               title: 'My Workouts',
               tabBarIcon: ({ color, focused }) => (
@@ -75,7 +77,7 @@ export default function TabLayout() {
               ),
               tabBarLabelStyle: { fontFamily: 'Outfit' },
             }}
-            key={"exercises"}
+            key={"workouts"}
           />,
           <Tabs.Screen
             name="profile/index"
@@ -100,22 +102,6 @@ export default function TabLayout() {
             }}
             key={"login"}
           />,
-          <Tabs.Screen
-            name="register"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key="passwordReset"
-          />
         ]
       ) : (
         [
@@ -172,27 +158,12 @@ export default function TabLayout() {
             }}
             key={"login"}
           />,
-          <Tabs.Screen
-            name="register"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key={"passwordReset"}
-          />,
           <Tabs.Screen 
-            name="workoutPage" 
+            name="workouts/index" 
             options={{
               href: null, 
             }}
-            key={"exercises"}
+            key={"workouts"}
           />,
         ]
       )}

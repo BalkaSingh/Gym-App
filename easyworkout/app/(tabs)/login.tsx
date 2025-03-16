@@ -55,6 +55,7 @@ export default function LoginScreen() {
     try {
       await signIn(data);
       setSuccess("Login successful");
+      // redirect to home page
       router.replace('/')
     } catch (error: any) {
       if (error as Error) {
