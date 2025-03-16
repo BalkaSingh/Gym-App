@@ -237,30 +237,39 @@ function Exercise({ id, exercise, workout }: any) {
     <View style={[style.exerciseContainer, exerciseTheme]}>
       <Text style={[style.exerciseTitle, textColor]}>{exercise.exercise.title}</Text>
       <View style={style.updateFields}>
-        <FormInput 
-          control={control}
-          rules={{ required: false }}
-          placeholder={"Sets"}
-          name="sets"
-          secureTextEntry={false}
-          isNumberInput={true}
-        />
-        <FormInput 
-          control={control}
-          rules={{ required: false }}
-          placeholder={"Reps"}
-          name="reps"
-          secureTextEntry={false}
-          isNumberInput={true}
-        />
-        <FormInput 
-          control={control}
-          rules={{ required: false }}
-          placeholder={"Weight"}
-          name="weight"
-          secureTextEntry={false}
-          isNumberInput={true}
-        />
+        <View style={style.input}>
+          <Text style={[textColor, { fontFamily: "Outfit" }]}>Sets:</Text>
+          <FormInput 
+            control={control}
+            rules={{ required: false }}
+            placeholder={"Sets"}
+            name="sets"
+            secureTextEntry={false}
+            isNumberInput={true}
+          />
+        </View>
+        <View style={style.input}>
+          <Text style={[textColor, { fontFamily: "Outfit" }]}>Reps:</Text>
+          <FormInput 
+            control={control}
+            rules={{ required: false }}
+            placeholder={"Reps"}
+            name="reps"
+            secureTextEntry={false}
+            isNumberInput={true}
+          />
+        </View>
+        <View style={style.input}>
+          <Text style={[textColor, { fontFamily: "Outfit" }]}>Weight:</Text>
+          <FormInput 
+            control={control}
+            rules={{ required: false }}
+            placeholder={"Weight"}
+            name="weight"
+            secureTextEntry={false}
+            isNumberInput={true}
+          />
+        </View>
       </View>
       <ReverseButton text="Update Exercise" onPress={handleSubmit(updateExercise)} />
 
@@ -310,6 +319,9 @@ const style = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     gap: 10
+  },
+  input: {
+    flex: 1
   },
   lightTheme: {
     backgroundColor: Colors.white,
