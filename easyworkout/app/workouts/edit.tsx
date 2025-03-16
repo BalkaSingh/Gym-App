@@ -44,9 +44,9 @@ export default function EditWorkout() {
     reset
   } = useForm<EditWorkoutFormData>({
     defaultValues: {
-      name: selectedWorkout?.name,
-      description: selectedWorkout?.description,
-      isPublic: selectedWorkout?.isPublic,
+      name: "",
+      description: "",
+      isPublic: true,
     },
   });
 
@@ -73,11 +73,18 @@ export default function EditWorkout() {
 
         const data = await response.json();
         setSelectedWorkout(data);
+
+        // Set the default values of the fields
+        reset({
+          name: data.name,
+          description: data.description,
+          isPublic: data.isPublic
+        })
       } catch (error) {
         setError((error as Error).message);
       }
     })();
-  }, [workout, session])
+  }, [workout, session, reset])
 
   const updateWorkout = async (data: EditWorkoutFormData) => {
     setError("");
@@ -134,7 +141,6 @@ export default function EditWorkout() {
             name="description"
             secureTextEntry={false}
           />
-          {/* This should be in its own component to avoid repetition with the create workout screen. */}
           <View style={style.switchContainer}>
             <Text style={[style.switchText, textColor]}>Public</Text>
             <Controller
