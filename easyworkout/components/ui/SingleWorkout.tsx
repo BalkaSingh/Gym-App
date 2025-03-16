@@ -74,7 +74,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        {session && <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />}
+        {user?.username === workout.user.username ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} /> : null}
       </View>
 
       <View style={style.topRow}>
