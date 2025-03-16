@@ -201,6 +201,10 @@ function Exercise({ id, exercise, workout }: any) {
     newExercises[id].reps = data.reps;
     newExercises[id].weight = data.weight;
 
+    if (!data.sets) newExercises[id].sets = 0;
+    if (!data.reps) newExercises[id].reps = 0;
+    if (!data.weight) newExercises[id].weight = 0;
+
     const body = {
       name: workout.name,
       description: workout.description,
