@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, useColorScheme, Alert } from "react-native";
 import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
@@ -74,7 +74,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
     <View style={[style.workoutItem, workoutTheme]}>
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        {session && <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} />}
+        {user?.username === workout.user.username ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} /> : null}
       </View>
 
       <View style={style.topRow}>
@@ -97,11 +97,28 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 }
 
 function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any }) {
+  const colorScheme = useColorScheme();
+  const menuTheme = colorScheme === "light" ? optionsLightTheme : optionsDarkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   const handleEdit = async () => {
     router.push(`/workouts/edit?workout=${workout._id}`);
   };
 
   const handleDelete = async () => {
+    Alert.alert("Delete Workout", "Are you sure you want to delete this workout?", [
+      {
+        text: "Delete",
+        onPress: async () => await deleteWorkout()
+      },
+      {
+        text: "Cancel",
+        onPress: () => {}
+      }
+    ], { cancelable: true })
+  };
+
+  const deleteWorkout = async () => {
     try {
       const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
         method: "DELETE",
@@ -124,12 +141,12 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
         <MenuButton />
       </MenuTrigger>
 
-      <MenuOptions>
+      <MenuOptions customStyles={menuTheme}>
         <MenuOption onSelect={handleEdit}>
-          <Text>Edit</Text>
+          <Text style={[textColor, style.optionsText]}>Edit</Text>
         </MenuOption>
         <MenuOption onSelect={handleDelete}>
-          <Text>Delete</Text>
+          <Text style={[textColor, style.optionsText, { color: "red" }]}>Delete</Text>
         </MenuOption>
       </MenuOptions>
     </Menu>
@@ -167,6 +184,9 @@ const style = StyleSheet.create({
     fontSize: 14,
     color: "#666",
     marginVertical: 5,
+  },
+  menuTheme: {
+    backgroundColor: Colors.black
   },
   lightTheme: {
     backgroundColor: Colors.white,
@@ -219,5 +239,24 @@ const style = StyleSheet.create({
   },
   authorUsername: {
     fontWeight: "bold",
+  },
+  optionsText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    margin: 5
+  }
+});
+
+const optionsLightTheme = StyleSheet.create({
+  optionsWrapper: style.lightTheme,
+  text: {
+    color: Colors.white
+  }
+});
+
+const optionsDarkTheme = StyleSheet.create({
+  optionsWrapper: style.darkTheme,
+  text: {
+    color: Colors.white
   }
 });
