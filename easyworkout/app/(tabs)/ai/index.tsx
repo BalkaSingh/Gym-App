@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TextInput } from "react-native";
-import Container from "../../components/ui/Container";
-import PageHeading from "../../components/ui/PageHeading";
-import Button from "../../components/ui/Button";
+import Container from "@/components/ui/Container";
+import PageHeading from "@/components/ui/PageHeading";
+import Button from "@/components/ui/Button";
 import { API_HOST } from "@/api.config";
 
 export default function AiWorkoutSuggestions() {
@@ -27,7 +27,7 @@ export default function AiWorkoutSuggestions() {
         body: JSON.stringify({
           goal: selectedGoal,
           difficulty: selectedDifficulty,
-          duration: duration || "30 minutes",
+          duration: duration.trim() || "30 minutes",
         }),
       });
 

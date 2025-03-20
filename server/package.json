@@ -16,6 +16,7 @@
   "description": "",
   "dependencies": {
     "@azure/storage-blob": "^12.26.0",
+    "@google/generative-ai": "^0.24.0",
     "@types/bcrypt": "^5.0.2",
     "@types/cookie-parser": "^1.4.8",
     "@types/jsonwebtoken": "^9.0.8",
@@ -29,7 +30,6 @@
     "mongoose": "^8.10.0",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.10.0",
-    "openai": "^4.88.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1"
   },

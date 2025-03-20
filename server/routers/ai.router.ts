@@ -1,14 +1,17 @@
 import express from "express";
-import OpenAI from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from "dotenv";
 
 dotenv.config();
 
 const router = express.Router();
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+const apiKey = process.env.GEMINI_API_KEY;
+if (!apiKey) {
+  throw new Error("GEMINI_API_KEY is not set in environment variables.");
+}
+const genAI = new GoogleGenerativeAI(apiKey);
+const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
 router.post("/ai-suggestions", async (req, res) => {
   const { goal, difficulty, duration } = req.body;
@@ -21,21 +24,13 @@ router.post("/ai-suggestions", async (req, res) => {
 
   Please respond with a clear, beginner-friendly workout plan in bullet points.
   `;
-
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4",
-      messages: [
-        { role: "system", content: "You are a fitness coach." },
-        { role: "user", content: prompt },
-      ],
-      max_tokens: 500,
-    });
-
-    const suggestion = completion.choices[0].message.content?.trim();
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const suggestion = await response.text().trim();
     res.json({ suggestion });
   } catch (error) {
-    console.error("Error calling OpenAI:", error);
+    console.error("Error calling Gemini API:", error);
     res.status(500).json({ error: "Could not get AI suggestion." });
   }
 });
