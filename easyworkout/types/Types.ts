@@ -2,7 +2,7 @@
 export type User = {
     _id: string;
     username: string;
-    profilePic?: string;
+    imageUrl?: string;
     email?: string;
     favoriteWorkouts?: Workout[];
 };

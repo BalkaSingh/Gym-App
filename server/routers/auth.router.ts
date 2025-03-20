@@ -405,7 +405,7 @@ router.post('/signin', async (req, res, next) => {
         user: {
           id: user._id,
           username: user.username,
-          profilePic: user.imageUrl,
+          imageUrl: user.imageUrl,
           favoriteWorkouts: user.favoriteWorkouts,
         }
       }
