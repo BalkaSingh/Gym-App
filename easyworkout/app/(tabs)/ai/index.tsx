@@ -1,7 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Button, ScrollView, ActivityIndicator } from "react-native";
+import { StyleSheet, Text, TextInput, View, ScrollView, ActivityIndicator } from "react-native";
+import PageHeading from "@/components/ui/PageHeading";
+import Container from "@/components/ui/Container";
 import DropDown, { DropDownItem } from "@/components/ui/DropDown";
+import Button from "@/components/ui/Button";
 import * as Filters from "@/constants/Filters";
+import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 
 const AiScreen = () => {
@@ -25,10 +29,22 @@ const AiScreen = () => {
     value: difficulty,
   }));
 
-  const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp: any) => ({ label: bp, value: bp }));
-  const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({ label: e, value: e }));
-  const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({ label: l, value: l }));
-  const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
+  const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp: any) => ({
+    label: bp,
+    value: bp,
+  }));
+  const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({
+    label: e,
+    value: e,
+  }));
+  const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({
+    label: l,
+    value: l,
+  }));
+  const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({
+    label: t,
+    value: t,
+  }));
 
   const handleGenerate = async () => {
     const requestData = {
@@ -60,42 +76,103 @@ const AiScreen = () => {
   };
 
   return (
-    <ScrollView className="flex-1 p-4">
-      <Text className="text-xl font-bold mb-4">AI Workout Generator</Text>
+    <Container>
+      <ScrollView>
+        <PageHeading text="EasyWorkout AI"/>
 
-      <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
-      <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
+        <Text style={styles.sectionTitle}>AI Workout Generator</Text>
 
-      <Text className="mt-4 mb-2 text-base">Duration (e.g., 30 minutes):</Text>
-      <TextInput
-        className="border rounded p-2 mb-4"
-        placeholder="Enter duration"
-        value={duration}
-        onChangeText={setDuration}
-      />
+        <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
+        <DropDown
+          dropDownLabel="Select Difficulty"
+          value={selectedDifficulty}
+          setValue={setSelectedDifficulty}
+          options={difficultyOptions}
+        />
 
-      <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
-      <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
-      <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
-      <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
+        <Text style={styles.label}>Duration (e.g., 30 minutes):</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter duration"
+          value={duration}
+          onChangeText={setDuration}
+        />
 
-      <Button title="Generate Workout" onPress={handleGenerate} />
+        <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
+        <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
+        <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
+        <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
 
-      {loading && (
-        <View className="mt-6 items-center">
-          <ActivityIndicator size="large" color="#0000ff" />
-          <Text>Generating workout...</Text>
+        <View style={styles.buttonContainer}>
+          <Button onPress={handleGenerate} text="Generate Workout"/>
         </View>
-      )}
 
-      {generatedWorkout && !loading && (
-        <View className="mt-6">
-          <Text className="text-xl font-bold mb-2">Generated Workout:</Text>
-          <Text>{generatedWorkout}</Text>
-        </View>
-      )}
-    </ScrollView>
+        {loading && (
+          <View style={styles.loadingContainer}>
+            <Loading size="large" color="#0000ff" />
+            <Text style={{ marginTop: 10 }}>Generating workout...</Text>
+          </View>
+        )}
+
+
+        {generatedWorkout && !loading && (
+          <View style={styles.generatedContainer}>
+            <Text style={styles.generatedTitle}>Generated Workout:</Text>
+            <View style={styles.generatedBox}>
+              <Text style={styles.generatedText}>{generatedWorkout}</Text>
+            </View>
+          </View>
+        )}
+      </ScrollView>
+    </Container>
   );
 };
+
+const styles = StyleSheet.create({
+  sectionTitle: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 16,
+    color: "#333",
+  },
+  label: {
+    marginTop: 16,
+    marginBottom: 8,
+    fontSize: 16,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    padding: 10,
+    backgroundColor: "#fff",
+  },
+  buttonContainer: {
+    marginVertical: 20,
+  },
+  loadingContainer: {
+    marginTop: 30,
+    alignItems: "center",
+  },
+  generatedContainer: {
+    marginTop: 30,
+  },
+  generatedTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  generatedBox: {
+    backgroundColor: "#fff",
+    padding: 15,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#ccc",
+  },
+  generatedText: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+});
 
 export default AiScreen;
