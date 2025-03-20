@@ -27,7 +27,7 @@ export default function AiWorkoutSuggestions() {
         body: JSON.stringify({
           goal: selectedGoal,
           difficulty: selectedDifficulty,
-          duration: duration || "30 minutes", // default if empty
+          duration: duration || "30 minutes",
         }),
       });
 
