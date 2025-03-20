@@ -115,7 +115,7 @@ export default function ProfileScreen() {
       // update the user in the session's profile pic to avoid an extra fetch
       // cheecky little optimization hihi
       updateUser({
-        profilePic: img.uri,
+        imageUrl: img.uri,
       });
       setSuccess("Successfully uploaded name and profile");
     } catch (e: any) {
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
                   {/* if no profile pic then use the default */}
                   <TouchableOpacity onPress={handleSubmitProfilePic(onProfilePicSubmit)}>
                     <Image 
-                      source={user?.profilePic ? { uri: user.profilePic } : PlaceholderImage} 
+                      source={user?.imageUrl ? { uri: user.imageUrl } : PlaceholderImage} 
                       style={{ width: 120, height: 120, borderRadius: 100 }} 
                       cachePolicy={'none'}
                     />
