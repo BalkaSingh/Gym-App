@@ -67,7 +67,7 @@ export default function HomeScreen() {
       })();
   }, [session]);
 
-  const onSearch = async (data: WorkoutSearchData) => {
+  const onSearch = useCallback(async (data: WorkoutSearchData) => {
     setLoading(true);
     try {
       const response = await fetch(
@@ -90,7 +90,16 @@ export default function HomeScreen() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [bodyPart, session, type]);
+
+  // get the latest updates for the previous search params
+  // We need this cause updates somewhere else did not reflect immedietly 
+  // in the homepage
+  useFocusEffect(
+    useCallback(() => {
+      handleSubmit(onSearch)();
+    }, [handleSubmit, onSearch])
+  )
 
   if (loading) {
     return <Loading size="large" color="#000000" />;
