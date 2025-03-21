@@ -1,5 +1,5 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
@@ -12,7 +12,6 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
-import { useFocusEffect } from "expo-router";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -30,7 +29,6 @@ export default function HomeScreen() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
-  const hasSearchedBefore = useRef<boolean>(false);
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
@@ -68,11 +66,21 @@ export default function HomeScreen() {
       })();
   }, [session]);
 
-  const onSearch = useCallback(async (data: WorkoutSearchData) => {
+  const onSearch = async (data: WorkoutSearchData) => {
+    page.current = 1;
     setLoading(true);
     try {
+      const url = new URLSearchParams;
+      
+      url.set("page", String(page.current));
+      url.set("limit", "20");
+      
+      if (data.workoutName) url.set("name", data.workoutName);
+      if (bodyPart !== "None") url.set("bodyPart", bodyPart);
+      if (type !== "None") url.set("type", type);
+
       const response = await fetch(
-        `${API_HOST}/api/workouts/search?name=${data.workoutName}&bodyPart=${bodyPart}&type=${type}&page=${page.current}&limit=20`,
+        `${API_HOST}/api/workouts/search?${url.toString()}`,
         {
           headers: {
             Authorization: `Bearer ${session}`,
@@ -90,17 +98,25 @@ export default function HomeScreen() {
       setError((err as Error).message);
     } finally {
       setLoading(false);
-      hasSearchedBefore.current = true;
     }
-  }, [bodyPart, session, type]);
+  };
 
-  const onLoadMore = useCallback(async (data: WorkoutSearchData) => {
+  const onLoadMore = async (data: WorkoutSearchData) => {
     setLoading(true);
     page.current = page.current + 1;
+    
+    const url = new URLSearchParams;
+    
+    url.set("page", String(page.current));
+    url.set("limit", "20");  
+
+    if (data.workoutName) url.set("name", data.workoutName);
+    if (bodyPart !== "None") url.set("bodyPart", bodyPart);
+    if (type !== "None") url.set("type", type);
 
     try {
       const response = await fetch(
-        `${API_HOST}/api/workouts/search?name=${data.workoutName}&bodyPart=${bodyPart}&type=${type}&page=${page.current}&limit=20`, 
+        `${API_HOST}/api/workouts/search?${url.toString()}`, 
         {
           headers: { Authorization: `Bearer ${session}` },
         }
@@ -116,25 +132,8 @@ export default function HomeScreen() {
       setError((error as Error).message);
     } finally {
       setLoading(false);
-      hasSearchedBefore.current = true;
     }
-  }, [bodyPart, session, type]);
-
-  // get the latest updates for the previous search params
-  // We need this cause updates somewhere else did not reflect immedietly 
-  // in the homepage
-  useFocusEffect(
-    useCallback(() => {
-      if (!hasSearchedBefore.current) {
-        return;
-      }
-      handleSubmit(onSearch)();
-    }, [handleSubmit, onSearch])
-  )
-
-  if (loading) {
-    return <Loading size="large" color="#000000" />;
-  }
+  };
 
   return (
     <Container> 
@@ -165,12 +164,19 @@ export default function HomeScreen() {
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
+        { loading && <Loading size="large" color="#000000" /> }
+
         <View style={style.workoutsContainer}>
-          {workouts.map((workout, key) => (
-            <SingleWorkout key={key} workout={workout} />
-          ))}
+          {
+            workouts.length === 0 ?
+            <Text style={style.noResults}>No results</Text> 
+            :
+            workouts.map((workout, key) => (
+              <SingleWorkout key={key} workout={workout} />
+            ))
+          }
         </View>
-        { hasSearchedBefore.current && <Button text="Load More" onPress={handleSubmit(onLoadMore)} /> }
+        { workouts.length > 0 && <Button text="Load More" onPress={handleSubmit(onLoadMore)} /> }
       </View>
     </Container>
   );
@@ -229,4 +235,7 @@ const style = StyleSheet.create({
     color: 'red',
     marginBottom: 10,
   },
+  noResults: {
+    fontSize: 16
+  }
 });
