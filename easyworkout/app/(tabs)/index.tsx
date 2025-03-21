@@ -32,7 +32,7 @@ export default function HomeScreen() {
   const [type, setType] = useState<string>("");
   const hasSearchedBefore = useRef<boolean>(false);
 
-  // used to keep track of the current page when loading more exercises
+  // used to keep track of the current page when loading more workouts
   let page = useRef(1);
 
   const { 
@@ -94,6 +94,32 @@ export default function HomeScreen() {
     }
   }, [bodyPart, session, type]);
 
+  const onLoadMore = useCallback(async (data: WorkoutSearchData) => {
+    setLoading(true);
+    page.current = page.current + 1;
+
+    try {
+      const response = await fetch(
+        `${API_HOST}/api/workouts/search?name=${data.workoutName}&bodyPart=${bodyPart}&type=${type}&page=${page.current}&limit=20`, 
+        {
+          headers: { Authorization: `Bearer ${session}` },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Error searching workouts");
+      }
+
+      const _data = await response.json();
+      setWorkouts(prev => [...prev, ..._data]);
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setLoading(false);
+      hasSearchedBefore.current = true;
+    }
+  }, [bodyPart, session, type]);
+
   // get the latest updates for the previous search params
   // We need this cause updates somewhere else did not reflect immedietly 
   // in the homepage
@@ -140,10 +166,11 @@ export default function HomeScreen() {
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
         <View style={style.workoutsContainer}>
-          {workouts.map((workout) => (
-            <SingleWorkout key={workout._id} workout={workout} />
+          {workouts.map((workout, key) => (
+            <SingleWorkout key={key} workout={workout} />
           ))}
         </View>
+        { hasSearchedBefore.current && <Button text="Load More" onPress={handleSubmit(onLoadMore)} /> }
       </View>
     </Container>
   );
