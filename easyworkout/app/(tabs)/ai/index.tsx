@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View, ScrollView, ActivityIndicator } from "react-native";
+import { StyleSheet, Text, TextInput, View, ScrollView } from "react-native";
 import PageHeading from "@/components/ui/PageHeading";
 import Container from "@/components/ui/Container";
 import DropDown, { DropDownItem } from "@/components/ui/DropDown";
@@ -19,33 +19,12 @@ const AiScreen = () => {
   const [generatedWorkout, setGeneratedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const goalOptions = ["Lose weight", "Build muscle", "Increase endurance"].map((goal) => ({
-    label: goal,
-    value: goal,
-  }));
-
-  const difficultyOptions = ["Beginner", "Intermediate", "Advanced"].map((difficulty) => ({
-    label: difficulty,
-    value: difficulty,
-  }));
-
-  const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp: any) => ({
-    label: bp,
-    value: bp,
-  }));
-
-  const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({
-    label: e,
-    value: e,
-  }));
-  const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({
-    label: l,
-    value: l,
-  }));
-  const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({
-    label: t,
-    value: t,
-  }));
+  const goalOptions = ["Lose weight", "Build muscle", "Increase endurance"].map((goal) => ({ label: goal, value: goal}));
+  const difficultyOptions = ["Beginner", "Intermediate", "Advanced"].map((difficulty) => ({ label: difficulty, value: difficulty }));
+  const bodyPartsOptions: DropDownItem[] = Filters.bodyPartList.map((bp: any) => ({ label: bp, value: bp }));
+  const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({ label: e, value: e }));
+  const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({ label: l, value: l }));
+  const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
 
   const handleGenerate = async () => {
     const requestData = {
@@ -82,22 +61,13 @@ const AiScreen = () => {
 
         <Text style={styles.sectionTitle}>AI Workout Generator</Text>
 
+        {/* New options */}
         <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
-        <DropDown
-          dropDownLabel="Select Difficulty"
-          value={selectedDifficulty}
-          setValue={setSelectedDifficulty}
-          options={difficultyOptions}
-        />
-
+        <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
         <Text style={styles.label}>Duration (e.g., 30 minutes):</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Enter duration"
-          value={duration}
-          onChangeText={setDuration}
-        />
-
+        <TextInput style={styles.input} placeholder="Enter duration" value={duration} onChangeText={setDuration} />
+        
+        {/* Options from existing db information to add unique value to workout suggestion creation */}
         <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
         <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
         <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
