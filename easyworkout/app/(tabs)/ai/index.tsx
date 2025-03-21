@@ -8,6 +8,12 @@ import * as Filters from "@/constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 
+
+/**
+ * AI Workout Generator screen component
+ * 
+ * - Allows users to select options for their workout and generates a workout suggestion using an Gemini AI API.
+ */
 const AiScreen = () => {
   const [selectedGoal, setSelectedGoal] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] = useState("");
@@ -26,7 +32,14 @@ const AiScreen = () => {
   const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({ label: l, value: l }));
   const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
 
+  /**
+   * handleGenerate async function
+   * 
+   * - Sends workout preferences to the Gemini AI API and sets the generated workout response.
+   * - Displays loading state and handles API errors.
+   */
   const handleGenerate = async () => {
+    // Optional factors to create a workout otherwise AI will suggest a good general workout
     const requestData = {
       goal: selectedGoal || "any",
       difficulty: selectedDifficulty || "any",
@@ -66,7 +79,7 @@ const AiScreen = () => {
         <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
         <Text style={styles.label}>Duration (e.g., 30 minutes):</Text>
         <TextInput style={styles.input} placeholder="Enter duration" value={duration} onChangeText={setDuration} />
-        
+
         {/* Options from existing db information to add unique value to workout suggestion creation */}
         <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
         <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
