@@ -30,6 +30,7 @@ export default function HomeScreen() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
+  const hasSearchedBefore = useRef<boolean>(false);
 
   // used to keep track of the current page when loading more exercises
   let page = useRef(1);
@@ -89,6 +90,7 @@ export default function HomeScreen() {
       setError((err as Error).message);
     } finally {
       setLoading(false);
+      hasSearchedBefore.current = true;
     }
   }, [bodyPart, session, type]);
 
@@ -97,6 +99,9 @@ export default function HomeScreen() {
   // in the homepage
   useFocusEffect(
     useCallback(() => {
+      if (!hasSearchedBefore.current) {
+        return;
+      }
       handleSubmit(onSearch)();
     }, [handleSubmit, onSearch])
   )
