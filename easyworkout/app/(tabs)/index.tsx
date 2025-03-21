@@ -12,6 +12,7 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
+import ErrorMessage from "@/components/ui/ErrorMessage";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -165,6 +166,7 @@ export default function HomeScreen() {
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
         { loading && <Loading size="large" color="#000000" /> }
+        { error && <ErrorMessage message={error}/> }
 
         <View style={style.workoutsContainer}>
           {
