@@ -19,16 +19,58 @@ if (!apiKey) {
 const genAI = new GoogleGenerativeAI(apiKey);
 const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
+
+/**
+ * @swagger
+ * /api/ai/ai-suggestions:
+ *   post:
+ *     summary: Generate an AI-based workout plan suggestion
+ *     description: >
+ *       Uses Google Gemini AI to generate a workout plan based on user-provided fitness goals, difficulty level, duration, body part focus, equipment availability, experience level, and workout type.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               goal:
+ *                 type: string
+ *                 example: "Lose weight"
+ *               difficulty:
+ *                 type: string
+ *                 example: "Beginner"
+ *               duration:
+ *                 type: string
+ *                 example: "30 minutes"
+ *               bodyPart:
+ *                 type: string
+ *                 example: "Legs"
+ *               equipment:
+ *                 type: string
+ *                 example: "Dumbbells"
+ *               level:
+ *                 type: string
+ *                 example: "Intermediate"
+ *               type:
+ *                 type: string
+ *                 example: "Strength training"
+ *     responses:
+ *       200:
+ *         description: Successfully generated workout suggestion
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 suggestion:
+ *                   type: string
+ *                   example: "- Warm-up (5 minutes)\n- Squats: 3 sets of 12 reps\n- Lunges: 3 sets of 10 reps each side\n- Cool down and stretching"
+ *       500:
+ *         description: internal server error
+ */
 router.post("/ai-suggestions", async (req, res, next) => {
-  const {
-    goal,
-    difficulty,
-    duration,
-    bodyPart,
-    equipment,
-    level,
-    type,
-  } = req.body;
+  const { goal, difficulty, duration, bodyPart, equipment, level, type } = req.body;
 
   const prompt = `
     You are a personal trainer AI. Suggest a workout plan for someone with the following details:
