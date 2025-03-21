@@ -28,3 +28,16 @@ To run the app on your local device, first clone this repo. Then, to install all
 To run the app on a local machine with a local server, clone this repo and create a .env file in the `server` directory with a valid `ATLAS_URI` environment variable containing your MongoDB Atlas connection string. You will also need a valid Azure token for the blob storage for storing images. Add that in the .env file as well with the name `AZURE_SAS`. After that, start up the server by running `npm run start` in the project root.
 
 Then, run `npm run client` in the project root to start the app. Follow the instructions in the console to open the app in your desired environment (web view, Android emulator, physical device).
+
+
+## Attributions
+
+- **Gemini AI API**: The AI suggestions are generated using the **Gemini AI API**. For more information, visit the [Google AI for Developers](https://ai.google.dev/gemini-api/docs#node.js) documentation.
+
+- **React Native**: This app is developed using **React Native**, a framework for building cross-platform mobile applications. For more information, visit the [React Native website](https://reactnative.dev/).
+
+- **Expo**: The project uses **Expo** for easier development and deployment of React Native apps. Learn more about [Expo](https://expo.dev/).
+
+- **Icons**: Icons used in the project are sourced from **Expo vector-icons** on github. For more information, visit the [IonIcons github](https://github.com/expo/vector-icons/blob/master/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json).
+
+

@@ -33,6 +33,7 @@ const AiScreen = () => {
     label: bp,
     value: bp,
   }));
+
   const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({
     label: e,
     value: e,
@@ -68,8 +69,7 @@ const AiScreen = () => {
       const data = await response.json();
       setGeneratedWorkout(data.suggestion);
     } catch (error) {
-      console.error("Error generating workout:", error);
-      setGeneratedWorkout("An error occurred. Please try again.");
+      setGeneratedWorkout("API Server failed to reponse. The server is currently busy. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -109,7 +109,7 @@ const AiScreen = () => {
 
         {loading && (
           <View style={styles.loadingContainer}>
-            <Loading size="large" color="#0000ff" />
+            <Loading size="large" color="blue" />
             <Text style={{ marginTop: 10 }}>Generating workout...</Text>
           </View>
         )}
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 16,
-    color: "#333",
   },
   label: {
     marginTop: 16,
@@ -142,10 +141,10 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "lightgray",
     borderRadius: 8,
     padding: 10,
-    backgroundColor: "#fff",
+    backgroundColor: "white",
   },
   buttonContainer: {
     marginVertical: 20,
@@ -163,11 +162,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   generatedBox: {
-    backgroundColor: "#fff",
+    backgroundColor: "white",
     padding: 15,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: "lightgray",
   },
   generatedText: {
     fontSize: 16,
