@@ -1,4 +1,4 @@
-import { Linking, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Linking, Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { Colors } from "@/constants/Colors";
 import ReverseButton from "./ReverseButton";
 import AntDesign from '@expo/vector-icons/AntDesign';
@@ -20,11 +20,10 @@ const openYoutube = async (query: string) => {
   const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
   const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
 
-  const supported = await Linking.canOpenURL(appURL);
-  if (supported) {
-    await Linking.openURL(appURL);
-  } else {
+  if (Platform.OS === "web") {
     await Linking.openURL(webURL);
+  } else {
+    await Linking.openURL(appURL);
   }
 }
 
