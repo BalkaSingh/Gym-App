@@ -1,3 +1,95 @@
+import { API_HOST } from "@/api.config";
+import { useSession } from "@/components/auth/ctx";
+import Container from "@/components/ui/Container";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import Loading from "@/components/ui/Loading";
+import PageHeading from "@/components/ui/PageHeading";
+import SingleWorkout from "@/components/ui/SingleWorkout";
+import { Workout } from "@/types/Types";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
 export default function LoggingScreen() {
+  const [error, setError] = useState<string>("");
+  const [success, setSuccess] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [workouts, setWorkouts] = useState<Workout[]>([]);
+  const [favouriteWorkouts, setFavouriteWorkouts] = useState<Workout[]>([]);
+  const { session } = useSession();
   
+  // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
+  const fetchWorkoutsAndFavouriteWorkouts = () => {
+    const promiseForFetchingWorkouts = fetch(`${API_HOST}/api/workouts`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session}`
+      },
+    });
+    
+    const promiseForFetchingFavouriteWorkouts = fetch(`${API_HOST}/api/user/favorites`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session}`
+      },
+    });
+    
+    setLoading(true);
+    Promise.all([promiseForFetchingWorkouts, promiseForFetchingFavouriteWorkouts])
+      .then(responses => {
+        return Promise.all(responses.map(response => response.json()))
+      })
+      .then(jsons => {
+        setWorkouts(jsons[0]);
+        setFavouriteWorkouts(jsons[1].data);
+      })
+      .catch(error => {
+        setError((error as Error).message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [session]));
+
+  if (error) {
+    return <ErrorMessage message={error} />
+  }
+
+  return (
+    <Container>
+      <View style={style.loggingSection}>
+        <PageHeading text="Your workouts" />
+        {
+          loading ? 
+            <Loading size="large" color="#000000"/>
+            :
+            workouts.length > 0 && workouts.map((workout, key) => {
+              return <SingleWorkout key={key} workout={workout} />
+            })
+        }
+      </View>
+      
+      <View style={style.loggingSection}>
+        <PageHeading text="Your favourite workouts"/>
+        {
+          loading ? 
+            <Loading size="large" color="#000000"/>
+            :
+            favouriteWorkouts.length > 0 && favouriteWorkouts.map((workout, key) => {
+              return <SingleWorkout key={key} workout={workout} />
+            })
+        }
+      </View>
+    </Container>
+  );
 }
+
+const style = StyleSheet.create({
+  loggingSection: {
+    marginVertical: 10
+  }
+});
