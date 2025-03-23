@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Linking, Modal, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, Modal, useColorScheme } from "react-native";
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { Exercise, Workout } from "@/types/Types";
 import { useEffect, useState } from "react";
@@ -11,20 +11,6 @@ import PageHeading from "@/components/ui/PageHeading";
 import ReverseButton from "@/components/ui/ReverseButton";
 import SingleExercise from "@/components/ui/SingleExercise";
 import { Colors } from "@/constants/Colors";
-
-// open youtube app if installed, otherwise open the web version
-const openYoutube = async (query: string) => {
-  const encodedQuery = encodeURIComponent(query);
-  const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
-  const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
-
-  const supported = await Linking.canOpenURL(appURL);
-  if (supported) {
-    await Linking.openURL(appURL);
-  } else {
-    await Linking.openURL(webURL);
-  }
-};
 
 // corresponds to the route /workouts/workout?id
 export default function WorkoutScreen() {
@@ -106,7 +92,6 @@ export default function WorkoutScreen() {
             sets={sets}
             reps={reps}
             weight={weight}
-            onClick={openYoutube}
             onPlusSignClick={() => {
               setSelectedExercise(exercise);
               setModalIsVisible(true);

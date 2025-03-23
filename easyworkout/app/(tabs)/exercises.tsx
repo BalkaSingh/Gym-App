@@ -3,7 +3,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { Alert, Linking, Modal, StyleSheet, Text, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
@@ -71,21 +71,6 @@ export default function Exercises() {
       }
     })();
   }, []);
-
-  // function to open the youtube app or website, depending on the user's device
-  // if the app is installed, it will open the app, otherwise it will open the website
-  const openYoutube = async (query: string) => {
-    const encodedQuery = encodeURIComponent(query);
-    const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
-    const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
-
-    const supported = await Linking.canOpenURL(appURL);
-    if (supported) {
-      await Linking.openURL(appURL);
-    } else {
-      await Linking.openURL(webURL);
-    }
-  }
 
   // when the user clicks the search button, this function will be called
   const onSearch = async (data: ExerciseTitleSearchData) => {
@@ -191,7 +176,6 @@ export default function Exercises() {
                 return <SingleExercise
                   exercise={exercise}
                   key={exercise._id}
-                  onClick={openYoutube}
                   onPlusSignClick={() => {
                     setSelectedExercise(exercise);
                     setShowAddToWorkoutModal(true);
