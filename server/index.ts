@@ -55,6 +55,7 @@ const options = {
         'routers/user.router.ts',
         'routers/exercise.router.ts',
         'routers/workout.router.ts',
+        'routers/progress.router.ts'
     ]
 };
 const swagger = swaggerJsDoc(options);
@@ -67,6 +68,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/exercises", exerciseRouter);
 app.use("/api/workouts", workoutRouter);
 app.use("/api/user", userRouter);
+app.use("/api/progress")
 app.use('/documentation', swaggerUi.serve, swaggerUi.setup(swagger));
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public/index.html"));
