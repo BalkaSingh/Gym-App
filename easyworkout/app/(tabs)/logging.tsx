@@ -6,13 +6,12 @@ import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 export default function LoggingScreen() {
   const [error, setError] = useState<string>("");
-  const [success, setSuccess] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [favouriteWorkouts, setFavouriteWorkouts] = useState<Workout[]>([]);
@@ -53,6 +52,10 @@ export default function LoggingScreen() {
       });
   };
 
+  const goToAddProgressTrackingPage = () => {
+    return router.push("/progress/addWorkoutToProgress");
+  }
+
   useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [session]));
 
   if (error) {
@@ -71,7 +74,7 @@ export default function LoggingScreen() {
               return <SingleWorkout 
                 key={key} workout={workout} 
                 showAddToLog={true} 
-                onAddToLog={() => {}} 
+                onAddToLog={goToAddProgressTrackingPage} 
               />
             })
         }
@@ -87,7 +90,7 @@ export default function LoggingScreen() {
               return <SingleWorkout 
                 key={key} workout={workout} 
                 showAddToLog={true} 
-                onAddToLog={() => {}} 
+                onAddToLog={goToAddProgressTrackingPage} 
               />
             })
         }

@@ -100,7 +100,7 @@ export default function SingleWorkout({ workout, showViewProfile = true, showAdd
         text="View Details"
         onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
       />
-      { showAddToLog && <ReverseButton text="I did this today !" onPress={onAddToLog} />  }
+      { showAddToLog && <ReverseButton text="Add to progression" onPress={onAddToLog} />  }
     </View>
   );
 }

@@ -52,6 +52,13 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="progress/addWorkoutToProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Mark a workout as completed',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
               name="profile/createWorkout" 
               options={{ 
                 presentation: 'modal',
