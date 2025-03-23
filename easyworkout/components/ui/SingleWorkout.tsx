@@ -13,11 +13,13 @@ import { Image } from "expo-image";
 
 type SingleWorkoutProps = {
   workout: Workout;
-  showViewProfile?: boolean
+  showViewProfile?: boolean;
+  showAddToLog?: boolean;
+  onAddToLog?: () => void
 };
 
 // This is a generic custom workout card component that can be used throughout the app.
-export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
+export default function SingleWorkout({ workout, showViewProfile = true, showAddToLog = false, onAddToLog = () => {} }: SingleWorkoutProps) {
   const router = useRouter();
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
@@ -95,9 +97,10 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
       {error && <Text style={style.errorText}>{error}</Text>}
       {success && <Text style={style.successText}>{success}</Text>}
       <ReverseButton
-            text="View Details"
-            onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
-        />
+        text="View Details"
+        onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
+      />
+      { showAddToLog && <ReverseButton text="I did this today !" onPress={onAddToLog} />  }
     </View>
   );
 }

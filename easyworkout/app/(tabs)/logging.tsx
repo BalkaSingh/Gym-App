@@ -68,7 +68,11 @@ export default function LoggingScreen() {
             <Loading size="large" color="#000000"/>
             :
             workouts.length > 0 && workouts.map((workout, key) => {
-              return <SingleWorkout key={key} workout={workout} />
+              return <SingleWorkout 
+                key={key} workout={workout} 
+                showAddToLog={true} 
+                onAddToLog={() => {}} 
+              />
             })
         }
       </View>
@@ -80,7 +84,11 @@ export default function LoggingScreen() {
             <Loading size="large" color="#000000"/>
             :
             favouriteWorkouts.length > 0 && favouriteWorkouts.map((workout, key) => {
-              return <SingleWorkout key={key} workout={workout} />
+              return <SingleWorkout 
+                key={key} workout={workout} 
+                showAddToLog={true} 
+                onAddToLog={() => {}} 
+              />
             })
         }
       </View>
