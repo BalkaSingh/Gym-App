@@ -103,3 +103,5 @@ router.post("/create", protect, async (req: AuthRequest, res: Response, next: Ne
     next(error);
   }
 });
+
+export default router;

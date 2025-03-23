@@ -3,6 +3,7 @@ import exerciseRouter from "./routers/exercise.router";
 import workoutRouter from "./routers/workout.router";
 import userRouter from "./routers/user.router";
 import authRouter from './routers/auth.router';
+import progressRouter from './routers/progress.router';
 import { errorHandler } from "./middleware/error.middleware";
 import cors from "cors";
 import path from "path";
@@ -68,7 +69,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/exercises", exerciseRouter);
 app.use("/api/workouts", workoutRouter);
 app.use("/api/user", userRouter);
-app.use("/api/progress")
+app.use("/api/progress", progressRouter);
 app.use('/documentation', swaggerUi.serve, swaggerUi.setup(swagger));
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public/index.html"));

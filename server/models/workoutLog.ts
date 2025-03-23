@@ -18,6 +18,6 @@ const WorkoutLogSchema = new mongoose.Schema({
   }
 });
 
-const WorkoutLog = new mongoose.Model("WorkoutLog", WorkoutLogSchema);
+const WorkoutLog = mongoose.model("WorkoutLog", WorkoutLogSchema);
 
 export default WorkoutLog;
