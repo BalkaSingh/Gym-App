@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text, useColorScheme } from "react-native";
+import { StyleSheet, View, Text, useColorScheme, Platform } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
 import Button from "@/components/ui/Button";
@@ -67,6 +67,14 @@ export default function ProfileScreen() {
       return <Redirect href="/login" />;
   }
   
+  const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
+
+  return (
+    <Layout user={user} textColor={textColor} signOut={signOut} />
+  );
+}
+
+function MobileLayout({user, textColor, signOut}: any) {
   return (
     <Container>
         <View style={style.profile}>
@@ -97,8 +105,47 @@ export default function ProfileScreen() {
             <Text>No favorite workouts available.</Text>
           )}
         </View>
-        
     </Container>
+  );
+}
+
+function WebLayout({user, textColor, signOut}: any) {
+  return (
+    <section style={style.webContainer}>
+      <div style={style.webProfile}>
+        <div style={style.profileInfo}>
+          <Image 
+            // If the user has a profile picture, use it. If not, use the placeholder image
+            source={user?.imageUrl ? { uri: user.imageUrl } : PlaceholderImage} 
+            style={{ width: 120, height: 120, borderRadius: 100 }} 
+            cachePolicy={'none'}
+          />
+          <Text style={[style.username, textColor]}>{user?.username}</Text>
+        </div>
+        <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
+        <ReverseButton text="Sign Out" onPress={signOut} />
+      </div>
+      <div style={style.webFavorites}>
+        <div style={style.row}>
+          <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
+          <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
+        </div>
+        <div style={style.favoritesContainer}>
+          {user?.favoriteWorkouts && user.favoriteWorkouts?.length > 0 ? (
+            <>
+              {user?.favoriteWorkouts?.map((workout) =>
+                <SingleWorkout key={workout._id} workout={workout} />
+              )}
+            </>
+          ) : (
+            <Text>No favorite workouts available.</Text>
+          )}
+
+          {/* Fixes the bottom getting cut off a bit */}
+          <div style={{ margin: 15 }} />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -111,25 +158,52 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     padding: 50
   },
+  webContainer: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+  },
   profile: {
     display: 'flex',
     width: '100%',
     paddingBottom: 40,
+    gap: 10
+  },
+  webProfile: {
+    height: '100%',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
     gap: 10,
-    
+    margin: 20
   },
   profileInfo: {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    
+    justifyContent: 'space-around'
   },
   row: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center'
+  },
+  webFavorites: {
+    height: '100%',
+    flex: 2,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
+    margin: 20,
+  },
+  favoritesContainer: {
+    height: '100%',
+    overflowY: 'scroll',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10
   },
   username: {
     display: 'flex',
