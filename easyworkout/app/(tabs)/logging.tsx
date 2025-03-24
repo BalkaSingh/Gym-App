@@ -52,10 +52,6 @@ export default function LoggingScreen() {
       });
   };
 
-  const goToAddProgressTrackingPage = () => {
-    return router.push("/progress/addWorkoutToProgress");
-  }
-
   useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [session]));
 
   if (error) {
@@ -74,7 +70,7 @@ export default function LoggingScreen() {
               return <SingleWorkout 
                 key={key} workout={workout} 
                 showAddToLog={true} 
-                onAddToLog={goToAddProgressTrackingPage} 
+                onAddToLog={() => router.push(`/progress/addWorkoutToProgress?workoutId=${workout._id}`)} 
               />
             })
         }
@@ -90,7 +86,7 @@ export default function LoggingScreen() {
               return <SingleWorkout 
                 key={key} workout={workout} 
                 showAddToLog={true} 
-                onAddToLog={goToAddProgressTrackingPage} 
+                onAddToLog={() => router.push(`/progress/addWorkoutToProgress?workoutId=${workout._id}`)} 
               />
             })
         }
