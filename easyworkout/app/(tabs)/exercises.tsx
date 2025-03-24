@@ -3,7 +3,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { Modal, StyleSheet, View } from "react-native";
+import { Modal, Platform, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
@@ -116,7 +116,23 @@ export default function Exercises() {
       setLoading(false);
     }
   }
+
+  const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
   
+  return (
+    <Layout showAddToWorkoutModal={showAddToWorkoutModal} selectedExercise={selectedExercise} setSelectedExercise={setSelectedExercise}
+      setShowAddToWorkoutModal={setShowAddToWorkoutModal} control={control} level={level} setLevel={setLevel} levelsOptions={levelsOptions}
+      bodyPart={bodyPart} setBodyPart={setBodyPart} bodyPartsOptions={bodyPartsOptions} type={type} setType={setType} typesOptions={typesOptions}
+      equipment={equipment} setEquipment={setEquipment} equipmentsOptions={equipmentsOptions} handleSubmit={handleSubmit}
+      onSearch={onSearch} error={error} exercises={exercises} loading={loading} loadMore={loadMore} />
+  );
+}
+
+function MobileLayout({
+  showAddToWorkoutModal, selectedExercise, setSelectedExercise, setShowAddToWorkoutModal, control,
+  level, setLevel, levelsOptions, bodyPart, setBodyPart, bodyPartsOptions, type, setType, typesOptions,
+  equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
+}: any) {
   return (
     <Container>
       <Modal visible={showAddToWorkoutModal}>
@@ -193,7 +209,91 @@ export default function Exercises() {
         <Button text="Load more" onPress={handleSubmit(loadMore)}/>
       </View>
     </Container>
-  );
+  )
+}
+
+function WebLayout({
+  showAddToWorkoutModal, selectedExercise, setSelectedExercise, setShowAddToWorkoutModal, control,
+  level, setLevel, levelsOptions, bodyPart, setBodyPart, bodyPartsOptions, type, setType, typesOptions,
+  equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
+}: any) {
+  return (
+    <Container>
+      <Modal visible={showAddToWorkoutModal}>
+        <AddToWorkoutModal 
+          selectedExercise={selectedExercise} 
+          onCancel={() => {
+            setSelectedExercise(undefined);
+            setShowAddToWorkoutModal(false);
+          }} 
+        />
+      </Modal>
+
+      <View style={style.exerciseContainer}>
+        <PageHeading text="Exercises"/>
+        <FormInput
+          control={control}
+          name="exerciseTitle"
+          placeholder="Enter exercise name"
+          secureTextEntry={false}
+          rules={{}}
+        />
+        
+        <View style={style.filters}>
+          <DropDown 
+            dropDownLabel="Pick a level"
+            value={level} 
+            setValue={setLevel} 
+            options={levelsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a body part"
+            value={bodyPart} 
+            setValue={setBodyPart} 
+            options={bodyPartsOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick a type"
+            value={type} 
+            setValue={setType} 
+            options={typesOptions} 
+          />
+          <DropDown 
+            dropDownLabel="Pick equipment"
+            value={equipment} 
+            setValue={setEquipment} 
+            options={equipmentsOptions} 
+          />
+        </View>
+
+        <Button text="Search" onPress={handleSubmit(onSearch)}/>
+
+        {
+          error ? <ErrorMessage message={error} /> :
+          <View style={style.individualExercisesContainer}>
+            {
+              exercises.map((exercise) => {
+                return <SingleExercise
+                  exercise={exercise}
+                  key={exercise._id}
+                  onPlusSignClick={() => {
+                    setSelectedExercise(exercise);
+                    setShowAddToWorkoutModal(true);
+                  }}
+                />
+              })
+            }
+          </View>
+        }
+
+        {
+          loading ? <Loading size="large" color="#000000" /> : <></>
+        }
+
+        <Button text="Load more" onPress={handleSubmit(loadMore)}/>
+      </View>
+    </Container>
+  )
 }
 
 const style = StyleSheet.create({
