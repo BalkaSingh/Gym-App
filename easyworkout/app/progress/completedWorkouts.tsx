@@ -1,11 +1,13 @@
 import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
+import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { WorkoutLog } from "@/types/Types";
+import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -13,6 +15,8 @@ export default function CompletedWorkoutsScreen() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [logs, setLogs] = useState<WorkoutLog[]>([]);
+  const [startDate, setStartDate] = useState<Date>(new Date(Date.now()));
+  const [endDate, setEndDate] = useState<Date>(new Date(Date.now()));
   const { session } = useSession();
 
   const getCompletedWorkouts = useCallback( async () => {
@@ -37,6 +41,79 @@ export default function CompletedWorkoutsScreen() {
     }
   }, [session]);
 
+  const getWorkoutsInBetweenDates = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      if (startDate > endDate) {
+        throw new Error("Start date must be before or on the day of the end date");
+      }
+      const body = {
+        begin: startDate,
+        end: endDate
+      };
+      const response = await fetch(`${API_HOST}/api/progress/between`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session}`
+        },
+        body: JSON.stringify(body)
+      });
+      if (!response.ok) {
+        throw new Error("Unable to fetch workouts between these dates, try again later");
+      }
+      const data = await response.json();
+      setLogs(data);
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onStartChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+    let currentDate = selectedDate;
+    if (currentDate === undefined) {
+      currentDate = new Date(Date.now());
+    }
+    setStartDate(currentDate);
+  };
+
+  const onEndChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+    let currentDate = selectedDate;
+    if (currentDate === undefined) {
+      currentDate = new Date(Date.now());
+    }
+    setEndDate(currentDate);
+  };
+
+  const showStartMode = (currentMode: 'date' | 'time') => {
+    DateTimePickerAndroid.open({
+      value: startDate,
+      onChange: onStartChange,
+      mode: 'date',
+      is24Hour: true,
+    });
+  };
+
+  const showEndMode = (currentMode: 'date' | 'time') => {
+    DateTimePickerAndroid.open({
+      value: endDate,
+      onChange: onEndChange,
+      mode: 'date',
+      is24Hour: true,
+    });
+  };
+
+  const showStartDatepicker = () => {
+    showStartMode('date');
+  };
+
+  const showEndDatepicker = () => {
+    showEndMode('date');
+  };
+
   useEffect(() => {
     getCompletedWorkouts();
   }, [getCompletedWorkouts]);
@@ -44,8 +121,17 @@ export default function CompletedWorkoutsScreen() {
   return (
     <Container>
       <PageHeading text="Completed workouts"/>
+        <View style={{
+          marginTop: 20,
+          display: 'flex',
+          gap: 20
+        }}>
+          <Button text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
+          <Button text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
+          <Button text="Find by dates" onPress={getWorkoutsInBetweenDates}/>
+          { error && <ErrorMessage message={error} />}
+        </View>
         { loading && <Loading size="large" color="#000000"/>}
-        { error && <ErrorMessage message={error} />}
         <View style={style.containerWorkouts}>
           { logs.length > 0 && logs.map((log, key) => {
             return (

@@ -118,4 +118,31 @@ router.get("/", protect, async (req: AuthRequest, res: Response, next: NextFunct
   }
 });
 
+router.post("/between", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const userId = req.user?._id;
+  const begin = req.body.begin ? new Date(new Date(req.body.begin).toDateString()) : new Date(new Date().toDateString());
+  const end = req.body.end ? new Date(new Date(req.body.end).toDateString()) : new Date(new Date().toDateString());
+  try {
+    // https://mongoosejs.com/docs/tutorials/dates.html
+    const logs = await WorkoutLog.
+      find({ 
+        user: userId,
+        completedOn: begin && end ? {
+          $gte: begin,
+          $lte: end
+        } : {}
+      }).
+      sort({ completedOn: -1 }).
+      populate({
+        path: "workout",
+        populate: {
+          path: "user"
+        }
+      });
+    res.status(200).json(logs);
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;

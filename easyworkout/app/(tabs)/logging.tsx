@@ -63,7 +63,9 @@ export default function LoggingScreen() {
     <Container>
       <View style={style.loggingSection}>
         <PageHeading text="Your workouts" />
-        <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")}/>
+        <View style={{ marginVertical: 20   }}>
+          <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")}/>
+        </View>
         {
           loading ? 
             <Loading size="large" color="#000000"/>
