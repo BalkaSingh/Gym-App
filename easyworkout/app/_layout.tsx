@@ -9,6 +9,7 @@ import { SessionProvider } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
+import PageHeading from '@/components/ui/PageHeading';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -36,6 +37,16 @@ export default function RootLayout() {
   DarkTheme.colors.background = Colors.dark.background;
   DefaultTheme.colors.background = Colors.light.background;
 
+  // fix this
+  const header = () => {
+    return (
+      <></>
+      // <div style={{ backgroundColor: DarkTheme.colors.card, padding: 10 }}>
+      //   <PageHeading text="Easy Workout" />
+      // </div>
+    );
+  }
+
   // set the status bar style based on the color scheme
   // the +not-found route is used to show a default page when access a route that does not exist
   return (
@@ -43,7 +54,7 @@ export default function RootLayout() {
       <SessionProvider>
         <MenuProvider>
           <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
+            <Stack.Screen name="(tabs)" options={{ headerShown: true, header: header }}  />
             <Stack.Screen 
               name="profile/edit" 
               options={{ 
