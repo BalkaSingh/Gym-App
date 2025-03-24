@@ -388,19 +388,22 @@ router.post('/signin', async (req, res, next) => {
       throw new AppError("Invalid username or password", 400);
     }
 
-    const token = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET));
+    // we create an access token and a refresh token
+    const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+    const refreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1d' });
 
-    res.cookie('token', token, { 
+    res.cookie('refreshToken', refreshToken, { 
       httpOnly: true,
       sameSite: 'strict',
       // if we get https in production than uncomment this line
       // secure: process.env.NODE_ENV === 'production',
-      maxAge: 1000 * 60 * 60 * 24,
+      maxAge: 1000 * 60 * 60 * 24,  // 1 day, this might be redundant
     });
 
     res.status(200).json({
       status: 'success',
-      token,
+      accessToken,
+      refreshToken,
       data: {
         user: {
           id: user._id,
