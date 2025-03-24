@@ -85,13 +85,6 @@ router.post("/create", protect, async (req: AuthRequest, res: Response, next: Ne
     const workout = await Workout.findById(workoutId);
     if (!workout) throw new AppError("Workout ID was not found", 404);
     
-    // basically, you can't log a workout that is not yours, or that is not favourited by you
-    const favs = req.user.favoriteWorkouts;
-    const potentiallyInFavourites = favs.find(w => w === workout._id);
-    if (!potentiallyInFavourites || workout.user !== userId) {
-      throw new AppError("Workout not in favourites or is not yours, add it to favourites in order to mark it as done for today", 400);
-    } 
-
     await WorkoutLog.create({
       user: userId,
       workout: workoutId,
