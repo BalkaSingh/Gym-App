@@ -271,21 +271,25 @@ router.post('/register', async (req, res, next) => {
       } 
 
       const user = await User.create({ username, password, email });
-      const token = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET));
 
-      res.cookie('token', token, { 
+      // we create an access token and a refresh token
+      const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+      const refreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1d' });
+
+      res.cookie('refreshToken', refreshToken, { 
         httpOnly: true,
         sameSite: 'strict',
         // if we get https in production than uncomment this line
         // secure: process.env.NODE_ENV === 'production',
-        maxAge: 1000 * 60 * 60 * 24,
+        maxAge: 1000 * 60 * 60 * 24,  // 1 day, this might be redundant
       });
 
       // this is for authorization
-      res.setHeader('Authorization', `Bearer ${token}`);
+      res.setHeader('Authorization', `Bearer ${accessToken}`);
       res.status(201).json({
         status: 'success',
-        token,
+        accessToken,
+        refreshToken,
         data: {
           user: {
             id: user._id,
@@ -399,7 +403,9 @@ router.post('/signin', async (req, res, next) => {
       // secure: process.env.NODE_ENV === 'production',
       maxAge: 1000 * 60 * 60 * 24,  // 1 day, this might be redundant
     });
-
+    
+    // this is for authorization
+    res.setHeader('Authorization', `Bearer ${accessToken}`);
     res.status(200).json({
       status: 'success',
       accessToken,
