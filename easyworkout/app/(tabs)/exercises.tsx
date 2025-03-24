@@ -336,15 +336,15 @@ const style = StyleSheet.create({
   },
   exercisesPanel: {
     height: '100%',
-    flex: 2,
-    padding: 20
+    flex: 2
   },
   webIndividualContainer: {
     height: '100%',
     overflowY: 'scroll',
     display: 'flex',
     flexDirection: 'column',
-    gap: 20
+    gap: 20,
+    padding: 20
   },
   filters: {
     display: 'flex',
