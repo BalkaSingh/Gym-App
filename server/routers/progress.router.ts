@@ -77,7 +77,9 @@ const router = express.Router();
 router.post("/create", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   const userId = req.user?._id;
   const workoutId = req.body.workoutId;
-  const completedOn = req.body.completedOn;
+
+  // sorry about this
+  const completedOn = req.body.completedOn ? new Date(new Date(req.body.completedOn).toDateString()) : new Date(new Date().toDateString());
 
   try {
     if (!req.user) throw new AppError("User not defined", 401);
@@ -92,6 +94,25 @@ router.post("/create", protect, async (req: AuthRequest, res: Response, next: Ne
     });
 
     res.status(201).json({ message: "successfully created workout log" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const userId = req.user?._id;
+  try {
+    // https://mongoosejs.com/docs/tutorials/dates.html
+    const logs = await WorkoutLog.
+      find({ user: userId }).
+      sort({ completedOn: -1 }).
+      populate({
+        path: "workout",
+        populate: {
+          path: "user"
+        }
+      });
+    res.status(200).json(logs);
   } catch (error) {
     next(error);
   }

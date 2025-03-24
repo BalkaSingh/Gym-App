@@ -1,5 +1,6 @@
 import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
+import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
@@ -62,6 +63,7 @@ export default function LoggingScreen() {
     <Container>
       <View style={style.loggingSection}>
         <PageHeading text="Your workouts" />
+        <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")}/>
         {
           loading ? 
             <Loading size="large" color="#000000"/>

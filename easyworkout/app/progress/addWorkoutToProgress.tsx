@@ -48,7 +48,7 @@ export default function AddWorkoutToProgressScreen() {
   const addToProgressionData = async () => {
     const data = {
       workoutId: workoutId,
-      completedOn: date
+      completedOn: date.toDateString()
     };
     setError("");
     setSuccess("");
@@ -86,17 +86,13 @@ export default function AddWorkoutToProgressScreen() {
     DateTimePickerAndroid.open({
       value: date,
       onChange,
-      mode: currentMode,
+      mode: 'date',
       is24Hour: true,
     });
   };
 
   const showDatepicker = () => {
     showMode('date');
-  };
-
-  const showTimepicker = () => {
-    showMode('time');
   };
 
   useEffect(() => {
@@ -109,9 +105,8 @@ export default function AddWorkoutToProgressScreen() {
         { loading && <Loading size="large" color="#000000"/> }
         { workout !== undefined && <SingleWorkout workout={workout}/> }
         <Text style={style.time}>You completed this workout on:</Text>
-        <Text style={style.time}>{date.toLocaleString()}</Text>
+        <Text style={style.time}>{date.toDateString()}</Text>
         <Button text="Adjust completion date" onPress={showDatepicker}/>
-        <Button text="Adjust completion time" onPress={showTimepicker}/>
         <Button text="Add to progression data" onPress={addToProgressionData} />
         { error && <ErrorMessage message={error}/> }
         { success && <SuccessMessage message={success}/> }

@@ -62,7 +62,7 @@ export default function RootLayout() {
               name="progress/completedWorkouts" 
               options={{ 
                 presentation: 'modal',
-                title: 'Mark a workout as completed',
+                title: 'All completed workouts',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
