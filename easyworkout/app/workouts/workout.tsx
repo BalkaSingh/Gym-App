@@ -57,7 +57,7 @@ export default function WorkoutScreen() {
   }, [id, session]);
 
   if (loading) {
-    return <Loading size="large" color="#000000" />;
+    return <Loading size="large"/>;
   }
 
   if (error) {

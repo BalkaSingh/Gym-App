@@ -69,7 +69,7 @@ export default function WorkoutPage() {
   }
 
   if (loading) {
-    return <Loading size="large" color="#000000" />;
+    return <Loading size="large"/>;
   }
 
   return (

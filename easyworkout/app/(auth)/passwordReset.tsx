@@ -33,7 +33,7 @@ export default function PasswordResetPage() {
   }
 
   if (loading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }
 
   return (

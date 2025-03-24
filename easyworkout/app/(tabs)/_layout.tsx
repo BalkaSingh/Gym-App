@@ -15,7 +15,7 @@ export default function TabLayout() {
 
   // Here we can show loading screen or animation or whatever
   if (isLoading) {
-    return <Loading size='small' color='white' />;
+    return <Loading size='small'/>;
   }
 
   const tabBarPosition = Platform.OS === "web" ? "top" : "bottom";

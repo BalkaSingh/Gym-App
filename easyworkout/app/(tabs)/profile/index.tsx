@@ -57,7 +57,7 @@ export default function ProfileScreen() {
   );
 
   if (isLoading) {
-    return <Loading size='small' color='white' />;
+    return <Loading size='small'/>;
   }
 
   // If they are not authenticated, redirect them to the login page

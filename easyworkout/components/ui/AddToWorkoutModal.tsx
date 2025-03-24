@@ -117,7 +117,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
       <ScrollView contentContainerStyle={style.modalContainer}>
         {
           loading ? (
-            <Loading color="#000000" size="large" />
+            <Loading size="large" />
           ) : (
             <>
               <AntDesign onPress={onCancel} name="leftcircle" size={24} color={backColor} />

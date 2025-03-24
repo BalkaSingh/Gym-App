@@ -58,7 +58,7 @@ export default function ProfileScreen() {
   });
 
   if (loading || isLoading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }  
   
   // If they are not authenticated, redirect them to the login page

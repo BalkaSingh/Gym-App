@@ -89,7 +89,7 @@ export default function CreateWorkoutScreen() {
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   if (loading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }
 
   return (

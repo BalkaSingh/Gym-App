@@ -203,7 +203,7 @@ function MobileLayout({
         }
 
         {
-          loading ? <Loading size="large" color="#000000" /> : <></>
+          loading ? <Loading size="large"/> : <></>
         }
 
         <Button text="Load more" onPress={handleSubmit(loadMore)}/>
@@ -287,7 +287,7 @@ function WebLayout({
                 })
               }
               {
-                loading ? <Loading size="large" color="#000000" /> : <></>
+                loading ? <Loading size="large"/> : <></>
               }
               <Button text="Load more" onPress={handleSubmit(loadMore)}/>
 
