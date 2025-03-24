@@ -403,7 +403,7 @@ router.post('/signin', async (req, res, next) => {
       // secure: process.env.NODE_ENV === 'production',
       maxAge: 1000 * 60 * 60 * 24,  // 1 day, this might be redundant
     });
-    
+
     // this is for authorization
     res.setHeader('Authorization', `Bearer ${accessToken}`);
     res.status(200).json({
@@ -419,6 +419,39 @@ router.post('/signin', async (req, res, next) => {
         }
       }
     });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// from https://medium.com/@techsuneel99/jwt-authentication-in-nodejs-refresh-jwt-with-cookie-based-token-37348ff685bf
+router.post('/refresh', async (req, res, next) => {
+  try {
+    let refreshToken : string;
+
+    // for mobile
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer')
+    ) {
+      // get everything after 'Bearer '
+      refreshToken = req.headers.authorization.split(' ')[1];
+    } 
+    // for web
+    else if (req.cookies.token) {
+      refreshToken = req.cookies.token;
+    }
+    else {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+    // TODO check what the decoded output looks like cus this might not work
+    const decoded = jwt.verify(refreshToken, String(process.env.JWT_SECRET)) as { user: string };
+    const accessToken = jwt.sign({ user: decoded.user }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+
+    res
+      .header('Authorization', accessToken)
+      .send(decoded.user);
   } catch (error) {
     next(error);
   }
