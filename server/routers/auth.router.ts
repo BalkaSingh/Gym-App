@@ -9,11 +9,16 @@ import { IUser } from "../models/user";
 import { transport } from "..";
 import VerifCode from "../models/VerifCode";
 import path from "path";
+import { IncomingHttpHeaders } from "http";
 
 // this is to add the user to the request object
 export interface AuthRequest extends Request {
   // string, string is username and password
   user?: IUser;
+  // custom header for refresh token from https://javascript.plainenglish.io/how-to-create-custom-headers-with-express-and-typescript-b964d3f0be89
+  headers           : IncomingHttpHeaders & {
+    refresh?: string
+  }
 }
 
 const router = Router();
@@ -769,19 +774,29 @@ router.get('/logout', (req, res) => {
  */
 export const protect = async (req : AuthRequest, res : Response, next : NextFunction) => {
   try {
-    let token : string;
+    let accessToken : string;
+    let refreshToken : string;
 
     // for mobile
     if (
+      !req.cookies.refreshToken &&
       req.headers.authorization &&
       req.headers.authorization.startsWith('Bearer')
     ) {
       // get everything after 'Bearer '
-      token = req.headers.authorization.split(' ')[1];
+      accessToken = req.headers.authorization.split(' ')[1];
+      // Custom header for refresh token refresh
+      refreshToken = req.headers.refresh?.split(' ')[1];
     } 
     // for web
-    else if (req.cookies.token) {
-      token = req.cookies.token;
+    else if (
+      req.cookies.refreshToken &&
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer')
+    ) {
+      // get everything after 'Bearer '
+      accessToken = req.headers.authorization.split(' ')[1];
+      refreshToken = req.cookies.refreshToken;
     }
     else {
       res.status(401).json({ message: 'Unauthorized' });
@@ -789,7 +804,7 @@ export const protect = async (req : AuthRequest, res : Response, next : NextFunc
     }
 
     // we need the "as" to tell typescript that there is a userId in the decoded jwt
-    const decoded = jwt.verify(token, String(process.env.JWT_SECRET)) as { userId: string };
+    const decoded = jwt.verify(accessToken, String(process.env.JWT_SECRET)) as { userId: string };
 
     const user = await User.findById(decoded.userId);
 
