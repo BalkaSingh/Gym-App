@@ -218,7 +218,7 @@ function WebLayout({
   equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
 }: any) {
   return (
-    <Container>
+    <section style={{ height: '100%' }}>
       <Modal visible={showAddToWorkoutModal}>
         <AddToWorkoutModal 
           selectedExercise={selectedExercise} 
@@ -229,70 +229,75 @@ function WebLayout({
         />
       </Modal>
 
-      <View style={style.exerciseContainer}>
-        <PageHeading text="Exercises"/>
-        <FormInput
-          control={control}
-          name="exerciseTitle"
-          placeholder="Enter exercise name"
-          secureTextEntry={false}
-          rules={{}}
-        />
-        
-        <View style={style.filters}>
-          <DropDown 
-            dropDownLabel="Pick a level"
-            value={level} 
-            setValue={setLevel} 
-            options={levelsOptions} 
+      <div style={style.webExerciseContainer}>
+        <div style={style.sidePanel}>
+          <PageHeading text="Exercises"/>
+          <FormInput
+            control={control}
+            name="exerciseTitle"
+            placeholder="Enter exercise name"
+            secureTextEntry={false}
+            rules={{}}
           />
-          <DropDown 
-            dropDownLabel="Pick a body part"
-            value={bodyPart} 
-            setValue={setBodyPart} 
-            options={bodyPartsOptions} 
-          />
-          <DropDown 
-            dropDownLabel="Pick a type"
-            value={type} 
-            setValue={setType} 
-            options={typesOptions} 
-          />
-          <DropDown 
-            dropDownLabel="Pick equipment"
-            value={equipment} 
-            setValue={setEquipment} 
-            options={equipmentsOptions} 
-          />
-        </View>
+          
+          <div style={style.filters}>
+            <DropDown 
+              dropDownLabel="Pick a level"
+              value={level} 
+              setValue={setLevel} 
+              options={levelsOptions} 
+            />
+            <DropDown 
+              dropDownLabel="Pick a body part"
+              value={bodyPart} 
+              setValue={setBodyPart} 
+              options={bodyPartsOptions} 
+            />
+            <DropDown 
+              dropDownLabel="Pick a type"
+              value={type} 
+              setValue={setType} 
+              options={typesOptions} 
+            />
+            <DropDown 
+              dropDownLabel="Pick equipment"
+              value={equipment} 
+              setValue={setEquipment} 
+              options={equipmentsOptions} 
+            />
+          </div>
 
-        <Button text="Search" onPress={handleSubmit(onSearch)}/>
+          <Button text="Search" onPress={handleSubmit(onSearch)}/>
+        </div>
 
-        {
-          error ? <ErrorMessage message={error} /> :
-          <View style={style.individualExercisesContainer}>
-            {
-              exercises.map((exercise) => {
-                return <SingleExercise
-                  exercise={exercise}
-                  key={exercise._id}
-                  onPlusSignClick={() => {
-                    setSelectedExercise(exercise);
-                    setShowAddToWorkoutModal(true);
-                  }}
-                />
-              })
-            }
-          </View>
-        }
+        <div style={style.exercisesPanel}>
+          {
+            error ? <ErrorMessage message={error} /> :
+            <div style={style.webIndividualContainer}>
+              {
+                exercises.map((exercise) => {
+                  return <SingleExercise
+                    exercise={exercise}
+                    key={exercise._id}
+                    onPlusSignClick={() => {
+                      setSelectedExercise(exercise);
+                      setShowAddToWorkoutModal(true);
+                    }}
+                  />
+                })
+              }
+              {
+                loading ? <Loading size="large" color="#000000" /> : <></>
+              }
+              <Button text="Load more" onPress={handleSubmit(loadMore)}/>
 
-        {
-          loading ? <Loading size="large" color="#000000" /> : <></>
-        }
-
-        <Button text="Load more" onPress={handleSubmit(loadMore)}/>
-      </View>
-    </Container>
+              {/* Fixes the load more button not fully showing */}
+              <div style={{ margin: 10 }} />
+            </div>
+          }
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -304,6 +309,13 @@ const style = StyleSheet.create({
     height: '100%',
     gap: 10
   },
+  webExerciseContainer: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-start'
+  },
   individualExercisesContainer: {
     marginVertical: 25,
     width: '100%',
@@ -312,11 +324,34 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     gap: 20,
   },
+  sidePanel: {
+    height: '100%',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 10,
+    margin: 20
+  },
+  exercisesPanel: {
+    height: '100%',
+    flex: 2,
+    padding: 20
+  },
+  webIndividualContainer: {
+    height: '100%',
+    overflowY: 'scroll',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 20
+  },
   filters: {
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-evenly',
-    alignItems: 'center'
+    alignItems: 'center',
+    gap: 10
   }
 });
