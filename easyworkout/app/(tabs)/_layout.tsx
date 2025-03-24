@@ -18,6 +18,8 @@ export default function TabLayout() {
     return <Loading size='small' color='white' />;
   }
 
+  const tabBarPosition = Platform.OS === "web" ? "top" : "bottom";
+
   // depending on the session, we can show different tabs
   // href null is used to disable the tab so it won't be shown
   return (
@@ -31,6 +33,7 @@ export default function TabLayout() {
           },
           default: {},
         }),
+        tabBarPosition: tabBarPosition
       }}>
       { session ? (
         [
