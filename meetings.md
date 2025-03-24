@@ -322,3 +322,60 @@ Planning sprint 3 and creating the issues
 - **Prabhjot Aulakh**: Finish assigned P0 bugs
 - **Kristian Garkov**: Finish assigned P0 bugs
 - **Johakim Fontaine Barboza**: Finish assigned P0 bugs
+
+
+### Meeting : 2025-03-14 12:00PM (1 hour)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Worked on fixing all known issues and checked up on whtat everyone was doing
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Finished assigned P0 bugs, research AI
+- **Prabhjot Aulakh**: Finished assigned P0 bugs
+- **Kristian Garkov**: Finished assigned P0 bugs
+- **Johakim Fontaine Barboza**: Finished assigned P0 bugs
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Start working on implementing the AI workout generation
+- **Prabhjot Aulakh**: See profile pictures in workouts and start working on progress tacking
+- **Kristian Garkov**: Implement web version of the app
+- **Johakim Fontaine Barboza**: Finish quality of life changes and start working on JWT refresh
+
+
+### Meeting : 2025-03-24 2:30PM (30 min)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Keep working on finializing the remaining features and check up on everyone
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Finished implementing basic AI into app
+- **Prabhjot Aulakh**: Finished adding profile pictures to workouts and currently working on progression tracking
+- **Kristian Garkov**: Still working on implementing the web version
+- **Johakim Fontaine Barboza**: Finished solving quality of life problems and currently worjing on JWT refresh
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Do more reseach on how to use more advanced AI and implement streaks
+- **Prabhjot Aulakh**: Finish progression tracking and implements graphs for visualizing progression
+- **Kristian Garkov**: Finish implementing web version of the app.
+- **Johakim Fontaine Barboza**: Finish JWT refresh and implement limit on AI usage
+
+
+
