@@ -6,6 +6,7 @@ import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
+import SuccessMessage from "@/components/ui/SuccessMessage";
 import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useCallback, useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 export default function CompletedWorkoutsScreen() {
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [logs, setLogs] = useState<WorkoutLog[]>([]);
   const [startDate, setStartDate] = useState<Date>(new Date(Date.now()));
@@ -40,6 +42,23 @@ export default function CompletedWorkoutsScreen() {
       setLoading(false);
     }
   }, [session]);
+
+  const deleteLogEntry = async (logId: string) => {
+    try {
+      const res = await fetch(`${API_HOST}/api/progress/delete/${logId}/`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${session}`
+        }
+      });
+      if (!res.ok) 
+        throw new Error("Cannot delete workout, try again later");
+      setLogs(prev => prev.filter(log => log._id != logId));
+      setSuccess("Successfully deleted log entry");
+    } catch (error) {
+      setError((error as Error).message);
+    } 
+  }
 
   const getWorkoutsInBetweenDates = async () => {
     setError("");
@@ -129,15 +148,21 @@ export default function CompletedWorkoutsScreen() {
           <Button text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
           <Button text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
           <Button text="Find by dates" onPress={getWorkoutsInBetweenDates}/>
-          { error && <ErrorMessage message={error} />}
+          { error && <ErrorMessage message={error} /> }
+          { success && <SuccessMessage message={success} /> }
         </View>
         { loading && <Loading size="large" color="#000000"/>}
         <View style={style.containerWorkouts}>
-          { logs.length > 0 && logs.map((log, key) => {
+          { logs.length > 0 && logs.map((log) => {
             return (
               <View style={style.logContainer}>
                 <Text style={style.completedOn}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
-                <SingleWorkout workout={log.workout} key={key} />
+                <SingleWorkout 
+                  workout={log.workout} 
+                  key={log._id} 
+                  showRemoveEntry={true}
+                  onRemoveEntry={() => deleteLogEntry(log._id)}
+                />
               </View>
             ); 
           })}
@@ -152,7 +177,8 @@ const style = StyleSheet.create({
   },
   logContainer: {
     display: 'flex',
-    marginVertical: 20
+    marginVertical: 20,
+    gap: 10
   },
   completedOn: {
     fontSize: 18,

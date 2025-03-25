@@ -145,4 +145,14 @@ router.post("/between", protect, async (req: AuthRequest, res: Response, next: N
   }
 });
 
+router.delete("/delete/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const logId = req.params.id;
+    await WorkoutLog.findByIdAndDelete(logId);  
+    res.status(200).json({ message: "succesfully deleted the log"});
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;

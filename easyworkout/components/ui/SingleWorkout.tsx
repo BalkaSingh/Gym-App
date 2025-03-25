@@ -15,11 +15,20 @@ type SingleWorkoutProps = {
   workout: Workout;
   showViewProfile?: boolean;
   showAddToLog?: boolean;
-  onAddToLog?: () => void
+  onAddToLog?: () => void;
+  showRemoveEntry?: boolean;
+  onRemoveEntry?: () => void;
 };
 
 // This is a generic custom workout card component that can be used throughout the app.
-export default function SingleWorkout({ workout, showViewProfile = true, showAddToLog = false, onAddToLog = () => {} }: SingleWorkoutProps) {
+export default function SingleWorkout({ 
+  workout, 
+  showViewProfile = true, 
+  showAddToLog = false, 
+  showRemoveEntry = false,
+  onAddToLog = () => {},
+  onRemoveEntry = () => {}
+}: SingleWorkoutProps) {
   const router = useRouter();
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
@@ -108,6 +117,7 @@ export default function SingleWorkout({ workout, showViewProfile = true, showAdd
         onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
       />
       { showAddToLog && <ReverseButton text="Add to progression" onPress={onAddToLog} />  }
+      { showRemoveEntry && <ReverseButton text="Remove log entry" onPress={onRemoveEntry}/> }
     </View>
   );
 }
