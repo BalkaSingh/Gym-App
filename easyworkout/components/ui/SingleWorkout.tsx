@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useColorScheme, Alert, Platform } from "react-native";
+import { View, Text, StyleSheet, useColorScheme, Alert, Platform, TouchableOpacity } from "react-native";
 import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
@@ -183,7 +183,9 @@ function DeleteModal({setShowModal, workout, session, setSuccess, setError}: any
       <Text style={textColor}>Are you sure you want to delete this workout?</Text>
       <div style={style.buttons}>
         <Button text="Cancel" onPress={() => setShowModal(false)} />
-        <ReverseButton text="Delete" onPress={async () => await removeWorkout()} />
+        <TouchableOpacity style={[style.submit, { backgroundColor: "red" }]} onPress={async () => await removeWorkout()}>
+          <Text style={style.deleteText}>Delete</Text>
+        </TouchableOpacity>
       </div>
     </div>
   )
@@ -299,6 +301,22 @@ const style = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     gap: 10
+  },
+  submit: {
+    width: '100%',
+    height: 40,
+    color: 'blue',
+    borderRadius: 10,
+    textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteText: {
+    fontFamily: 'Outfit',
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: Colors.white
   }
 });
 
