@@ -145,6 +145,35 @@ router.post("/between", protect, async (req: AuthRequest, res: Response, next: N
   }
 });
 
+router.put("/update/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const newDate = new Date(new Date(req.body.newDate).toDateString());
+    const logId = req.params.id;
+    await WorkoutLog.findByIdAndUpdate(logId, {
+      completedOn: newDate
+    });
+    res.status(200).json({ message: "successfully updated log "});
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  const logId = req.params.id;
+  try {
+    const log = await WorkoutLog.findById(logId).populate({
+      path: "workout",
+      populate: {
+        path: "user"
+      }
+    });
+    if (!log) throw new AppError("Log not found", 404);
+    res.status(200).json(log);
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.delete("/delete/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const logId = req.params.id;

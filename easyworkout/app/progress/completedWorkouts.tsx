@@ -9,6 +9,7 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -58,6 +59,10 @@ export default function CompletedWorkoutsScreen() {
     } catch (error) {
       setError((error as Error).message);
     } 
+  }
+
+  const onUpdateLogEntry = (logId: string) => {
+    router.push(`/progress/updateWorkoutProgress?logId=${logId}`);
   }
 
   const getWorkoutsInBetweenDates = async () => {
@@ -162,6 +167,8 @@ export default function CompletedWorkoutsScreen() {
                   key={log._id} 
                   showRemoveEntry={true}
                   onRemoveEntry={() => deleteLogEntry(log._id)}
+                  showUpdateLog={true}
+                  onUpdateLog={() => onUpdateLogEntry(log._id)}
                 />
               </View>
             ); 

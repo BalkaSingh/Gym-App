@@ -67,9 +67,6 @@ export default function LoggingScreen() {
           <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")}/>
         </View>
         {
-          loading ? 
-            <Loading size="large" color="#000000"/>
-            :
             workouts.length > 0 && workouts.map((workout, key) => {
               return <SingleWorkout 
                 key={key} workout={workout} 
@@ -81,11 +78,7 @@ export default function LoggingScreen() {
       </View>
       
       <View style={style.loggingSection}>
-        <PageHeading text="Your favourite workouts"/>
         {
-          loading ? 
-            <Loading size="large" color="#000000"/>
-            :
             favouriteWorkouts.length > 0 && favouriteWorkouts.map((workout, key) => {
               return <SingleWorkout 
                 key={key} workout={workout} 
