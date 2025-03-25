@@ -445,34 +445,61 @@ router.post('/signin', async (req, res, next) => {
   }
 });
 
-// from https://medium.com/@techsuneel99/jwt-authentication-in-nodejs-refresh-jwt-with-cookie-based-token-37348ff685bf
+// inspired from https://medium.com/@techsuneel99/jwt-authentication-in-nodejs-refresh-jwt-with-cookie-based-token-37348ff685bf
 router.post('/refresh', async (req, res, next) => {
   try {
     let refreshToken : string;
 
-    // for mobile
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer')
-    ) {
-      // get everything after 'Bearer '
-      refreshToken = req.headers.authorization.split(' ')[1];
-    } 
-    // for web
-    else if (req.cookies.token) {
-      refreshToken = req.cookies.token;
+    // for web look at cookies, for mobile look at body
+    if (req.cookies.refreshToken) {
+      refreshToken = req.cookies.refreshToken;
+    } else {
+      refreshToken = req.body.refreshToken;
     }
-    else {
-      res.status(401).json({ message: 'Unauthorized' });
-      return;
-    }
-    // TODO check what the decoded output looks like cus this might not work
-    const decoded = jwt.verify(refreshToken, String(process.env.JWT_SECRET)) as { user: string };
-    const accessToken = jwt.sign({ user: decoded.user }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
 
-    res
-      .header('Authorization', accessToken)
-      .send(decoded.user);
+    if (!refreshToken) {
+      throw new AppError('Refresh token required', 400);
+    }
+
+    // find the user with the refresh token and check if it is not expired
+    const user = await User.findOne({ 
+      refreshToken,
+      refreshTokenExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      throw new AppError('Invalid refresh token', 401);
+    }
+
+    // make the new access token and refresh token
+    const newAccessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+    const newRefreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '7d' });
+    const newRefreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
+
+    // update the refresh token and expiry date in the database
+    user.refreshToken = newRefreshToken;
+    user.refreshTokenExpires = new Date(newRefreshTokenExpires);
+    await user.save();
+
+    // set new tokens in cookies the already existing cookies (web)
+    res.cookie('accessToken', newAccessToken, { 
+      httpOnly: true,
+      sameSite: 'strict',
+      maxAge: 1000 * 60 * 60,
+    });
+
+    res.cookie('refreshToken', newRefreshToken, {
+      httpOnly: true,
+      sameSite: 'strict',
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+    });
+
+    // send new tokens in the response (mobile)
+    res.status(200).json({
+      status: 'success',
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+    });
   } catch (error) {
     next(error);
   }
