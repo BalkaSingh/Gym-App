@@ -817,33 +817,16 @@ router.get('/logout', (req, res) => {
  */
 export const protect = async (req : AuthRequest, res : Response, next : NextFunction) => {
   try {
-    let accessToken : string;
-    let refreshToken : string;
-
-    // for mobile
-    if (
-      !req.cookies.refreshToken &&
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer')
-    ) {
-      // get everything after 'Bearer '
+    let accessToken: string;
+    
+    // mobile use the header, web use the cookie
+    if (req.headers.authorization?.startsWith('Bearer')) {
+      // since the Authorization header is written "Bearer the_token" we need to split it
       accessToken = req.headers.authorization.split(' ')[1];
-      // Custom header for refresh token refresh
-      refreshToken = req.headers.refresh?.split(' ')[1];
-    } 
-    // for web
-    else if (
-      req.cookies.refreshToken &&
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer')
-    ) {
-      // get everything after 'Bearer '
-      accessToken = req.headers.authorization.split(' ')[1];
-      refreshToken = req.cookies.refreshToken;
-    }
-    else {
-      res.status(401).json({ message: 'Unauthorized' });
-      return;
+    } else if (req.cookies.token) {
+      accessToken = req.cookies.accessToken;
+    } else {
+      return res.status(401).json({ message: 'Unauthorized' });
     }
 
     // we need the "as" to tell typescript that there is a userId in the decoded jwt
