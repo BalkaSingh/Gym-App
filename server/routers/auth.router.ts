@@ -279,14 +279,31 @@ router.post('/register', async (req, res, next) => {
 
       // we create an access token and a refresh token
       const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
-      const refreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1d' });
+      const refreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '7d' });
+      const refreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
+      // save the refresh token and the expiry date in the database right away
+      user.refreshToken = refreshToken;
+      user.refreshTokenExpires = new Date(refreshTokenExpires);
+      await user.save();
+
+
+      // set the access token in a cookie for web
+      res.cookie('accessToken', accessToken, { 
+        httpOnly: true,
+        sameSite: 'strict',
+        // if we get https in production than uncomment this line
+        // secure: process.env.NODE_ENV === 'production',
+        maxAge: 1000 * 60 * 60,  // 1 hour, this might be redundant
+      });
+
+      // set the refresh token in a cookie for web
       res.cookie('refreshToken', refreshToken, { 
         httpOnly: true,
         sameSite: 'strict',
         // if we get https in production than uncomment this line
         // secure: process.env.NODE_ENV === 'production',
-        maxAge: 1000 * 60 * 60 * 24,  // 1 day, this might be redundant
+        maxAge: 1000 * 60 * 60 * 24 * 7,  // 7 day, this might be redundant
       });
 
       // this is for authorization
@@ -407,7 +424,7 @@ router.post('/signin', async (req, res, next) => {
     user.refreshTokenExpires = new Date(refreshTokenExpires);
     await user.save();
 
-    // set the refresh token in a cookie for web
+    // set the access token in a cookie for web
     res.cookie('accessToken', accessToken, { 
       httpOnly: true,
       sameSite: 'strict',
