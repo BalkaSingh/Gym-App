@@ -7,8 +7,8 @@ export interface IUser extends Document {
     email: string;
     username: string;
     password: string;
-    refreshToken: string;
-    refreshTokenExpires: Date;
+    refreshToken: string | null;
+    refreshTokenExpires: Date | null;
     imageUrl?: string;
     favoriteWorkouts: (typeof Workout)[];
 }

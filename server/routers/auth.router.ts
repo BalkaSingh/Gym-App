@@ -848,11 +848,19 @@ export const protect = async (req : AuthRequest, res : Response, next : NextFunc
 
 router.get('/logout', protect, async (req : AuthRequest, res : Response, next : NextFunction) => {
   try {
+    // even though user should always be defined here, we check because typescript complains
+    if (!req.user) {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+
+    req.user.refreshToken = null;
+    req.user.refreshTokenExpires = null;
+    await req.user.save();
+
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-
     
-
     res.status(200).json({ message: 'Logged out' });
   } catch (error) {
     next(error);
