@@ -774,6 +774,48 @@ router.post("/reset-password-page", async (req, res, next) => {
 });
 
 /**
+ * Middleware for validating a JWT, protecting a route and making it authenticated
+ * 
+ * @param {AuthRequest} req - Authenticated request 
+ * @param {Response} res - Response 
+ * @param {NextFunction} next - Authenticated request 
+ */
+export const protect = async (req : AuthRequest, res : Response, next : NextFunction) => {
+  try {
+    let accessToken: string;
+    
+    // mobile use the header, web use the cookie
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer')
+    ) {
+      // since the Authorization header is written "Bearer the_token" we need to split it
+      accessToken = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies.token) {
+      accessToken = req.cookies.accessToken;
+    } else {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+
+    // we need the "as" to tell typescript that there is a userId in the decoded jwt
+    const decoded = jwt.verify(accessToken, String(process.env.JWT_SECRET)) as { userId: string };
+
+    const user = await User.findById(decoded.userId);
+
+    if (!user) {
+      res.status(401).json({ message: 'User not found or does not exist' });
+      return;
+    }
+
+    req.user = user;
+    next();
+  } catch (error : unknown) {
+    next(error);
+  }
+};
+
+/**
  * @swagger
  * /api/auth/logout:
  *   get:
@@ -803,47 +845,17 @@ router.post("/reset-password-page", async (req, res, next) => {
  *                   type: string
  *                   example: "Internal server error"
  */
-router.get('/logout', (req, res) => {
-  res.clearCookie('token');
-  res.status(200).json({ message: 'Logged out' });
-});
 
-/**
- * Middleware for validating a JWT, protecting a route and making it authenticated
- * 
- * @param {AuthRequest} req - Authenticated request 
- * @param {Response} res - Response 
- * @param {NextFunction} next - Authenticated request 
- */
-export const protect = async (req : AuthRequest, res : Response, next : NextFunction) => {
+router.get('/logout', protect, async (req : AuthRequest, res : Response, next : NextFunction) => {
   try {
-    let accessToken: string;
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+
     
-    // mobile use the header, web use the cookie
-    if (req.headers.authorization?.startsWith('Bearer')) {
-      // since the Authorization header is written "Bearer the_token" we need to split it
-      accessToken = req.headers.authorization.split(' ')[1];
-    } else if (req.cookies.token) {
-      accessToken = req.cookies.accessToken;
-    } else {
-      return res.status(401).json({ message: 'Unauthorized' });
-    }
 
-    // we need the "as" to tell typescript that there is a userId in the decoded jwt
-    const decoded = jwt.verify(accessToken, String(process.env.JWT_SECRET)) as { userId: string };
-
-    const user = await User.findById(decoded.userId);
-
-    if (!user) {
-      res.status(401).json({ message: 'User not found or does not exist' });
-      return;
-    }
-
-    req.user = user;
-    next();
-  } catch (error : unknown) {
+    res.status(200).json({ message: 'Logged out' });
+  } catch (error) {
     next(error);
   }
-};
-
+});
 export default router;
