@@ -182,7 +182,7 @@ const style = StyleSheet.create({
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around'
+    justifyContent: 'space-evenly'
   },
   row: {
     display: 'flex',
