@@ -41,3 +41,28 @@ Then, run `npm run client` in the project root to start the app. Follow the inst
 - **Icons**: Icons used in the project are sourced from **Expo vector-icons** on github. For more information, visit the [IonIcons github](https://github.com/expo/vector-icons/blob/master/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json).
 
 
+## Why AI API for Dataset Processing Was Not Implemented
+While designing this project, one of the planned features was to integrate an AI API capable of:
+
+- Accepting large input files (datasets)
+
+- Processing them using advanced AI models
+
+- Automatically pushing the processed objects/results into my database
+
+**However, after thorough research and testing, this feature was not achiveable due to the following reasons:**
+
+### 1 : Free AI API Limitations
+- All free AI APIs currently available have strict limitations on file sizes and payloads.
+
+- Most free-tier APIs either only accept small text inputs (often have a maximum at 2,000-4,000 characters) or only support very limited file uploads with strict rate limits (limited amount of free credits).
+
+### 2 : Lack of DB Integration on Free Plans
+- APIs that offer automatic backend-to-database integrations or data processing pipelines (like for example Google Cloud AI or AWS AI services) require paid tiers or cloud credits.
+
+- Free services are primarily demonstration tools and do not allow programmatic pushes to external databases.
+
+### Conclusion
+Due to these constraints and project rules (free APIs only because money charges not allowed), we made the decision to leave out this feature and instead focus on simple text suggestions with small API requests using a form. 
+
+If in the future the project evolves to be financed by ourselves or new AI models are made, this feature can be verified and implemented.
