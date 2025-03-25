@@ -35,9 +35,9 @@ export default function UpdateWorkoutProgressScreen() {
         throw new Error("Failed to fetch workout");
       }
       const data = await response.json();
-      console.log(data);
-      setLog(data);
       
+      setLog(data);
+      setDate()
     } catch (error) {
       setError((error as Error).message);
     } finally {
