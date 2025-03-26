@@ -16,7 +16,7 @@ export default function Button({text, onPress, disabled=false, width}: ButtonPro
   const buttonStyle = colorScheme === "light" ? style.lightThemeContainer : style.darkThemeContainer;
   const fontColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
-  const buttonWidth = Platform.OS === "web" ? `${width}%` : "100%";
+  const buttonWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
 
   return (
     <TouchableOpacity style={[disabled ? style.disabled : style.submit, buttonStyle, { width: buttonWidth as any }]} onPress={onPress} disabled={disabled}>

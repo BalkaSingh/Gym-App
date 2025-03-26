@@ -29,7 +29,7 @@ export default function FormInput({
 
   const inputTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
 
-  const inputWidth = Platform.OS === "web" ? `${width}%` : "100%";
+  const inputWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
 
   return (
     <Controller 
