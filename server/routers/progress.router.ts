@@ -99,6 +99,50 @@ router.post("/create", protect, async (req: AuthRequest, res: Response, next: Ne
   }
 });
 
+/**
+ * @swagger
+ * /api/progress/:
+ *   get:
+ *     summary: Retrieve workout logs for the authenticated user
+ *     description: Fetches workout logs associated with the authenticated user, sorted by completion date in descending order.
+ *     security:
+ *       - BearerAuth: []
+ *     tags:
+ *       - Workout Logs
+ *     responses:
+ *       200:
+ *         description: A list of workout logs
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   _id:
+ *                     type: string
+ *                     description: Unique identifier for the workout log
+ *                   user:
+ *                     type: string
+ *                     description: ID of the user associated with the log
+ *                   completedOn:
+ *                     type: string
+ *                     format: date-time
+ *                     description: The date when the workout was completed
+ *                   workout:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                         description: Unique identifier for the workout
+ *                       user:
+ *                         type: string
+ *                         description: ID of the user who created the workout
+ *       401:
+ *         description: Unauthorized, invalid or missing authentication token
+ *       500:
+ *         description: Internal server error
+ */
 router.get("/", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   const userId = req.user?._id;
   try {
@@ -118,6 +162,67 @@ router.get("/", protect, async (req: AuthRequest, res: Response, next: NextFunct
   }
 });
 
+/**
+ * @swagger
+ * /api/progress/between:
+ *   post:
+ *     summary: Retrieve workout logs within a date range for the authenticated user
+ *     description: Fetches workout logs for the authenticated user within the specified date range, sorted by completion date in descending order.
+ *     security:
+ *       - BearerAuth: []
+ *     tags:
+ *       - Workout Logs
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               begin:
+ *                 type: string
+ *                 format: date
+ *                 description: Start date of the range (optional, defaults to today if not provided)
+ *               end:
+ *                 type: string
+ *                 format: date
+ *                 description: End date of the range (optional, defaults to today if not provided)
+ *     responses:
+ *       200:
+ *         description: A list of workout logs within the date range
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   _id:
+ *                     type: string
+ *                     description: Unique identifier for the workout log
+ *                   user:
+ *                     type: string
+ *                     description: ID of the user associated with the log
+ *                   completedOn:
+ *                     type: string
+ *                     format: date-time
+ *                     description: The date when the workout was completed
+ *                   workout:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                         description: Unique identifier for the workout
+ *                       user:
+ *                         type: string
+ *                         description: ID of the user who created the workout
+ *       400:
+ *         description: Bad request, invalid date format
+ *       401:
+ *         description: Unauthorized, invalid or missing authentication token
+ *       500:
+ *         description: Internal server error
+ */
 router.post("/between", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   const userId = req.user?._id;
   const begin = req.body.begin ? new Date(new Date(req.body.begin).toDateString()) : new Date(new Date().toDateString());
@@ -145,6 +250,54 @@ router.post("/between", protect, async (req: AuthRequest, res: Response, next: N
   }
 });
 
+/**
+ * @swagger
+ * /api/progress/update/{id}:
+ *   put:
+ *     summary: Update the completion date of a workout log
+ *     description: Updates the completion date of a specific workout log for the authenticated user.
+ *     security:
+ *       - BearerAuth: []
+ *     tags:
+ *       - Workout Logs
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique identifier of the workout log to be updated
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               newDate:
+ *                 type: string
+ *                 format: date
+ *                 description: The new completion date for the workout log
+ *     responses:
+ *       200:
+ *         description: Successfully updated the workout log
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "successfully updated log"
+ *       400:
+ *         description: Bad request, invalid date format or missing parameters
+ *       401:
+ *         description: Unauthorized, invalid or missing authentication token
+ *       404:
+ *         description: Workout log not found
+ *       500:
+ *         description: Internal server error
+ */
 router.put("/update/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const newDate = new Date(new Date(req.body.newDate).toDateString());
@@ -158,6 +311,59 @@ router.put("/update/:id", protect, async (req: AuthRequest, res: Response, next:
   }
 });
 
+/**
+ * @swagger
+ * /api/progress/{id}:
+ *   get:
+ *     summary: Retrieve a specific workout log
+ *     description: Fetches a workout log by its unique identifier for the authenticated user.
+ *     security:
+ *       - BearerAuth: []
+ *     tags:
+ *       - Workout Logs
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique identifier of the workout log to retrieve
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved the workout log
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 _id:
+ *                   type: string
+ *                   description: Unique identifier for the workout log
+ *                 user:
+ *                   type: string
+ *                   description: ID of the user associated with the log
+ *                 completedOn:
+ *                   type: string
+ *                   format: date-time
+ *                   description: The date when the workout was completed
+ *                 workout:
+ *                   type: object
+ *                   properties:
+ *                     _id:
+ *                       type: string
+ *                       description: Unique identifier for the workout
+ *                     user:
+ *                       type: string
+ *                       description: ID of the user who created the workout
+ *       400:
+ *         description: Bad request, invalid log ID format
+ *       401:
+ *         description: Unauthorized, invalid or missing authentication token
+ *       404:
+ *         description: Workout log not found
+ *       500:
+ *         description: Internal server error
+ */
 router.get("/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   const logId = req.params.id;
   try {
@@ -174,6 +380,43 @@ router.get("/:id", protect, async (req: AuthRequest, res: Response, next: NextFu
   }
 });
 
+/**
+ * @swagger
+ * /api/progress/delete/{id}:
+ *   delete:
+ *     summary: Delete a specific workout log
+ *     description: Deletes a workout log by its unique identifier for the authenticated user.
+ *     security:
+ *       - BearerAuth: []
+ *     tags:
+ *       - Workout Logs
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique identifier of the workout log to delete
+ *     responses:
+ *       200:
+ *         description: Successfully deleted the workout log
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "successfully deleted the log"
+ *       400:
+ *         description: Bad request, invalid log ID format
+ *       401:
+ *         description: Unauthorized, invalid or missing authentication token
+ *       404:
+ *         description: Workout log not found
+ *       500:
+ *         description: Internal server error
+ */
 router.delete("/delete/:id", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const logId = req.params.id;
