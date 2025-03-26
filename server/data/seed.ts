@@ -36,6 +36,10 @@ const deleteUsers = async (): Promise<void> => {
     await User.deleteMany();
 }
 
+const deleteLogs = async () => {
+    await WorkoutLog.deleteMany();
+}
+
 /**
  * Checks if a file path extension is csv
  * @param {String} filePath - CSV path
@@ -207,6 +211,10 @@ const addWorkoutLogsToEveryUser = async () => {
         console.log("Deleting users...");
         await deleteUsers();
         console.log("Deleted users");
+
+        console.log("Deleting logs...");
+        await deleteLogs();
+        console.log("Deleted logs");
 
         console.log("Adding users...");
         await addUsers(); 
