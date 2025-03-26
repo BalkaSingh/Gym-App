@@ -9,7 +9,7 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -138,6 +138,10 @@ export default function CompletedWorkoutsScreen() {
     showEndMode('date');
   };
 
+  useFocusEffect(useCallback(() => {
+    getCompletedWorkouts();
+  }, [getCompletedWorkouts]));
+
   useEffect(() => {
     getCompletedWorkouts();
   }, [getCompletedWorkouts]);
@@ -160,11 +164,10 @@ export default function CompletedWorkoutsScreen() {
         <View style={style.containerWorkouts}>
           { logs.length > 0 && logs.map((log) => {
             return (
-              <View style={style.logContainer}>
+              <View key={log._id} style={style.logContainer}>
                 <Text style={style.completedOn}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
                 <SingleWorkout 
                   workout={log.workout} 
-                  key={log._id} 
                   showRemoveEntry={true}
                   onRemoveEntry={() => deleteLogEntry(log._id)}
                   showUpdateLog={true}

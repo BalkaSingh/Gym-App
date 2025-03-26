@@ -37,13 +37,13 @@ export default function UpdateWorkoutProgressScreen() {
       const data = await response.json();
       
       setLog(data);
-      setDate()
+      setDate(new Date(data.completedOn));
     } catch (error) {
       setError((error as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [session, logId]);
+  }, [logId, session]);
 
   useEffect(() => {
     fetchLog();
@@ -57,8 +57,8 @@ export default function UpdateWorkoutProgressScreen() {
     setSuccess("");
     setLoading(true);
     try {
-      const response = await fetch(`${API_HOST}/api/progress/update`, {
-        method: "POST",
+      const response = await fetch(`${API_HOST}/api/progress/update/${log?._id}`, {
+        method: "PUT",
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session}`
