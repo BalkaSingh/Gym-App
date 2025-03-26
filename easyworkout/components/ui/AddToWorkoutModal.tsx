@@ -127,44 +127,56 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
                 <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Equipment: {selectedExercise?.equipment}</Text>
               </View>
 
-              <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Sets:</Text>
-              <FormInput
-                control={control}
-                name="sets"
-                placeholder="Number of sets"
-                secureTextEntry={false}
-                rules={{}}
-                isNumberInput={true}
-              />
-              <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Reps:</Text>
-              <FormInput
-                control={control}
-                name="reps"
-                placeholder="Number of reps"
-                secureTextEntry={false}
-                rules={{}}
-                isNumberInput={true}
-              />
-              <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Weight:</Text>
-              <FormInput
-                control={control}
-                name="weight"
-                placeholder="Add weight (lbs)"
-                secureTextEntry={false}
-                rules={{}}
-                isNumberInput={true}
-              />
+              <View style={style.updateFields}>
+                <View style={style.input}>
+                  <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Sets:</Text>
+                  <FormInput
+                    control={control}
+                    name="sets"
+                    placeholder="Number of sets"
+                    secureTextEntry={false}
+                    rules={{}}
+                    isNumberInput={true}
+                  />
+                </View>
+
+                <View style={style.input}>
+                  <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Reps:</Text>
+                  <FormInput
+                    control={control}
+                    name="reps"
+                    placeholder="Number of reps"
+                    secureTextEntry={false}
+                    rules={{}}
+                    isNumberInput={true}
+                  />
+                </View>
+
+                <View style={style.input}>
+                  <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Weight:</Text>
+                  <FormInput
+                    control={control}
+                    name="weight"
+                    placeholder="Add weight (lbs)"
+                    secureTextEntry={false}
+                    rules={{}}
+                    isNumberInput={true}
+                  />
+                </View>
+              </View>
               <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Please select a workout to add this exercise to:</Text>
               { success && <SuccessMessage message={success} /> }
               { error && <ErrorMessage message={error} /> }
-              {workouts.map((workout) => {
-                return (
-                  <Button text={workout.name} key={workout._id} onPress={() => {
-                      setSelectedWorkout(workout)
-                    }}
-                  />
-                )
-              })}
+              <View style={style.workouts}>
+                {workouts.map((workout) => {
+                  return (
+                    <Button text={workout.name} key={workout._id} width="20" onPress={() => {
+                        setSelectedWorkout(workout)
+                      }}
+                    />
+                  )
+                })}
+              </View>
               <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Selected workout: {selectedWorkout?.name}</Text>
               <Button text="Add exercise to selected workout" onPress={handleSubmit(addExerciseToWorkout)}/>
             </>
@@ -188,6 +200,23 @@ const style = StyleSheet.create({
   infoRow: {
     textAlign: 'center',
     fontWeight: 'bold'
+  },
+  updateFields: {
+    width: "100%",
+    display: "flex",
+    flexDirection: "row",
+    gap: 20
+  },
+  input: {
+    flex: 1
+  },
+  workouts: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20
   },
   lightThemeText: {
     color: Colors.black
