@@ -8,6 +8,7 @@ import PageHeading from "@/components/ui/PageHeading";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { StyleSheet, View } from "react-native";
 
 type PwReset = {
   email: string
@@ -38,17 +39,31 @@ export default function PasswordResetPage() {
 
   return (
     <Container>
-      <PageHeading text="Password reset"/>
-      <FormInput
-        control={control}
-        name="email"
-        placeholder="Enter email"
-        secureTextEntry={false}
-        rules={{required: true}}
-      />
-      <Button text="Send password reset email" onPress={handleSubmit(sendResetLink)} />
-      { error && <ErrorMessage message={error} /> }
-      { success && <SuccessMessage message={success} /> }
+      <View style={style.resetContainer}>
+        <PageHeading text="Password reset"/>
+        <FormInput
+          control={control}
+          name="email"
+          placeholder="Enter email"
+          secureTextEntry={false}
+          rules={{required: true}}
+          width="30"
+        />
+        <Button text="Send password reset email" onPress={handleSubmit(sendResetLink)} width="20" />
+        { error && <ErrorMessage message={error} /> }
+        { success && <SuccessMessage message={success} /> }
+      </View>
     </Container>
   )
 };
+
+const style = StyleSheet.create({
+  resetContainer: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20
+  }
+});

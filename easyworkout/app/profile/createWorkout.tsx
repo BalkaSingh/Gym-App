@@ -8,7 +8,7 @@ import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useSession } from "@/components/auth/ctx";
 import { useState, useCallback } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { StyleSheet, View, Text, Switch, useColorScheme } from "react-native";
+import { StyleSheet, View, Text, Switch, useColorScheme, Platform } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
 import DescriptionInput from "@/components/ui/DescriptionInput";
@@ -92,6 +92,8 @@ export default function CreateWorkoutScreen() {
     return <Loading size="large"/>
   }
 
+  const switchWidth = Platform.OS === "web" ? "30%" : "100%";
+
   return (
     <Container>
       <View style={style.loginContainer}>
@@ -102,6 +104,7 @@ export default function CreateWorkoutScreen() {
           placeholder="Name"
           name="name"
           secureTextEntry={false}
+          width="30"
         />
         <DescriptionInput 
           control={control}
@@ -109,8 +112,9 @@ export default function CreateWorkoutScreen() {
           placeholder="Description"
           name="description"
           secureTextEntry={false}
+          width="30"
         />
-        <View style={style.switchContainer}>
+        <View style={[style.switchContainer, { width: switchWidth }]}>
           <Text style={[style.switchText, textColor]}>Public</Text>
           <Controller
             control={control}
@@ -125,7 +129,7 @@ export default function CreateWorkoutScreen() {
             )}
           />
         </View>
-        <Button text="Create" onPress={handleSubmit(onSubmit)} />
+        <Button text="Create" onPress={handleSubmit(onSubmit)} width="30" />
         { errors.name && <ErrorMessage message="Name is required"/> }
         { error && <ErrorMessage message={error}/> } 
         { success && <SuccessMessage message="Successfully created workout"/>}

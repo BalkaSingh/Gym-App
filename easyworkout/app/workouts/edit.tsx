@@ -9,7 +9,7 @@ import { Workout } from "@/types/Types";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { StyleSheet, Switch, Text, useColorScheme, View } from "react-native";
+import { Platform, StyleSheet, Switch, Text, useColorScheme, View } from "react-native";
 import { Colors } from "@/constants/Colors";
 import Button from "@/components/ui/Button";
 import SuccessMessage from "@/components/ui/SuccessMessage";
@@ -125,6 +125,8 @@ export default function EditWorkout() {
     }
   }
 
+  const switchWidth = Platform.OS === "web" ? "50%" : "100%";
+
   return (
     <Container>
       <View style={style.editContainer}>
@@ -137,6 +139,7 @@ export default function EditWorkout() {
             placeholder={"Name"}
             name="name"
             secureTextEntry={false}
+            width="50"
           />
           <DescriptionInput 
             control={control}
@@ -144,8 +147,9 @@ export default function EditWorkout() {
             placeholder={"Description"}
             name="description"
             secureTextEntry={false}
+            width="50"
           />
-          <View style={style.switchContainer}>
+          <View style={[style.switchContainer, { width: switchWidth }]}>
             <Text style={[style.switchText, textColor]}>Public</Text>
             <Controller
               control={control}
@@ -161,7 +165,7 @@ export default function EditWorkout() {
             />
           </View>
 
-          <Button text="Update Workout" onPress={handleSubmit(updateWorkout)} />
+          <Button text="Update Workout" onPress={handleSubmit(updateWorkout)} width="50" />
 
           <Text style={[style.switchText, textColor, { textAlign: "center" }]}>Exercises</Text>
 
@@ -287,6 +291,8 @@ const style = StyleSheet.create({
   editContainer: {
     display: "flex",
     flexDirection: "column",
+    justifyContent: 'center',
+    alignItems: 'center',
     gap: 20
   },
   switchContainer: {

@@ -80,6 +80,7 @@ export default function LoginScreen() {
           placeholder="Enter username"
           name="username"
           secureTextEntry={false}
+          width="30"
         />
         <FormInput 
           control={control}
@@ -87,8 +88,9 @@ export default function LoginScreen() {
           placeholder="Enter password"
           name="password"
           secureTextEntry={true}
+          width="30"
         />
-        <Button text="Login" onPress={handleSubmit(onSubmit)} />
+        <Button text="Login" onPress={handleSubmit(onSubmit)} width="20" />
         { errors.username && <ErrorMessage message="Username is required"/> }
         { errors.password && <ErrorMessage message="Username is required"/> }
         { error && <ErrorMessage message={error}/> } 

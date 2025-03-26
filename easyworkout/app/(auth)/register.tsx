@@ -137,6 +137,7 @@ export default function RegisterScreen() {
           name="email"
           secureTextEntry={false}
           enabled={emailAndUsernameIsEditable}
+          width="30"
         />
         <FormInput 
           control={control}
@@ -145,6 +146,7 @@ export default function RegisterScreen() {
           name="username"
           secureTextEntry={false}
           enabled={emailAndUsernameIsEditable}
+          width="30"
         />
         { emailIsVerified && (
           <>
@@ -154,6 +156,7 @@ export default function RegisterScreen() {
               placeholder="Enter password"
               name="password"
               secureTextEntry={true}
+              width="30"
             />
             <FormInput 
               control={control}
@@ -164,6 +167,7 @@ export default function RegisterScreen() {
               placeholder="Retype password"
               name="retypePassword"
               secureTextEntry={true}
+              width="30"
             />
             <Button 
               text="Register" 
@@ -175,10 +179,11 @@ export default function RegisterScreen() {
                 watch('retypePassword') === '' ||
                 watch('password') !== watch('retypePassword')
               }
+              width="20"
             />
           </>
         )}
-        { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} /> }
+        { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} width="20" /> }
         { verificationCodeSent && !emailIsVerified && (
           <>
             <FormInput 

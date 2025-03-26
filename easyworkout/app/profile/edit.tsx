@@ -199,7 +199,7 @@ export default function ProfileScreen() {
                   </TouchableOpacity>
                   <Text style={[style.username, textColor]}>{user?.username}</Text>
               </View>
-              <ReverseButton text="Sign Out" onPress={signOut} />
+              <ReverseButton text="Sign Out" onPress={signOut} width="20" />
           </View>
           <Text style={[style.sectionHeading, textColor]}>Edit Profile</Text>
           <FormInput 
@@ -208,6 +208,7 @@ export default function ProfileScreen() {
             placeholder="Enter old password"
             name="oldPassword"
             secureTextEntry={true}
+            width="30"
           />
           <FormInput 
             control={controlPassword}
@@ -215,8 +216,9 @@ export default function ProfileScreen() {
             placeholder="Enter new password"
             name="newPassword"
             secureTextEntry={true}
+            width="30"
           />
-          <Button text="Change Password" onPress={handleSubmitPassword(onPasswordFormSubmit)} />
+          <Button text="Change Password" onPress={handleSubmitPassword(onPasswordFormSubmit)} width="20" />
           { errorsPassword.oldPassword && <ErrorMessage message="Old Password is required"/> }
           { errorsPassword.newPassword && <ErrorMessage message="New Password is required"/> }
           { error && <ErrorMessage message={error}/> } 
@@ -231,12 +233,17 @@ const style = StyleSheet.create({
     width: '100%',
     height: '100%',
     display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 50
+    padding: 50,
+    gap: 20
   },
   profile: {
     display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
     width: '100%',
     paddingBottom: 40,
     gap: 10,
@@ -246,7 +253,7 @@ const style = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    
+    gap: 20
   },
   username: {
     display: 'flex',
