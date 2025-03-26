@@ -427,4 +427,12 @@ router.delete("/delete/:id", protect, async (req: AuthRequest, res: Response, ne
   }
 });
 
+router.get("/total", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    
+  } catch (error) {
+    next(error);
+  }
+});
+
 export default router;

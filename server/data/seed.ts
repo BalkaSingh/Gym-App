@@ -10,6 +10,7 @@ import Exercise from '../models/exercise';
 import User from '../models/user';
 import Workout from '../models/workout';
 import bcrypt from 'bcrypt';
+import WorkoutLog from '../models/workoutLog';
  
 /**
  * Deletes workout from DB
@@ -135,7 +136,56 @@ const addWorkoutsToEveryUser = async (): Promise<void> => {
         return User.findOneAndUpdate({_id: user._id}, { $set: { favoriteWorkouts: threeRandomWorkouts } })
     });
     await Promise.all(promisesToFavourite3WorkoutsForEachUser);
-};  
+}; 
+
+// https://stackoverflow.com/questions/31378526/generate-random-date-between-two-dates-and-times-in-javascript
+const addWorkoutLogsToEveryUser = async () => {
+    const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
+    const workouts = await Workout.find();
+    
+    const minDate = new Date(2025, 0, 1); // jan 01 2025
+    const maxDate = new Date(2025, 2, 1); // mar 01 2025
+    
+    const randomWorkout = () => workouts.sort(() => Math.random() - 0.5)[0];
+    const randomDate = () => new Date(+minDate + Math.random() * (minDate.getTime() - maxDate.getTime()));
+
+    const logs = [];
+
+    // give each user 30 completed workouts between january and march
+    for (let i = 0; i < 30; i++) {
+        logs.push(new WorkoutLog({
+            user: users[0]._id,
+            workout: randomWorkout()._id,
+            completedOn: randomDate()
+        }));
+    }
+
+    for (let i = 0; i < 30; i++) {
+        logs.push(new WorkoutLog({
+            user: users[1]._id,
+            workout: randomWorkout()._id,
+            completedOn: randomDate()
+        }));
+    }
+
+    for (let i = 0; i < 30; i++) {
+        logs.push(new WorkoutLog({
+            user: users[2]._id,
+            workout: randomWorkout()._id,
+            completedOn: randomDate()
+        }));
+    }
+
+    for (let i = 0; i < 30; i++) {
+        logs.push(new WorkoutLog({
+            user: users[3]._id,
+            workout: randomWorkout()._id,
+            completedOn: randomDate()
+        }));
+    }
+
+    await WorkoutLog.insertMany(logs);
+};
 
 (async () => {
     try {
@@ -169,6 +219,11 @@ const addWorkoutsToEveryUser = async (): Promise<void> => {
         console.log("Adding workouts...");
         await addWorkoutsToEveryUser();
         console.log("Added workouts for every user");
+        
+        console.log("Adding workout logs for everyone...");
+        await addWorkoutLogsToEveryUser();
+        console.log("Added workout logs for every user");
+
         process.exit(0);
     } catch (error) {
         console.error(error);
