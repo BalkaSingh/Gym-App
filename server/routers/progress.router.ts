@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import express, { NextFunction, Response } from "express";
 import { AuthRequest, protect } from "./auth.router";
 import Workout from "../models/workout";
@@ -5,6 +6,38 @@ import { AppError } from "../middleware/error.middleware";
 import WorkoutLog from "../models/workoutLog";
 
 const router = express.Router();
+
+router.get("/totals", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?._id
+    const workoutLogs: any = await WorkoutLog.find({user: userId}).populate({
+      path: "workout",
+      populate: {
+        path: "exercises.exercise",
+        model: "Exercise"
+      }
+    });
+
+    const totalNumWorkouts = workoutLogs.length;
+    let totalNumReps = 0;
+    let totalNumSets = 0;
+
+    workoutLogs.forEach((log: { workout: { exercises: { reps: number; sets: number; }[]; }; }) => {
+      log.workout.exercises.forEach((exercise: { reps: number; sets: number; }) => {
+        totalNumReps += exercise.reps;
+        totalNumSets += exercise.sets;
+      });
+    });
+
+    res.status(200).json({
+      workouts: totalNumWorkouts,
+      sets: totalNumSets,
+      reps: totalNumReps
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 /**
  * @swagger

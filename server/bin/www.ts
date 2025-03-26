@@ -29,6 +29,7 @@ try {
     });
     process.on("SIGINT", (): void => {
         connection.close((): void => console.log("Server stopped"));
+        mongoose.disconnect();
     });
 } catch (error: unknown) {
     console.error(error);

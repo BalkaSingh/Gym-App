@@ -113,14 +113,14 @@ const addWorkoutsToEveryUser = async (): Promise<void> => {
     const description = 'Lorem ipsum odor amet, consectetuer adipiscing elit. Laoreet leo vestibulum donec orci dis. Magna ornare magna vestibulum potenti tellus purus dapibus.';
     const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
     const exercises = await Exercise.find();
-    const get10RandomExercises = () => {
+    const get5RandomExercises = () => {
         return exercises
             .sort(() => Math.random() - 0.5)
             .slice(0, 10)
             .map(exercise => ({
                 exercise: exercise._id,
-                reps: Math.floor(Math.random() * 10) + 1,
-                sets: Math.floor(Math.random() * 10) + 1,
+                reps: 12,
+                sets: Math.floor(Math.random() * 4) + 1,
                 weight: Math.floor(Math.random() * 10) + 1,
             }));
     };
@@ -128,7 +128,7 @@ const addWorkoutsToEveryUser = async (): Promise<void> => {
         Array.from({ length: 10 }, (_, i) => ({
             name: `${user.username} workout #${i + 1}`,
             description,
-            exercises: get10RandomExercises(),
+            exercises: get5RandomExercises(),
             user: user._id,
             isPublic: true,
             favoritesCount: Math.floor(Math.random() * 100) + 1
@@ -156,7 +156,7 @@ const addWorkoutLogsToEveryUser = async () => {
     const logs = [];
 
     // give each user 30 completed workouts between january and march
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[0]._id,
             workout: randomWorkout()._id,
@@ -164,7 +164,7 @@ const addWorkoutLogsToEveryUser = async () => {
         }));
     }
 
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[1]._id,
             workout: randomWorkout()._id,
@@ -172,7 +172,7 @@ const addWorkoutLogsToEveryUser = async () => {
         }));
     }
 
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[2]._id,
             workout: randomWorkout()._id,
@@ -180,7 +180,7 @@ const addWorkoutLogsToEveryUser = async () => {
         }));
     }
 
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[3]._id,
             workout: randomWorkout()._id,
