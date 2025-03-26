@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text, TouchableOpacity, useColorScheme } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, useColorScheme, Platform } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
 import Button from "@/components/ui/Button";
@@ -93,17 +93,34 @@ export default function ProfileScreen() {
       setError("File size must be 5MB or less !");
       return;
     }
+
+    const file = {
+      uri: img.uri,
+      name: img.fileName || "image.jpg",
+      type: img.mimeType || "image/jpeg"
+    }
     
     try {
       setLoading(true);
       const formData = new FormData();
+
+      // Create a blob of the image to send it to the backend (web only)
+      const blobResponse = await fetch(file.uri);
+      const blob = await blobResponse.blob();
+
       // form needs to be in a very specific format for the backend to accept it
       formData.append('username', user?.username!);
-      formData.append('file', {
-        uri: img?.uri,
-        name: img?.fileName || "upload.jpg",
-        type: img?.mimeType || "image/jpeg"
-      } as any);
+
+      if (Platform.OS === "web") {
+        formData.append('file', blob, file.name);
+      } else {
+        formData.append('file', {
+          uri: img?.uri,
+          name: img?.fileName || "upload.jpg",
+          type: img?.mimeType || "image/jpeg"
+        } as any);
+      }
+
       const response = await fetch(`${API_HOST}/api/user/upload`, {
         method: "PUT",
         body: formData
