@@ -82,7 +82,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const json = await response.json();
     const newAccessToken = json.newAccessToken;
     const newRefreshToken = json.newRefreshToken;
-    
+
     setSession(newAccessToken);
     setRefreshToken(newRefreshToken);
     return newAccessToken;
@@ -107,9 +107,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
           if (response.status !== 200) {
             throw new Error("Invalid credentials (username or password)");
           }
-
+          
           setStoredUser(JSON.stringify(json.data.user));
           setSession(json.accessToken);
+          setRefreshToken(json.refreshToken);
         },
         register: async (data: LoginFormData) => {
           const response = await fetch(`${API_HOST}/api/auth/register`, {
@@ -129,6 +130,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
           setStoredUser(JSON.stringify(json.data.user));
           setSession(json.accessToken);
+          setRefreshToken(json.refreshToken);
         },
         signOut: async () => {
           await fetch(`${API_HOST}/api/auth/logout`, {
@@ -140,6 +142,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           
           setStoredUser(null);
           setSession(null);
+          setRefreshToken(null);
         },
         getEmailCode: async (email: string, username: string) => {
           const response = await fetch(`${API_HOST}/api/auth/generate-email-verification-code`, {
