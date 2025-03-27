@@ -1,5 +1,5 @@
 import express from "express";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GenerativeModel, GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -12,12 +12,14 @@ const router = express.Router();
 // Got recommendation from reddit post: https://www.reddit.com/r/learnpython/comments/1ayq4ae/free_ai_apis_like_gpt4_gemini_gpt3_hugging_face/
 
 const apiKey = process.env.GEMINI_API_KEY;
-// Added if statement because null possiblity lint 
+let model: GenerativeModel;
+
 if (!apiKey) {
-  throw new Error("GEMINI_API_KEY is not set in environment variables.");
+  console.warn("Warning: GEMINI_API_KEY is not set. AI features may not work.");
+} else {
+  const genAI = new GoogleGenerativeAI(apiKey);
+  model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 }
-const genAI = new GoogleGenerativeAI(apiKey);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
 
 /**
