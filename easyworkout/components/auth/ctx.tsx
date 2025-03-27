@@ -20,6 +20,7 @@ type AuthContextData = {
   // the session is the access token
   session?: string | null;
   refreshToken?: string | null;
+  refreshAuthToken: () => Promise<string>;
   user: User | null;
   updateUser: (updates: Partial<User>) => void;
   isLoading: boolean;
@@ -181,6 +182,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
         },
         session,
+        refreshToken,
+        refreshAuthToken,
         user,
         updateUser,
         isLoading,

@@ -531,6 +531,7 @@ router.post('/signin', async (req, res, next) => {
  */
 router.post('/refresh', async (req, res, next) => {
   try {
+    console.log("refresh token");
     let refreshToken : string;
 
     // for web look at cookies, for mobile look at body
