@@ -279,7 +279,7 @@ router.post('/register', async (req, res, next) => {
 
       // we create an access token and a refresh token
       const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
-      const refreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '7d' });
+      const refreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
       const refreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
       // save the refresh token and the expiry date in the database right away
@@ -416,7 +416,7 @@ router.post('/signin', async (req, res, next) => {
 
     // we create an access token (1 hour) and a refresh token (7 days)
     const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
-    const refreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '7d' });
+    const refreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
     const refreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
     // the refresh token and the expiry date are saved in the database
