@@ -66,6 +66,13 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="progress/progressionData" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Progression Data',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
               name="progress/updateWorkoutProgress" 
               options={{ 
                 presentation: 'modal',

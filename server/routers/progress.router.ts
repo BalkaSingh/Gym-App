@@ -21,18 +21,21 @@ router.get("/totals", protect, async (req: AuthRequest, res: Response, next: Nex
     const totalNumWorkouts = workoutLogs.length;
     let totalNumReps = 0;
     let totalNumSets = 0;
+    let totalWeightLifted = 0;
 
-    workoutLogs.forEach((log: { workout: { exercises: { reps: number; sets: number; }[]; }; }) => {
-      log.workout.exercises.forEach((exercise: { reps: number; sets: number; }) => {
+    workoutLogs.forEach((log: { workout: { exercises: { reps: number; sets: number; weight: number }[]; }; }) => {
+      log.workout.exercises.forEach((exercise: { reps: number; sets: number; weight: number }) => {
         totalNumReps += exercise.reps;
         totalNumSets += exercise.sets;
+        totalWeightLifted += exercise.weight;
       });
     });
 
     res.status(200).json({
       workouts: totalNumWorkouts,
       sets: totalNumSets,
-      reps: totalNumReps
+      reps: totalNumReps,
+      weight: totalWeightLifted
     });
   } catch (error) {
     next(error);

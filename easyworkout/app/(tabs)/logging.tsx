@@ -63,11 +63,16 @@ export default function LoggingScreen() {
     <Container>
       <View style={style.loggingSection}>
         <PageHeading text="Your workouts" />
-        <View style={{ marginVertical: 20   }}>
+        <View style={{ 
+          marginVertical: 20,
+          display: 'flex',
+          gap: 20 
+        }}>
           <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")}/>
+          <Button text="View progression data" onPress={() => router.push("/progress/progressionData")}/>
         </View>
         {
-            workouts.length > 0 && workouts.map((workout, key) => {
+            workouts && workouts.length > 0 && workouts.map((workout, key) => {
               return <SingleWorkout 
                 key={key} workout={workout} 
                 showAddToLog={true} 
