@@ -76,9 +76,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
           if (response.status !== 200) {
             throw new Error("Invalid credentials (username or password)");
           }
-          
+
           setStoredUser(JSON.stringify(json.data.user));
-          setSession(json.token);
+          setSession(json.accessToken);
         },
         register: async (data: LoginFormData) => {
           const response = await fetch(`${API_HOST}/api/auth/register`, {
@@ -97,7 +97,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
 
           setStoredUser(JSON.stringify(json.data.user));
-          setSession(json.token);
+          setSession(json.accessToken);
         },
         signOut: async () => {
           await fetch(`${API_HOST}/api/auth/logout`, {
