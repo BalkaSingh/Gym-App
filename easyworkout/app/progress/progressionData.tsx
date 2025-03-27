@@ -3,9 +3,19 @@ import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import PageHeading from "@/components/ui/PageHeading";
-import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { Dimensions, StyleSheet, Text, View } from "react-native";
 
+import {
+  LineChart,
+  BarChart,
+  PieChart,
+  ProgressChart,
+  ContributionGraph,
+  StackedBarChart
+} from "react-native-chart-kit";
+
+// https://www.npmjs.com/package/react-native-chart-kit
 export default function ProgressDataScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -31,7 +41,6 @@ export default function ProgressDataScreen() {
       })
       .then(jsons => {
         const totals = jsons[0];
-        console.log(totals);
         setTotalWorkoutsComplete(totals.workouts);
         setTotalRepsComplete(totals.reps);
         setTotalSetsComplete(totals.sets);
@@ -61,6 +70,51 @@ export default function ProgressDataScreen() {
           <Text style={style.stat}>🟨 Lifted: {totalWeightLifted} lbs</Text>
         </View>
       </View>
+
+      <LineChart
+    data={{
+      labels: ["January", "February", "March", "April", "May", "June"],
+      datasets: [
+        {
+          data: [
+            Math.random() * 100,
+            Math.random() * 100,
+            Math.random() * 100,
+            Math.random() * 100,
+            Math.random() * 100,
+            Math.random() * 100
+          ]
+        }
+      ]
+    }}
+    width={Dimensions.get("window").width} // from react-native
+    height={220}
+    yAxisLabel="$"
+    yAxisSuffix="k"
+    yAxisInterval={1} // optional, defaults to 1
+    chartConfig={{
+      backgroundColor: "#e26a00",
+      backgroundGradientFrom: "#fb8c00",
+      backgroundGradientTo: "#ffa726",
+      decimalPlaces: 2, // optional, defaults to 2dp
+      color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+      labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+      style: {
+        borderRadius: 16
+      },
+      propsForDots: {
+        r: "6",
+        strokeWidth: "2",
+        stroke: "#ffa726"
+      }
+    }}
+    bezier
+    style={{
+      marginVertical: 8,
+      borderRadius: 16
+    }}
+  />
+
     </Container>
   );
 }
