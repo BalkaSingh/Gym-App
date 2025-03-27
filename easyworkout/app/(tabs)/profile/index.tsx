@@ -18,8 +18,7 @@ const PlaceholderImage = require('@/assets/images/react-logo.png');
 // corresponds to the /profile route
 export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
-  const { session, isLoading, signOut, user } = useSession();
-  const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
+  const { session, isLoading, signOut, user, updateUser } = useSession();
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
@@ -43,21 +42,18 @@ export default function ProfileScreen() {
           }
   
           const data = await response.json();
-          // the response is an array of workouts sotred in the data property
-          setFavoriteWorkouts(data.data); 
+          updateUser({
+            favoriteWorkouts: data.data
+          });
         } catch (err) {
           setError((err as Error).message);
         }
       };
-      // if the user has already fetched their favorite workouts use them
-      if (user?.favoriteWorkouts && user?.favoriteWorkouts.length > 0) {
-        setFavoriteWorkouts(user.favoriteWorkouts);
-      }
-      // otherwise fetch them from API
-      else {
+      // only fetch if the user favouriteWorkouts is not set
+      if (user?.favoriteWorkouts && user.favoriteWorkouts.length === 0) {
         fetchFavoriteWorkouts();
       }
-    }, [session, setError, setFavoriteWorkouts, user])
+    }, [session, updateUser, user?.favoriteWorkouts])
   );
 
   if (isLoading) {
@@ -77,7 +73,7 @@ export default function ProfileScreen() {
             <View style={style.profileInfo}>
                 <Image 
                   // If the user has a profile picture, use it. If not, use the placeholder image
-                  source={user?.profilePic ? { uri: user.profilePic } : PlaceholderImage} 
+                  source={user?.imageUrl ? { uri: user.imageUrl } : PlaceholderImage} 
                   style={{ width: 120, height: 120, borderRadius: 100 }} 
                   cachePolicy={'none'}
                 />
@@ -91,9 +87,9 @@ export default function ProfileScreen() {
           <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
         </View>
         <View>
-          {favoriteWorkouts?.length > 0 ? (
+          {user?.favoriteWorkouts && user.favoriteWorkouts?.length > 0 ? (
             <View>
-              {favoriteWorkouts.map((workout) =>
+              {user?.favoriteWorkouts?.map((workout) =>
                 <SingleWorkout key={workout._id} workout={workout} />
               )}
             </View>

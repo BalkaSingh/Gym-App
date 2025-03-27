@@ -9,6 +9,7 @@ import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
 import MenuButton from "./MenuButton";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
+import { Image } from "expo-image";
 
 type SingleWorkoutProps = {
   workout: Workout;
@@ -28,6 +29,7 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
   const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
+  const PlaceholderImage = require('@/assets/images/react-logo.png');
 
   const handleLikePress = async () => {
     try {
@@ -85,6 +87,10 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
         </View>
       </View>
       
+      <Image 
+        source={workout.user.imageUrl ? { uri: workout.user.imageUrl } : PlaceholderImage} 
+        style={{ width: 60, height: 60, borderRadius: 100 }}
+      />
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       {error && <Text style={style.errorText}>{error}</Text>}
       {success && <Text style={style.successText}>{success}</Text>}
