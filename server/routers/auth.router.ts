@@ -556,7 +556,7 @@ router.post('/refresh', async (req, res, next) => {
 
     // make the new access token and refresh token
     const newAccessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
-    const newRefreshToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '7d' });
+    const newRefreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
     const newRefreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
     // update the refresh token and expiry date in the database
@@ -580,8 +580,8 @@ router.post('/refresh', async (req, res, next) => {
     // send new tokens in the response (mobile)
     res.status(200).json({
       status: 'success',
-      accessToken: newAccessToken,
-      refreshToken: newRefreshToken,
+      newAccessToken: newAccessToken,
+      newRefreshToken: newRefreshToken,
     });
   } catch (error) {
     next(error);

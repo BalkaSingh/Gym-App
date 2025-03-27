@@ -17,7 +17,9 @@ type AuthContextData = {
   getEmailCode: (email: string, username: string) => Promise<void>
   verifyEmailCode: (email: string, code: string) => Promise<void>
   sendPasswordResetEmail: (email: string) => Promise<void>
+  // the session is the access token
   session?: string | null;
+  refreshToken?: string | null;
   user: User | null;
   updateUser: (updates: Partial<User>) => void;
   isLoading: boolean;
@@ -40,6 +42,7 @@ export function useSession() {
 // This will be used to wrap the app and provide the authentication data to the app
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState('session');
+  const [[refreshTokenLoading, refreshToken], setRefreshToken] = useStorageState('refreshToken');
   const [[userIsLoading, storedUser], setStoredUser] = useStorageState('user');
 
   // FROM https://docs.expo.dev/router/docs/guides/authentication/
@@ -56,6 +59,34 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const updatedUser = { ...user, ...updates };
     setStoredUser(JSON.stringify(updatedUser));
   }, [user, setStoredUser]);
+
+  // Adapted from https://www.youtube.com/watch?v=xjMP0hspNLE&t=3662s
+  // Function that will be used to refresh the access token when the app is focused
+  const refreshAuthToken = useCallback(async () => {
+    if (!refreshToken) throw new Error('No refresh token available');
+    
+    const response = await fetch(`${API_HOST}/api/auth/refresh`, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json' 
+      },
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    if (!response.ok) {
+      setSession(null);
+      setRefreshToken(null);
+      throw new Error('Session expired');
+    }
+
+    const json = await response.json();
+    const newAccessToken = json.newAccessToken;
+    const newRefreshToken = json.newRefreshToken;
+    
+    setSession(newAccessToken);
+    setRefreshToken(newRefreshToken);
+    return newAccessToken;
+  }, [refreshToken]);
   
   return (
     <AuthContext.Provider
