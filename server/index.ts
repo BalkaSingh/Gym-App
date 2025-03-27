@@ -75,5 +75,16 @@ app.get("/", (req, res) => {
 });
 app.use(errorHandler);
 
+app.get("/health", async (req, res) => {
+    const date = new Date();
+
+    const response = {
+        time: date.toString(),
+        status: "200 OK"
+    }
+
+    res.set("Cache-Control", "max-age=300");
+    res.status(200).json(response);
+});
 
 export {app, containerClient, blobPublicUrl, transport};
