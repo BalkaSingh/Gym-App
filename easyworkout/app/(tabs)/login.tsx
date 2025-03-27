@@ -92,7 +92,7 @@ export default function LoginScreen() {
         />
         <Button text="Login" onPress={handleSubmit(onSubmit)} width="20" />
         { errors.username && <ErrorMessage message="Username is required"/> }
-        { errors.password && <ErrorMessage message="Username is required"/> }
+        { errors.password && <ErrorMessage message="Password is required"/> }
         { error && <ErrorMessage message={error}/> } 
         { success && <SuccessMessage message="Successfully logged in user"/>}
         <Text
