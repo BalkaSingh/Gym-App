@@ -105,6 +105,21 @@ export default function TabLayout() {
             }}
             key={"login"}
           />,
+          <Tabs.Screen 
+            name="ai/index" 
+            options={{ 
+              title: 'AI Suggestions',
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons 
+                  name={focused ? 'sparkles' : 'sparkles-outline'} 
+                  color={color} 
+                  size={24} 
+                />
+              ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key={"ai-suggestions"}
+          />,
         ]
       ) : (
         [
