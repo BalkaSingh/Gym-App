@@ -4,8 +4,85 @@ import { AuthRequest, protect } from "./auth.router";
 import Workout from "../models/workout";
 import { AppError } from "../middleware/error.middleware";
 import WorkoutLog from "../models/workoutLog";
+import moment from "moment";
 
 const router = express.Router();
+
+router.get("/average/:months", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+
+  try {
+  const userId = req.user?._id;
+  const monthsToGoBack = parseInt(req.params.months);
+
+
+  // https://momentjs.com/docs/#/manipulating/subtract/
+  // https://momentjs.com/docs/#/manipulating/start-of/
+  const threeMonthsBefore = moment().subtract(monthsToGoBack, 'months').startOf('day').toDate();
+  const workoutLogsPast3Months = await WorkoutLog.find({
+    user: userId,
+    completedOn: {
+      $gte: threeMonthsBefore
+    }
+  })
+  .populate("workout");
+
+  const avgPerWeekPastMonths = [];
+
+  // im gonna get average number of reps per workout per week for the last 12 weeks (3 months)
+  const NUM_WEEKS = monthsToGoBack * 4;
+  for (let i = 0; i < NUM_WEEKS; i++) {
+    // https://momentjs.com/docs/#/manipulating/start-of/
+    // https://momentjs.com/docs/#/manipulating/end-of/
+    
+    const weekStart = moment().subtract(i, 'weeks').startOf('week').toDate();
+    const weekEnd = moment().subtract(i, 'weeks').endOf('week').toDate();
+    const logsForThisWeek: any = workoutLogsPast3Months.filter((log) => {
+      
+      
+      return log.completedOn >= weekStart && log.completedOn <= weekEnd;
+    });
+
+    let totalNumWorkouts = 0;
+    let numReps = 0;
+    let numSets = 0;
+    let numWeight = 0;
+
+    // for a week, count number of reps, sets, weight and number of workouts
+    logsForThisWeek.forEach((log: any) => {
+      log.workout.exercises.forEach((exercise: any) => {
+        numReps += exercise.reps;
+        numSets += exercise.sets;
+        numWeight += exercise.weight;
+      });
+      totalNumWorkouts++;
+    });
+
+    // find avg for that week
+    let avgRepsForThatWeek = 0;
+    let avgSetsForThatWeek = 0;
+    let avgWeightForThatWeek = 0;
+    if (totalNumWorkouts != 0) {
+      avgRepsForThatWeek = numReps / totalNumWorkouts;
+      avgSetsForThatWeek = numSets / totalNumWorkouts;
+      avgWeightForThatWeek = numWeight / totalNumWorkouts;
+    }
+
+    // https://momentjs.com/docs/#/displaying/format/
+    avgPerWeekPastMonths.push({
+      // MMM corresponds to the month as a string, so it will formated as eg: Jan 01
+      week: moment(weekStart).format('MMM D'),
+      averageReps: avgRepsForThatWeek,
+      averageSets: avgSetsForThatWeek,
+      averageWeight: avgWeightForThatWeek
+    })
+  }
+
+  res.status(200).json(avgPerWeekPastMonths);
+} catch (error){
+  next(error);
+}
+
+});
 
 router.get("/totals", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
@@ -23,8 +100,8 @@ router.get("/totals", protect, async (req: AuthRequest, res: Response, next: Nex
     let totalNumSets = 0;
     let totalWeightLifted = 0;
 
-    workoutLogs.forEach((log: { workout: { exercises: { reps: number; sets: number; weight: number }[]; }; }) => {
-      log.workout.exercises.forEach((exercise: { reps: number; sets: number; weight: number }) => {
+    workoutLogs.forEach((log: any) => {
+      log.workout.exercises.forEach((exercise: any) => {
         totalNumReps += exercise.reps;
         totalNumSets += exercise.sets;
         totalWeightLifted += exercise.weight;
