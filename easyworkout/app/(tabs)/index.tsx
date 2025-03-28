@@ -138,10 +138,6 @@ export default function HomeScreen() {
     }
   };
 
-  if (loading) {
-    return <Loading size="large"/>;
-  }
-
   const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
 
   return (
