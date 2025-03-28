@@ -585,6 +585,10 @@ router.post('/refresh', async (req, res, next) => {
       newRefreshToken: newRefreshToken,
     });
   } catch (error) {
+    // in case token is expired but not in the database
+    if (error instanceof TokenExpiredError) {
+      throw new AppError('Invalid refresh token', 401);
+    }
     next(error);
   }
 });
