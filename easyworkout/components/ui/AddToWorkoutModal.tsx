@@ -15,6 +15,7 @@ import { useSession } from "../auth/ctx";
 import Container from "./Container";
 import PageHeading from "./PageHeading";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type Props = {
   selectedExercise?: Exercise;
@@ -30,10 +31,11 @@ type AddExerciseToWorkoutFormData = {
 // This component is the modal that appears when the user clicks on the Plus button to add an exercise to a workout
 export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
   const { session } = useSession();
+  const authFetch = useAuthFetch();
   useEffect(() => {
     (async () => {
       try {
-        const response: any = await fetch(`${API_HOST}/api/workouts/`, {
+        const response: any = await authFetch(`${API_HOST}/api/workouts/`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -91,7 +93,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
           weight: data.weight
         }
       }
-      const response: any = await fetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}/exercise`, {
+      const response: any = await authFetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}/exercise`, {
         method: "PUT",
         headers: {
           'Authorization': `Bearer ${session}`,

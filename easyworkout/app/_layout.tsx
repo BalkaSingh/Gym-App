@@ -5,10 +5,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
-import { SessionProvider } from '@/components/auth/ctx';
+import { SessionProvider, useSession } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
+import { AppState, AppStateStatus } from 'react-native';
+import { useOnForegroundFocus } from '@/hooks/useOnForegroundFocus';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();

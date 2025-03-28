@@ -354,7 +354,59 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   }
 });
 
-// gets a workout by ID
+/**
+ * @swagger
+ * /api/workouts/workout/{id}:
+ *   get:
+ *     summary: Get a workout by ID with optional authentication
+ *     description: Retrieves a specific workout by its ID. Public workouts are accessible by anyone, while private workouts require authentication and can only be accessed by their owner. Returns the workout details, including user information and exercises.
+ *     tags:
+ *       - Workouts
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the workout to retrieve.
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: A specific workout's details.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Workout'
+ *       401:
+ *         description: The workout is private and the user is not authenticated or not the owner.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Workout is private"
+ *       404:
+ *         description: The workout with the given ID does not exist.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Workout not found"
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
 router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId  = req.user?._id;

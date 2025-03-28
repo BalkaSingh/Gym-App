@@ -180,6 +180,14 @@ export default function TabLayout() {
             }}
             key={"workouts"}
           />,
+
+          <Tabs.Screen 
+            name="ai/index" 
+            options={{ 
+              href: null,
+            }}
+            key={"ai-suggestions"}
+          />,
         ]
       )}
     </Tabs>

@@ -43,14 +43,11 @@ describe("POST /api/auth/register", () => {
   });
 
   it("Should register user properly", async () => {
+    const user = { id: '12345', username: 'username', password: 'hashed', save: sinon.stub().resolves() };
     sinon.stub(bcrypt, "genSalt").resolves("salt");
     sinon.stub(bcrypt, "hash").resolves("hashed")
     sinon.stub(User, "findOne").resolves(null);
-    sinon.stub(User, "create").resolves({
-      id: '12345',
-      username: 'username',
-      password: 'hashed'
-    } as any);
+    sinon.stub(User, "create").resolves(user as any);
     const response = await supertest(app).post("/api/auth/register").send({
       username: "username",
       password: "password",
@@ -58,6 +55,7 @@ describe("POST /api/auth/register", () => {
     });
     expect(response.status).to.be.equal(201);
     expect(response.body.data.user).to.haveOwnProperty("username", "username");
+    sinon.assert.calledOnce(user.save);
     sinon.restore();
   });
 });
@@ -116,7 +114,8 @@ describe("POST /api/auth/signin", () => {
     const user = {
       id: '12345',
       username: 'username',
-      password: 'password'
+      password: 'password',
+      save: sinon.stub().resolves(),
     }
     sinon.stub(jwt, "sign").resolves("token");
     sinon.stub(bcrypt, "compare").resolves(true);
@@ -130,7 +129,8 @@ describe("POST /api/auth/signin", () => {
       password: "password"
     });
     expect(response.status).to.be.equal(200);
-    expect(response.body).to.haveOwnProperty("token");
+    expect(response.body).to.haveOwnProperty("accessToken");
+    expect(response.body).to.haveOwnProperty("refreshToken");
     expect(response.body.data.user).to.haveOwnProperty("username");
     sinon.restore();
   });

@@ -14,6 +14,7 @@ import { ImagePickerResult, launchImageLibraryAsync } from "expo-image-picker"
 import { API_HOST } from "@/api.config";
 import Container from "@/components/ui/Container";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 // need to use require as import does not work well for getting images
 const PlaceholderImage = require('@/assets/images/react-logo.png');
@@ -38,6 +39,7 @@ export default function ProfileScreen() {
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const authFetch = useAuthFetch();
 
   // each form needs its own useForm hook
   const {
@@ -104,7 +106,7 @@ export default function ProfileScreen() {
         name: img?.fileName || "upload.jpg",
         type: img?.mimeType || "image/jpeg"
       } as any);
-      const response = await fetch(`${API_HOST}/api/user/upload`, {
+      const response = await authFetch(`${API_HOST}/api/user/upload`, {
         method: "PUT",
         body: formData
       });
@@ -142,7 +144,7 @@ export default function ProfileScreen() {
       newPassword: data.newPassword
     };
     try {
-      const response = await fetch(`${API_HOST}/api/user/password`, {
+      const response = await authFetch(`${API_HOST}/api/user/password`, {
         method: "PUT",
         body: JSON.stringify(params),
         headers: {
