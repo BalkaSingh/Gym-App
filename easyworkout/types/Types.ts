@@ -5,6 +5,7 @@ export type User = {
     imageUrl?: string;
     email?: string;
     favoriteWorkouts?: Workout[];
+    aiRequestsLeft: number | 2;
 };
 
 export type Exercise = {
