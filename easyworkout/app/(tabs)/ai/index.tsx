@@ -35,6 +35,7 @@ const AiScreen = () => {
   const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
 
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const aiBoxTheme = colorScheme === "light" ? style.lightThemeBox : style.darkThemeBox;
 
   /**
    * handleGenerate async function
@@ -102,8 +103,8 @@ const AiScreen = () => {
         {generatedWorkout && !loading && (
           <View style={style.generatedContainer}>
             <Text style={[style.generatedTitle, textColor]}>Generated Workout:</Text>
-            <View style={style.generatedBox}>
-              <Text style={style.generatedText}>{generatedWorkout}</Text>
+            <View style={[style.generatedBox, aiBoxTheme]}>
+              <Text style={[style.generatedText, textColor]}>{generatedWorkout}</Text>
             </View>
           </View>
         )}
@@ -194,6 +195,24 @@ const style = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center'
+  },
+  lightThemeBox: {
+    backgroundColor: Colors.white,
+    borderColor: Colors.light.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  darkThemeBox: {
+    backgroundColor: Colors.dark.card,
+    borderColor: Colors.dark.border,
+    shadowColor: Colors.white,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
   },
   lightTheme: {
     borderColor: Colors.light.tint,
