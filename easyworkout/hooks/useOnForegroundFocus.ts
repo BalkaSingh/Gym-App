@@ -10,7 +10,6 @@ export const useOnForegroundFocus = (
     const appState = useRef(AppState.currentState);
   
     useEffect(() => {
-      console.log('useOnForegroundFocus');
       const subscription = AppState.addEventListener('change', (nextAppState) => {
         if (
           appState.current.match(/inactive|background/) &&

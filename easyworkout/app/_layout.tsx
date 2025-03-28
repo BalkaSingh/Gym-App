@@ -22,19 +22,6 @@ export default function RootLayout() {
     Satoshi: require('../assets/fonts/Satoshi-Regular.otf'),
     Outfit: require('../assets/fonts/Outfit-VariableFont_wght.ttf')
   });
-  const { refreshAuthToken, signOut, session, refreshToken } = useSession();
-
-  const checkTokens = async () => {
-    if (refreshToken && !session) {
-      try {
-        await refreshAuthToken();
-      } catch {
-        signOut();
-      }
-    }
-  };
-  
-  useOnForegroundFocus(checkTokens, true);
 
   // if fonts is loaded, hide the splash screen
   // this is a workaround for compatibility with expo-router
