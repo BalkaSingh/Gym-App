@@ -13,6 +13,7 @@ import nodemailer from "nodemailer";
 import "dotenv/config";
 import swaggerJsDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import mongoose from "mongoose";
 
 // Azure blob setup
 const sasToken = process.env.AZURE_SAS;
@@ -75,5 +76,40 @@ app.get("/", (req, res) => {
 });
 app.use(errorHandler);
 
+app.get("/health", (req, res) => {
+    const date = new Date();
+    const response = {
+        time: date.toString(),
+        status: "200 OK",
+        message: "Server is up."
+    }
+
+    res.set("Cache-Control", "max-age=300");
+    res.status(200).json(response);
+});
+
+app.get("/health-db", async (req, res, next) => {
+    const date = new Date();
+    const response = {
+        time: date.toString(),
+        status: "200 OK",
+        message: "Database is up."
+    }
+    let status = 200;
+
+    try {
+        // Ready state 1 means the database is connected.
+        if (mongoose.connection.readyState !== 1) {
+            response.status = "400 Bad Request";
+            response.message = "Database is not connected.";
+            status = 400;
+        }
+
+        res.set("Cache-Control", "max-age=300");
+        res.status(status).json(response);
+    } catch (e) {
+        next(e);
+    }
+});
 
 export {app, containerClient, blobPublicUrl, transport};
