@@ -7,6 +7,8 @@ export interface IUser extends Document {
     email: string;
     username: string;
     password: string;
+    refreshToken: string | null;
+    refreshTokenExpires: Date | null;
     imageUrl?: string;
     favoriteWorkouts: (typeof Workout)[];
     aiRequestsLeft: number;
@@ -36,6 +38,12 @@ const UserSchema = new Schema<IUser>({
         required: [true, 'Password is required'],
         minLength: [6, 'Password must be at least 6 characters'],
         maxLength: [100, 'Password must be at most 100 characters'],
+    },
+    refreshToken: {
+        type: String,
+    },
+    refreshTokenExpires: {
+        type: Date,
     },
     imageUrl: {
         type: String,

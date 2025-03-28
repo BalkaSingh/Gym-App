@@ -32,3 +32,10 @@ export type Workout = {
     isPublic: boolean;
     favoritesCount: number;
 };
+
+export type WorkoutLog = {
+    _id: string;
+    user: User;
+    workout: Workout;
+    completedOn: Date;
+}

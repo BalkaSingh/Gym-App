@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import * as Filters from "@/constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { useSession } from "@/components/auth/ctx";
 import { router } from "expo-router";
 
@@ -28,7 +29,7 @@ const AiScreen = () => {
   const [selectedType, setSelectedType] = useState("");
   const [generatedWorkout, setGeneratedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  // TODO ADD USEAUTH FETCH HERE IN THIS PAGE AFTER MERGE IS DONE
+  const authFetch = useAuthFetch();
 
   // the screen should not be accessible if the user is not logged in
   if (!user) {
@@ -68,7 +69,7 @@ const AiScreen = () => {
     try {
       setLoading(true);
       setGeneratedWorkout(null);
-      const response = await fetch(`${API_HOST}/api/ai/ai-suggestions`, {
+      const response = await authFetch(`${API_HOST}/api/ai/ai-suggestions`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",

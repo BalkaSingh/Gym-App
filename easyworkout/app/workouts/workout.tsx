@@ -11,6 +11,7 @@ import PageHeading from "@/components/ui/PageHeading";
 import ReverseButton from "@/components/ui/ReverseButton";
 import SingleExercise from "@/components/ui/SingleExercise";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 // open youtube app if installed, otherwise open the web version
 const openYoutube = async (query: string) => {
@@ -42,12 +43,14 @@ export default function WorkoutScreen() {
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
   const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
 
+  const authFetch = useAuthFetch();
+
   useEffect(() => {
     const fetchWorkouts = async () => {
       try {
         // Fetch all workouts for the user
         // The api endpoint handle what should be shown based on the user and if the user is logged in or not
-        const response = await fetch(`${API_HOST}/api/workouts/workout/${id}`, {
+        const response = await authFetch(`${API_HOST}/api/workouts/workout/${id}`, {
           headers: {
             Authorization: `Bearer ${session}`,
           },

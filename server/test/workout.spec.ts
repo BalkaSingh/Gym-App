@@ -164,7 +164,7 @@ describe("Workouts api", () => {
     });
     const response = await supertest(app).get("/api/workouts/workout/abc").set('Authorization', 'Bearer token');
     expect(response.status).to.equal(401);
-    expect(response.body.message).to.eq("Workout is private");
+    expect(response.body.message).to.eq("Workout does not belong to user, and is marked as private");
   });
 
   it("Should return 200 if you try to get a workout that isn't yours and is public", async () => {

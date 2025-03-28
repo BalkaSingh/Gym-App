@@ -130,6 +130,7 @@ deploy-server:
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings BREVO_PASS_CRED=$BREVO_PASS_CRED"
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings EMAIL=$EMAIL"
     - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings JWT_SECRET=$JWT_SECRET"
+    - "az webapp config appsettings set --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --settings GEMINI_API_KEY=$GEMINI_API_KEY"
     - "az webapp deployment source config-zip --resource-group $RESOURCE_GROUP_NAME --name $APP_NAME --src $RELEASE_FILE"
 
 deploy-easyworkout:
