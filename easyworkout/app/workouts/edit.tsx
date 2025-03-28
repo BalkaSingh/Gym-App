@@ -14,6 +14,7 @@ import { Colors } from "@/constants/Colors";
 import Button from "@/components/ui/Button";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import ReverseButton from "@/components/ui/ReverseButton";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type EditWorkoutFormData = {
   name: string;
@@ -38,6 +39,7 @@ export default function EditWorkout() {
   
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -64,7 +66,7 @@ export default function EditWorkout() {
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch(`${API_HOST}/api/workouts/workout/${workout}`, {
+        const response = await authFetch(`${API_HOST}/api/workouts/workout/${workout}`, {
           headers: {
             "Authorization": `Bearer ${session}`
           }
@@ -105,7 +107,7 @@ export default function EditWorkout() {
     if (body.description === "") body.description = `${selectedWorkout?.description}`;
 
     try {
-      const response = await fetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}`, {
+      const response = await authFetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}`, {
         method: "PUT",
         body: JSON.stringify(body),
         headers: {
@@ -186,6 +188,7 @@ function Exercise({ id, exercise, workout }: any) {
   const colorScheme = useColorScheme();
   const exerciseTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const authFetch = useAuthFetch();
 
   const { 
     control,
@@ -221,7 +224,7 @@ function Exercise({ id, exercise, workout }: any) {
     }
 
     try {
-      const response = await fetch(`${API_HOST}/api/workouts/${workout._id}`, {
+      const response = await authFetch(`${API_HOST}/api/workouts/${workout._id}`, {
         method: "PUT",
         body: JSON.stringify(body),
         headers: {

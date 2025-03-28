@@ -91,6 +91,9 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     }
 });
 
+// every route after this point requires authentication
+router.use(protect);
+
 /**
  * @swagger
  * /api/user/upload:
@@ -374,7 +377,7 @@ router.put("/password", async (req: Request, res: Response, next: NextFunction) 
  *                   type: string
  *                   example: "Internal server error"
  */
-router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post("/favorite",  async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
         const userId = req.user?._id;
         const { workoutId } = req.body;
@@ -446,7 +449,7 @@ router.post("/favorite", protect, async (req: AuthRequest, res: Response, next: 
  *                   type: string
  *                   example: "Internal server error"
  */
-router.get("/favorites", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.get("/favorites",  async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
         const userId = req.user?._id;
 

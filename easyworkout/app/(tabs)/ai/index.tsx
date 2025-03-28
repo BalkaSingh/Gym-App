@@ -8,6 +8,9 @@ import * as Filters from "@/constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
+import { useSession } from "@/components/auth/ctx";
+import { router } from "expo-router";
 
 
 /**
@@ -16,6 +19,8 @@ import { Colors } from "@/constants/Colors";
  * - Allows users to select options for their workout and generates a workout suggestion using an Gemini AI API.
  */
 const AiScreen = () => {
+  const { user, updateUser, session } = useSession();
+  const [aiRequestsLeft, setAiRequestsLeft] = useState(user?.aiRequestsLeft || 2);
   const [selectedGoal, setSelectedGoal] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] = useState("");
   const [duration, setDuration] = useState("");
@@ -26,6 +31,13 @@ const AiScreen = () => {
   const [generatedWorkout, setGeneratedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const colorScheme = useColorScheme();
+  const authFetch = useAuthFetch();
+
+  // the screen should not be accessible if the user is not logged in
+  if (!user) {
+    router.replace("/login");
+    return;
+  }
 
   const goalOptions = ["Lose weight", "Build muscle", "Increase endurance"].map((goal) => ({ label: goal, value: goal}));
   const difficultyOptions = ["Beginner", "Intermediate", "Advanced"].map((difficulty) => ({ label: difficulty, value: difficulty }));
@@ -44,6 +56,10 @@ const AiScreen = () => {
    * - Displays loading state and handles API errors.
    */
   const handleGenerate = async () => {
+    if (aiRequestsLeft <= 0) {
+      setGeneratedWorkout("You have used all your AI requests for today. Please try again tomorrow.");
+      return;
+    }
     // Optional factors to create a workout otherwise AI will suggest a good general workout
     const requestData = {
       goal: selectedGoal || "any",
@@ -58,13 +74,33 @@ const AiScreen = () => {
     try {
       setLoading(true);
       setGeneratedWorkout(null);
-      const response = await fetch(`${API_HOST}/api/ai/ai-suggestions`, {
+      const response = await authFetch(`${API_HOST}/api/ai/ai-suggestions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session}`,
+        },
         body: JSON.stringify(requestData),
       });
+    
       const data = await response.json();
+
+      // 429 status means you ran out of requests
+      if (response.status === 429) {
+        setAiRequestsLeft(0);
+        updateUser({ ...user, aiRequestsLeft: 0 });
+        setGeneratedWorkout(data.message);
+        return;
+      }
+
+      if (!response.ok) {
+        setGeneratedWorkout("Failed to generate workout. Please try again.");
+        return;
+      }
+
       setGeneratedWorkout(data.suggestion);
+      setAiRequestsLeft(data.aiRequestsLeft);
+      updateUser({ ...user, aiRequestsLeft: data.aiRequestsLeft });
     } catch (error) {
       setGeneratedWorkout("API Server failed to reponse. The server is currently busy. Please try again later.");
     } finally {

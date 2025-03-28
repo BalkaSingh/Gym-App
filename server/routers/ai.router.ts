@@ -1,6 +1,7 @@
-import express from "express";
 import { GenerativeModel, GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from "dotenv";
+import { protect, AuthRequest } from "./auth.router";
+import express, { Response, NextFunction } from "express";
 
 dotenv.config();
 
@@ -21,6 +22,7 @@ if (!apiKey) {
   model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 }
 
+router.use(protect);
 
 /**
  * @swagger
@@ -71,27 +73,43 @@ if (!apiKey) {
  *       500:
  *         description: internal server error
  */
-router.post("/ai-suggestions", async (req, res, next) => {
-  const { goal, difficulty, duration, bodyPart, equipment, level, type } = req.body;
-
-  const prompt = `
-    You are a personal trainer AI. Suggest a workout plan for someone with the following details:
-    - Fitness goal: ${goal}
-    - Difficulty: ${difficulty}
-    - Workout duration: ${duration}
-    - Body part focus: ${bodyPart}
-    - Equipment available: ${equipment}
-    - Experience level: ${level}
-    - Workout type: ${type}
-
-    Please respond with a clear, beginner-friendly workout plan in bullet points.
-  `;
-
+router.post("/ai-suggestions", async (req : AuthRequest, res : Response, next : NextFunction) => {
   try {
+    // check if user has any requests left, 2 per day
+    if (!req.user || req.user.aiRequestsLeft <= 0) {
+      // 429 status code means too many requests fun fact
+      res.status(429).json({
+        message: "Daily AI request limit reached. Please try again tomorrow.",
+        aiRequestsLeft: 0
+      });
+      return
+    }
+    const { goal, difficulty, duration, bodyPart, equipment, level, type } = req.body;
+
+    const prompt = `
+      You are a personal trainer AI. Suggest a workout plan for someone with the following details:
+      - Fitness goal: ${goal}
+      - Difficulty: ${difficulty}
+      - Workout duration: ${duration}
+      - Body part focus: ${bodyPart}
+      - Equipment available: ${equipment}
+      - Experience level: ${level}
+      - Workout type: ${type}
+
+      Please respond with a clear, beginner-friendly workout plan in bullet points.
+    `;
+
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const suggestion = response.text().trim();
-    res.json({ suggestion });
+
+    req.user.aiRequestsLeft -= 1;
+    await req.user.save();
+
+    res.json({ 
+      suggestion,
+      aiRequestsLeft: req.user.aiRequestsLeft
+    });
   } catch (error) {
     next(error)
   }

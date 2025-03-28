@@ -7,8 +7,11 @@ export interface IUser extends Document {
     email: string;
     username: string;
     password: string;
+    refreshToken: string | null;
+    refreshTokenExpires: Date | null;
     imageUrl?: string;
     favoriteWorkouts: (typeof Workout)[];
+    aiRequestsLeft: number;
 }
 
 const UserSchema = new Schema<IUser>({
@@ -36,11 +39,23 @@ const UserSchema = new Schema<IUser>({
         minLength: [6, 'Password must be at least 6 characters'],
         maxLength: [100, 'Password must be at most 100 characters'],
     },
+    refreshToken: {
+        type: String,
+    },
+    refreshTokenExpires: {
+        type: Date,
+    },
     imageUrl: {
         type: String,
         default: "",
     },
     favoriteWorkouts: [{ type: Schema.Types.ObjectId, ref: 'Workout' }],
+    aiRequestsLeft: {
+        type: Number,
+        default: 2,
+        min: [0, 'AI requests left cannot be negative'],
+        max: [2, 'AI requests left cannot exceed 2'],
+    },
 });
 
 UserSchema.pre<IUser>('save', async function(next) {

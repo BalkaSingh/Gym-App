@@ -66,3 +66,7 @@ While designing this project, one of the planned features was to integrate an AI
 Due to these constraints and project rules (free APIs only because money charges not allowed), we made the decision to leave out this feature and instead focus on simple text suggestions with small API requests using a form. 
 
 If in the future the project evolves to be financed by ourselves or new AI models are made, this feature can be verified and implemented.
+
+## Health Check & Monitoring
+
+For our health check, we decided to go with https://betteruptime.com/ to monitor our deployed app's uptime. The reason we went with this one is because it is the one that all of us used in our software deployment lab, so we were already familiar with it.

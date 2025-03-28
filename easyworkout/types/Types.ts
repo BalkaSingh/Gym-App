@@ -5,6 +5,7 @@ export type User = {
     imageUrl?: string;
     email?: string;
     favoriteWorkouts?: Workout[];
+    aiRequestsLeft: number | 2;
 };
 
 export type Exercise = {
@@ -31,3 +32,10 @@ export type Workout = {
     isPublic: boolean;
     favoritesCount: number;
 };
+
+export type WorkoutLog = {
+    _id: string;
+    user: User;
+    workout: Workout;
+    completedOn: Date;
+}

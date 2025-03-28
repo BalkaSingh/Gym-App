@@ -23,7 +23,7 @@ export default function Container({children}: ContainerProps) {
 const style = StyleSheet.create({
   container: {
     width: '100%',
-    paddingVertical: 25,
+    paddingVertical: 45,
     paddingHorizontal: 25
   },
   lightTheme: {

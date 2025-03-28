@@ -9,11 +9,16 @@ import { IUser } from "../models/user";
 import { transport } from "..";
 import VerifCode from "../models/VerifCode";
 import path from "path";
+import { IncomingHttpHeaders } from "http";
 
 // this is to add the user to the request object
 export interface AuthRequest extends Request {
   // string, string is username and password
   user?: IUser;
+  // custom header for refresh token from https://javascript.plainenglish.io/how-to-create-custom-headers-with-express-and-typescript-b964d3f0be89
+  headers           : IncomingHttpHeaders & {
+    refresh?: string
+  }
 }
 
 const router = Router();
@@ -271,21 +276,41 @@ router.post('/register', async (req, res, next) => {
       } 
 
       const user = await User.create({ username, password, email });
-      const token = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET));
 
-      res.cookie('token', token, { 
+      // we create an access token and a refresh token
+      const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+      const refreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
+      const refreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
+
+      // save the refresh token and the expiry date in the database right away
+      user.refreshToken = refreshToken;
+      user.refreshTokenExpires = new Date(refreshTokenExpires);
+      await user.save();
+
+      // set the access token in a cookie for web
+      res.cookie('accessToken', accessToken, { 
         httpOnly: true,
         sameSite: 'strict',
         // if we get https in production than uncomment this line
         // secure: process.env.NODE_ENV === 'production',
-        maxAge: 1000 * 60 * 60 * 24,
+        maxAge: 1000 * 60 * 60,  // 1 hour, this might be redundant
+      });
+
+      // set the refresh token in a cookie for web
+      res.cookie('refreshToken', refreshToken, { 
+        httpOnly: true,
+        sameSite: 'strict',
+        // if we get https in production than uncomment this line
+        // secure: process.env.NODE_ENV === 'production',
+        maxAge: 1000 * 60 * 60 * 24 * 7,  // 7 day, this might be redundant
       });
 
       // this is for authorization
-      res.setHeader('Authorization', `Bearer ${token}`);
+      res.setHeader('Authorization', `Bearer ${accessToken}`);
       res.status(201).json({
         status: 'success',
-        token,
+        accessToken,
+        refreshToken,
         data: {
           user: {
             id: user._id,
@@ -388,19 +413,40 @@ router.post('/signin', async (req, res, next) => {
       throw new AppError("Invalid username or password", 400);
     }
 
-    const token = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET));
+    // we create an access token (1 hour) and a refresh token (7 days)
+    const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+    const refreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
+    const refreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
-    res.cookie('token', token, { 
+    // the refresh token and the expiry date are saved in the database
+    user.refreshToken = refreshToken;
+    user.refreshTokenExpires = new Date(refreshTokenExpires);
+    await user.save();
+
+    // set the access token in a cookie for web
+    res.cookie('accessToken', accessToken, { 
       httpOnly: true,
       sameSite: 'strict',
       // if we get https in production than uncomment this line
       // secure: process.env.NODE_ENV === 'production',
-      maxAge: 1000 * 60 * 60 * 24,
+      maxAge: 1000 * 60 * 60,  // 1 hour, this might be redundant
     });
 
+    // set the refresh token in a cookie for web
+    res.cookie('refreshToken', refreshToken, { 
+      httpOnly: true,
+      sameSite: 'strict',
+      // if we get https in production than uncomment this line
+      // secure: process.env.NODE_ENV === 'production',
+      maxAge: 1000 * 60 * 60 * 24 * 7,  // 7 day, this might be redundant
+    });
+
+    // also send the tokens in the response for mobile since mobile doesn't use cookies
+    res.setHeader('Authorization', `Bearer ${accessToken}`);
     res.status(200).json({
       status: 'success',
-      token,
+      accessToken,
+      refreshToken,
       data: {
         user: {
           id: user._id,
@@ -411,6 +457,137 @@ router.post('/signin', async (req, res, next) => {
       }
     });
   } catch (error) {
+    next(error);
+  }
+});
+
+// inspired from https://medium.com/@techsuneel99/jwt-authentication-in-nodejs-refresh-jwt-with-cookie-based-token-37348ff685bf
+/**
+ * @swagger
+ * /api/auth/refresh:
+ *   post:
+ *     summary: Refresh authentication tokens
+ *     description: Issues new access and refresh tokens using a valid refresh token. Works for both web (cookies) and mobile (body) clients.
+ *     tags:
+ *       - Authentication
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *                 description: The refresh token (required for mobile clients only, web clients use cookies).
+ *                 example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+ *     responses:
+ *       200:
+ *         description: New tokens generated successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: "success"
+ *                 accessToken:
+ *                   type: string
+ *                   example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+ *                 refreshToken:
+ *                   type: string
+ *                   example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+ *       400:
+ *         description: Refresh token is missing.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Refresh token required"
+ *       401:
+ *         description: Invalid or expired refresh token.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Invalid refresh token"
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+router.post('/refresh', async (req, res, next) => {
+  try {
+    let refreshToken : string;
+
+    // for web look at cookies, for mobile look at body
+    if (req.cookies.refreshToken) {
+      refreshToken = req.cookies.refreshToken;
+    } else {
+      refreshToken = req.body.refreshToken;
+    }
+
+    if (!refreshToken) {
+      throw new AppError('Refresh token required', 400);
+    }
+
+    // find the user with the refresh token and check if it is not expired
+    const user = await User.findOne({ 
+      refreshToken,
+      refreshTokenExpires: { $gt: Date.now() }
+    });
+
+    if (!user) {
+      throw new AppError('Invalid refresh token', 401);
+    }
+
+    // make the new access token and refresh token
+    const newAccessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
+    const newRefreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
+    const newRefreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
+
+    // update the refresh token and expiry date in the database
+    user.refreshToken = newRefreshToken;
+    user.refreshTokenExpires = new Date(newRefreshTokenExpires);
+    await user.save();
+
+    // set new tokens in cookies the already existing cookies (web)
+    res.cookie('accessToken', newAccessToken, { 
+      httpOnly: true,
+      sameSite: 'strict',
+      maxAge: 1000 * 60 * 60,
+    });
+
+    res.cookie('refreshToken', newRefreshToken, {
+      httpOnly: true,
+      sameSite: 'strict',
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+    });
+
+    // send new tokens in the response (mobile)
+    res.status(200).json({
+      status: 'success',
+      newAccessToken: newAccessToken,
+      newRefreshToken: newRefreshToken,
+    });
+  } catch (error) {
+    // in case token is expired but not in the database
+    if (error instanceof TokenExpiredError) {
+      throw new AppError('Invalid refresh token', 401);
+    }
     next(error);
   }
 });
@@ -684,6 +861,53 @@ router.post("/reset-password-page", async (req, res, next) => {
 });
 
 /**
+ * Middleware for validating a JWT, protecting a route and making it authenticated
+ * 
+ * @param {AuthRequest} req - Authenticated request 
+ * @param {Response} res - Response 
+ * @param {NextFunction} next - Authenticated request 
+ */
+export const protect = async (req : AuthRequest, res : Response, next : NextFunction) => {
+  try {
+    let accessToken: string;
+    
+    // mobile use the header, web use the cookie
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer')
+    ) {
+      // since the Authorization header is written "Bearer the_token" we need to split it
+      accessToken = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies.token) {
+      accessToken = req.cookies.accessToken;
+    } else {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+
+    // we need the "as" to tell typescript that there is a userId in the decoded jwt
+    const decoded = jwt.verify(accessToken, String(process.env.JWT_SECRET)) as { userId: string };
+
+    const user = await User.findById(decoded.userId);
+
+    if (!user) {
+      res.status(401).json({ message: 'User not found or does not exist' });
+      return;
+    }
+
+    req.user = user;
+    next();
+  } catch (error : unknown) {
+    // if the error is due to the token being expired we need to send a 401 error
+    if (error instanceof TokenExpiredError) {
+      res.status(401).json({ message: 'Token expired' });
+      return;
+    }
+    next(error);
+  }
+};
+
+/**
  * @swagger
  * /api/auth/logout:
  *   get:
@@ -713,54 +937,25 @@ router.post("/reset-password-page", async (req, res, next) => {
  *                   type: string
  *                   example: "Internal server error"
  */
-router.get('/logout', (req, res) => {
-  res.clearCookie('token');
-  res.status(200).json({ message: 'Logged out' });
-});
 
-/**
- * Middleware for validating a JWT, protecting a route and making it authenticated
- * 
- * @param {AuthRequest} req - Authenticated request 
- * @param {Response} res - Response 
- * @param {NextFunction} next - Authenticated request 
- */
-export const protect = async (req : AuthRequest, res : Response, next : NextFunction) => {
+router.get('/logout', protect, async (req : AuthRequest, res : Response, next : NextFunction) => {
   try {
-    let token : string;
-
-    // for mobile
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer')
-    ) {
-      // get everything after 'Bearer '
-      token = req.headers.authorization.split(' ')[1];
-    } 
-    // for web
-    else if (req.cookies.token) {
-      token = req.cookies.token;
-    }
-    else {
+    // even though user should always be defined here, we check because typescript complains
+    if (!req.user) {
       res.status(401).json({ message: 'Unauthorized' });
       return;
     }
 
-    // we need the "as" to tell typescript that there is a userId in the decoded jwt
-    const decoded = jwt.verify(token, String(process.env.JWT_SECRET)) as { userId: string };
+    req.user.refreshToken = null;
+    req.user.refreshTokenExpires = null;
+    await req.user.save();
 
-    const user = await User.findById(decoded.userId);
-
-    if (!user) {
-      res.status(401).json({ message: 'User not found or does not exist' });
-      return;
-    }
-
-    req.user = user;
-    next();
-  } catch (error : unknown) {
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+    
+    res.status(200).json({ message: 'Logged out' });
+  } catch (error) {
     next(error);
   }
-};
-
+});
 export default router;

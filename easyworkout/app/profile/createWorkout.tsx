@@ -13,6 +13,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
 import DescriptionInput from "@/components/ui/DescriptionInput";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type CreateWorkoutFormData = {
   name: string;
@@ -27,6 +28,7 @@ export default function CreateWorkoutScreen() {
   const [success, setSuccess] = useState<string>("");
   const router = useRouter();
   const { session } = useSession();
+  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -58,7 +60,7 @@ export default function CreateWorkoutScreen() {
       // add empty exercises array to the data
       const dataWithExercises = { ...data, exercises: [] };
       // Create the workout
-      const response = await fetch(`${API_HOST}/api/workouts/`, {
+      const response = await authFetch(`${API_HOST}/api/workouts/`, {
         method: "POST",
         body: JSON.stringify(dataWithExercises),
         headers: {

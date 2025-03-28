@@ -5,11 +5,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
-import { SessionProvider } from '@/components/auth/ctx';
+import { SessionProvider, useSession } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
 import PageHeading from '@/components/ui/PageHeading';
+import { AppState, AppStateStatus } from 'react-native';
+import { useOnForegroundFocus } from '@/hooks/useOnForegroundFocus';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -50,6 +52,34 @@ export default function RootLayout() {
               options={{ 
                 presentation: 'modal',
                 title: 'Edit Profile',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/addWorkoutToProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Mark a workout as completed',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/completedWorkouts" 
+              options={{ 
+                presentation: 'modal',
+                title: 'All completed workouts',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/progressionData" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Progression Data',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/updateWorkoutProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Update progress date',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 

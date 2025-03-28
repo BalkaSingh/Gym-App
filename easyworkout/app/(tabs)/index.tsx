@@ -1,5 +1,5 @@
 import PageHeading from "@/components/ui/PageHeading";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View, Text } from "react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
 import Button from "../../components/ui/Button";
@@ -12,7 +12,8 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
-import { useFocusEffect } from "expo-router";
+import ErrorMessage from "@/components/ui/ErrorMessage";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -31,8 +32,9 @@ export default function HomeScreen() {
   const [bodyPart, setBodyPart] = useState<string>("");
   const [type, setType] = useState<string>("");
 
-  // used to keep track of the current page when loading more exercises
+  // used to keep track of the current page when loading more workouts
   let page = useRef(1);
+  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -67,11 +69,21 @@ export default function HomeScreen() {
       })();
   }, [session]);
 
-  const onSearch = useCallback(async (data: WorkoutSearchData) => {
+  const onSearch = async (data: WorkoutSearchData) => {
+    page.current = 1;
     setLoading(true);
     try {
-      const response = await fetch(
-        `${API_HOST}/api/workouts/search?name=${data.workoutName}&bodyPart=${bodyPart}&type=${type}&page=${page.current}&limit=20`,
+      const url = new URLSearchParams;
+      
+      url.set("page", String(page.current));
+      url.set("limit", "20");
+      
+      if (data.workoutName) url.set("name", data.workoutName);
+      if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
+      if (type !== "None") url.set("type", type as string);
+
+      const response = await authFetch(
+        `${API_HOST}/api/workouts/search?${url.toString()}`,
         {
           headers: {
             Authorization: `Bearer ${session}`,
@@ -90,16 +102,41 @@ export default function HomeScreen() {
     } finally {
       setLoading(false);
     }
-  }, [bodyPart, session, type]);
+  };
 
-  // get the latest updates for the previous search params
-  // We need this cause updates somewhere else did not reflect immedietly 
-  // in the homepage
-  useFocusEffect(
-    useCallback(() => {
-      handleSubmit(onSearch)();
-    }, [handleSubmit, onSearch])
-  )
+  const onLoadMore = async (data: WorkoutSearchData) => {
+    setLoading(true);
+    page.current = page.current + 1;
+    
+    const url = new URLSearchParams;
+    
+    url.set("page", String(page.current));
+    url.set("limit", "20");  
+
+    if (data.workoutName) url.set("name", data.workoutName);
+    if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
+    if (type !== "None") url.set("type", type);
+
+    try {
+      const response = await authFetch(
+        `${API_HOST}/api/workouts/search?${url.toString()}`, 
+        {
+          headers: { Authorization: `Bearer ${session}` },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Error searching workouts");
+      }
+
+      const _data = await response.json();
+      setWorkouts(prev => [...prev, ..._data]);
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading) {
     return <Loading size="large"/>;
@@ -109,12 +146,14 @@ export default function HomeScreen() {
 
   return (
     <Layout control={control} bodyPart={bodyPart} setBodyPart={setBodyPart} type={type}
-      setType={setType} handleSubmit={handleSubmit} onSearch={onSearch} workouts={workouts} />
+      setType={setType} handleSubmit={handleSubmit} onSearch={onSearch} workouts={workouts}
+      loading={loading} error={error} onLoadMore={onLoadMore} />
   )
 }
 
 function MobileLayout({
-  control, bodyPart, setBodyPart, type, setType, handleSubmit, onSearch, workouts
+  control, bodyPart, setBodyPart, type, setType, handleSubmit, onSearch, workouts,
+  loading, error, onLoadMore
 }: any) {
   return (
     <Container> 
@@ -145,18 +184,28 @@ function MobileLayout({
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
+        { loading && <Loading size="large" /> }
+        { error && <ErrorMessage message={error}/> }
+
         <View style={style.workoutsContainer}>
-          {workouts.map((workout) => (
-            <SingleWorkout key={workout._id} workout={workout} />
-          ))}
+          {
+            workouts.length === 0 ?
+            <Text style={style.noResults}>No results</Text> 
+            :
+            workouts.map((workout, key) => (
+              <SingleWorkout key={key} workout={workout} />
+            ))
+          }
         </View>
+        { workouts.length > 0 && <Button text="Load More" onPress={handleSubmit(onLoadMore)} /> }
       </View>
     </Container>
   );
 }
 
 function WebLayout({
-  control, bodyPart, setBodyPart, type, setType, handleSubmit, onSearch, workouts
+  control, bodyPart, setBodyPart, type, setType, handleSubmit, onSearch, workouts,
+  loading, error, onLoadMore
 }: any) {
   return (
     <section style={style.webContainer}> 
@@ -188,9 +237,19 @@ function WebLayout({
         <Button text="Search" onPress={handleSubmit(onSearch)} />
       </div>
       <div style={style.webWorkoutsContainer}>
-        {workouts.map((workout) => (
-          <SingleWorkout key={workout._id} workout={workout} />
-        ))}
+        { loading && <Loading size="large" /> }
+        { error && <ErrorMessage message={error}/> }
+
+        {
+          workouts.length === 0 ?
+          <Text style={style.noResults}>No results</Text> 
+          :
+          workouts.map((workout, key) => (
+            <SingleWorkout key={key} workout={workout} />
+          ))
+        }
+
+        { workouts.length > 0 && <Button text="Load More" onPress={handleSubmit(onLoadMore)} /> }
 
         {/* Fixes the bottom getting cut off a bit */}
         <div style={{ margin: 15 }} />
@@ -277,4 +336,7 @@ const style = StyleSheet.create({
     color: 'red',
     marginBottom: 10,
   },
+  noResults: {
+    fontSize: 16
+  }
 });
