@@ -29,8 +29,8 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [bodyPart, setBodyPart] = useState<string | number>("");
-  const [type, setType] = useState<string | number>("");
+  const [bodyPart, setBodyPart] = useState<string>("");
+  const [type, setType] = useState<string>("");
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
@@ -49,7 +49,7 @@ export default function HomeScreen() {
     (async()=> {
       setLoading(true);
         try {
-          const response = await authFetch(`${API_HOST}/api/workouts/favourites`, {
+          const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
             headers: {
               Authorization: `Bearer ${session}`,
             },
@@ -67,7 +67,7 @@ export default function HomeScreen() {
           setLoading(false);
         }
       })();
-  }, [authFetch, session]);
+  }, [session]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     page.current = 1;
@@ -79,8 +79,8 @@ export default function HomeScreen() {
       url.set("limit", "20");
       
       if (data.workoutName) url.set("name", data.workoutName);
-      if (bodyPart !== "None") url.set("bodyPart", bodyPart);
-      if (type !== "None") url.set("type", type);
+      if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
+      if (type !== "None") url.set("type", type as string);
 
       const response = await authFetch(
         `${API_HOST}/api/workouts/search?${url.toString()}`,

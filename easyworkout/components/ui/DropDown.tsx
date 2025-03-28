@@ -10,7 +10,7 @@ export type DropDownItem = {
 
 type DropDownProps = {
   value:string | number, 
-  setValue: Dispatch<SetStateAction<string | number>>; // basically a setState function
+  setValue: Dispatch<SetStateAction<string>>; // basically a setState function
   options: DropDownItem[];
   dropDownLabel: string
 }

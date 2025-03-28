@@ -60,7 +60,7 @@ export default function WorkoutPage() {
         setError("");
         setLoading(false);
       };
-    }, [authFetch, session]) // session as a dependency so that it works if you change users
+    }, [session]) // session as a dependency so that it works if you change users
   );
 
   // If they are not authenticated, redirect them to the login page

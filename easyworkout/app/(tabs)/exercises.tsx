@@ -59,7 +59,7 @@ export default function Exercises() {
       setLoading(true);
 
       try {
-        const response = await authFetch(`${API_HOST}/api/exercises/random`);
+        const response = await fetch(`${API_HOST}/api/exercises/random`);
 
         if (!response.ok) {
           throw new Error("Error getting exercises.");
@@ -179,7 +179,7 @@ export default function Exercises() {
           <DropDown 
             dropDownLabel="Pick equipment"
             value={equipment} 
-            setValue={setEquipment} 
+            setValue={setEquipment}  
             options={equipmentsOptions} 
           />
         </View>

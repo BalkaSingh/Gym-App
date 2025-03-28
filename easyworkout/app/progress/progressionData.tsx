@@ -25,7 +25,7 @@ export default function ProgressDataScreen() {
   const [totalSetsComplete, setTotalSetsComplete] = useState<number>(0);
   const [totalRepsComplete, setTotalRepsComplete] = useState<number>(0);
   const [totalWeightLifted, setTotalWeightLifted] = useState<number>(0);
-  const [monthsToGoBack, setMonthsToGoBack] = useState<number | string>(4);
+  const [monthsToGoBack, setMonthsToGoBack] = useState<string>("3");
   const [months, setMonths] = useState<string[]>([]);
   const [avgReps, setAvgReps] = useState<number[]>([]);
   const [avgSets, setAvgSets] = useState<number[]>([]);
@@ -41,6 +41,9 @@ export default function ProgressDataScreen() {
 
   // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
   const fetchData = useCallback(() => {
+
+    const m = parseInt(monthsToGoBack)
+
     const promises = [];
     const getTotalNumbers = authFetch(`${API_HOST}/api/progress/totals`, {
       headers: {
@@ -49,7 +52,7 @@ export default function ProgressDataScreen() {
       }
     });
 
-    const getAverages = authFetch(`${API_HOST}/api/progress/average/${monthsToGoBack}`, {
+    const getAverages = authFetch(`${API_HOST}/api/progress/average/${m}`, {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session}`
