@@ -25,6 +25,7 @@ const AiScreen = () => {
   const [selectedType, setSelectedType] = useState("");
   const [generatedWorkout, setGeneratedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const colorScheme = useColorScheme();
 
   const goalOptions = ["Lose weight", "Build muscle", "Increase endurance"].map((goal) => ({ label: goal, value: goal}));
   const difficultyOptions = ["Beginner", "Intermediate", "Advanced"].map((difficulty) => ({ label: difficulty, value: difficulty }));
@@ -32,6 +33,8 @@ const AiScreen = () => {
   const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({ label: e, value: e }));
   const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({ label: l, value: l }));
   const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   /**
    * handleGenerate async function
@@ -70,10 +73,10 @@ const AiScreen = () => {
 
   return (
     <Container>
-      <ScrollView>
+      <View style={style.aiContainer}>
         <PageHeading text="EasyWorkout AI"/>
 
-        <Text style={style.sectionTitle}>AI Workout Generator</Text>
+        <Text style={[style.sectionTitle, textColor]}>AI Workout Generator</Text>
 
         {/* New options */}
         <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
@@ -86,27 +89,25 @@ const AiScreen = () => {
         <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
         <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
 
-        <View style={style.buttonContainer}>
-          <Button onPress={handleGenerate} text="Generate Workout"/>
-        </View>
+        <Button onPress={handleGenerate} text="Generate Workout" width="40" />
 
         {loading && (
           <View style={style.loadingContainer}>
             <Loading size="large" />
-            <Text style={{ marginTop: 10 }}>Generating workout...</Text>
+            <Text style={[{ marginTop: 10 }, textColor]}>Generating workout...</Text>
           </View>
         )}
 
 
         {generatedWorkout && !loading && (
           <View style={style.generatedContainer}>
-            <Text style={style.generatedTitle}>Generated Workout:</Text>
+            <Text style={[style.generatedTitle, textColor]}>Generated Workout:</Text>
             <View style={style.generatedBox}>
               <Text style={style.generatedText}>{generatedWorkout}</Text>
             </View>
           </View>
         )}
-      </ScrollView>
+      </View>
     </Container>
   );
 };
@@ -119,7 +120,7 @@ function DurationInput({duration, setDuration, label, width}: any) {
   const inputWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
 
   return (
-    <>
+    <View style={style.durationInput}>
       <Text style={[style.label, textColor]}>{label}</Text>
       <TextInput 
         style={[style.input, inputTheme, { width: inputWidth as any }]}
@@ -128,11 +129,19 @@ function DurationInput({duration, setDuration, label, width}: any) {
         onChangeText={setDuration}
         placeholderTextColor="#888"
       />
-    </>
+    </View>
   )
 }
 
 const style = StyleSheet.create({
+  aiContainer: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20
+  },
   sectionTitle: {
     fontSize: 24,
     fontWeight: "bold",
@@ -155,9 +164,6 @@ const style = StyleSheet.create({
     paddingHorizontal: 10,
     marginBottom: 10,
     fontFamily: 'Outfit'
-  },
-  buttonContainer: {
-    marginVertical: 20,
   },
   loadingContainer: {
     marginTop: 30,
@@ -182,6 +188,13 @@ const style = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
+  durationInput: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
   lightTheme: {
     borderColor: Colors.light.tint,
     color: Colors.black
@@ -191,10 +204,12 @@ const style = StyleSheet.create({
     color: Colors.white
   },
   lightThemeText: {
-    color: Colors.black
+    color: Colors.black,
+    fontFamily: 'Outfit'
   },
   darkThemeText: {
-    color: Colors.white
+    color: Colors.white,
+    fontFamily: 'Outfit'
   },
 });
 
