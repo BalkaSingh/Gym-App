@@ -17,29 +17,26 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
 
   // https://momentjs.com/docs/#/manipulating/subtract/
   // https://momentjs.com/docs/#/manipulating/start-of/
-  const threeMonthsBefore = moment().subtract(monthsToGoBack, 'months').startOf('day').toDate();
-  const workoutLogsPast3Months = await WorkoutLog.find({
+  const furthestMonth = moment().subtract(monthsToGoBack, 'months').startOf('day').toDate();
+  const workoutLogs = await WorkoutLog.find({
     user: userId,
     completedOn: {
-      $gte: threeMonthsBefore
+      $gte: furthestMonth
     }
   })
   .populate("workout");
 
-  const avgPerWeekPastMonths = [];
+  const avgPerMonth = [];
 
   // im gonna get average number of reps per workout per week for last months sent in the query para
-  const NUM_WEEKS = monthsToGoBack * 4;
-  for (let i = 0; i < NUM_WEEKS; i++) {
+  for (let i = 0; i < monthsToGoBack; i++) {
     // https://momentjs.com/docs/#/manipulating/start-of/
     // https://momentjs.com/docs/#/manipulating/end-of/
     
-    const weekStart = moment().subtract(i, 'weeks').startOf('week').toDate();
-    const weekEnd = moment().subtract(i, 'weeks').endOf('week').toDate();
-    const logsForThisWeek: any = workoutLogsPast3Months.filter((log) => {
-      
-      
-      return log.completedOn >= weekStart && log.completedOn <= weekEnd;
+    const monthStart = moment().subtract(i, 'months').startOf('month').toDate();
+    const monthEnd = moment().subtract(i, 'months').endOf('month').toDate();
+    const logsForThisMonth: any = workoutLogs.filter((log) => {
+      return log.completedOn >= monthStart && log.completedOn <= monthEnd;
     });
 
     let totalNumWorkouts = 0;
@@ -48,7 +45,7 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
     let numWeight = 0;
 
     // for a week, count number of reps, sets, weight and number of workouts
-    logsForThisWeek.forEach((log: any) => {
+    logsForThisMonth.forEach((log: any) => {
       log.workout.exercises.forEach((exercise: any) => {
         numReps += exercise.reps;
         numSets += exercise.sets;
@@ -58,29 +55,29 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
     });
 
     // find avg for that week
-    let avgRepsForThatWeek = 0;
-    let avgSetsForThatWeek = 0;
-    let avgWeightForThatWeek = 0;
+    let avgRepsForThatMonth = 0;
+    let avgSetsForThatMonth = 0;
+    let avgWeightForThatMonth = 0;
     if (totalNumWorkouts != 0) {
-      avgRepsForThatWeek = numReps / totalNumWorkouts;
-      avgSetsForThatWeek = numSets / totalNumWorkouts;
-      avgWeightForThatWeek = numWeight / totalNumWorkouts;
+      avgRepsForThatMonth = numReps / totalNumWorkouts;
+      avgSetsForThatMonth = numSets / totalNumWorkouts;
+      avgWeightForThatMonth = numWeight / totalNumWorkouts;
     }
 
     // https://momentjs.com/docs/#/displaying/format/
-    avgPerWeekPastMonths.push({
-      // MMM corresponds to the month as a string, so it will formated as eg: Jan 01
-      week: moment(weekStart).format('MMM D'),
-      averageReps: avgRepsForThatWeek,
-      averageSets: avgSetsForThatWeek,
-      averageWeight: avgWeightForThatWeek
+    avgPerMonth.push({
+      // MMM corresponds to the month as a string, so it will formated as eg: Jan
+      month: moment(monthStart).format('MMM'),
+      averageReps: avgRepsForThatMonth,
+      averageSets: avgSetsForThatMonth,
+      averageWeight: avgWeightForThatMonth
     })
   }
 
   // idk why, but the result was not in order, i have to reverse it
-  avgPerWeekPastMonths.reverse();
+  avgPerMonth.reverse();
 
-  res.status(200).json(avgPerWeekPastMonths);
+  res.status(200).json(avgPerMonth);
 } catch (error){
   next(error);
 }
@@ -538,14 +535,6 @@ router.delete("/delete/:id", protect, async (req: AuthRequest, res: Response, ne
     const logId = req.params.id;
     await WorkoutLog.findByIdAndDelete(logId);  
     res.status(200).json({ message: "succesfully deleted the log"});
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.get("/total", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
-  try {
-    
   } catch (error) {
     next(error);
   }

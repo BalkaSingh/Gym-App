@@ -119,7 +119,7 @@ const addWorkoutsToEveryUser = async (): Promise<void> => {
             .slice(0, 10)
             .map(exercise => ({
                 exercise: exercise._id,
-                reps: 12,
+                reps: Math.floor(Math.random() * 12) + 1,
                 sets: Math.floor(Math.random() * 4) + 1,
                 weight: Math.floor(Math.random() * 10) + 1,
             }));
@@ -147,8 +147,8 @@ const addWorkoutLogsToEveryUser = async () => {
     const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
     const workouts = await Workout.find();
     
-    const minDate = new Date(new Date('2025-01-01').toDateString()); // jan 01 2025
-    const maxDate = new Date(new Date('2025-03-01').toDateString()); // mar 01 2025
+    const minDate = new Date(new Date('2024-01-01').toDateString()); // jan 01 2024
+    const maxDate = new Date(new Date('2025-04-07').toDateString()); // apr 07 2025
     
     const randomWorkout = () => workouts.sort(() => Math.random() - 0.5)[0];
     const randomDate = () => new Date(+minDate.getTime() + Math.random() * (maxDate.getTime() - minDate.getTime()));

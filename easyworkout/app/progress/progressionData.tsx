@@ -23,10 +23,11 @@ export default function ProgressDataScreen() {
   const [totalSetsComplete, setTotalSetsComplete] = useState<number>(0);
   const [totalRepsComplete, setTotalRepsComplete] = useState<number>(0);
   const [totalWeightLifted, setTotalWeightLifted] = useState<number>(0);
-  const [weeks, setWeeks] = useState([]);
-  const [avgReps, setAvgReps] = useState([]);
-  const [avgSets, setAvgSets] = useState([]);
-  const [avgWeights, setAvgWeights] = useState([]);
+  const [monthsToGoBack, setMonthsToGoBack] = useState<number>(4);
+  const [months, setMonths] = useState<string[]>([]);
+  const [avgReps, setAvgReps] = useState<number[]>([]);
+  const [avgSets, setAvgSets] = useState<number[]>([]);
+  const [avgWeights, setAvgWeights] = useState<number[]>([]);
   const { session } = useSession();
 
   // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
@@ -38,7 +39,15 @@ export default function ProgressDataScreen() {
         "Authorization": `Bearer ${session}`
       }
     });
-    promises.push(getTotalNumbers);
+
+    const getAverages = fetch(`${API_HOST}/api/progress/average/${monthsToGoBack}`, {
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session}`
+      }
+    });
+
+    promises.push(getTotalNumbers, getAverages);
     Promise.all(promises)
       .then(responses => {
         return Promise.all(responses.map(response => response.json()));
@@ -49,10 +58,29 @@ export default function ProgressDataScreen() {
         setTotalRepsComplete(totals.reps);
         setTotalSetsComplete(totals.sets);
         setTotalWeightLifted(totals.weight);
+
+        const averages: {
+          month: string,
+          averageReps: number,
+          averageSets: number,
+          averageWeight: number
+        }[] = jsons[1];
+
+        console.log(averages);
+
+        const months = averages.map(({ month }) => month);
+        const reps = averages.map(({ averageReps }) => Number(averageReps));
+        const sets = averages.map(({ averageSets }) => averageSets);
+        const weights = averages.map(({ averageWeight }) => averageWeight);
+
+        setMonths(months);
+        setAvgReps(reps);
+        setAvgSets(sets);
+        setAvgWeights(weights);
       })
       .catch(error => setError((error as Error).message))
       .finally(() => setLoading(false))
-  }, [session]);
+  }, [monthsToGoBack, session]);
 
   useEffect(() => {
     fetchData();
@@ -75,32 +103,59 @@ export default function ProgressDataScreen() {
         </View>
       </View>
 
+      { avgReps.length > 0 ? 
+        <Graph title={`Average reps per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgReps}/>
+        :
+        <Text>You have insufficient data to graph reps for now...</Text>
+      }
+
+      { avgReps.length > 0 ? 
+        <Graph title={`Average sets per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgSets}/>
+        :
+        <Text>You have insufficient data to graph sets for now...</Text>
+      }
+
+      { avgReps.length > 0 ? 
+        <Graph title={`Average weights per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgWeights}/>
+        :
+        <Text>You have insufficient data to graph weights for now...</Text>
+      }
+
+    </Container>
+  );
+}
+
+function Graph({
+  title,
+  xAxis,
+  yAxis
+}: {
+  title: string,
+  xAxis: string[],
+  yAxis: number[]
+}) {
+  return (
+    <>
+      <Text>{title}</Text>
       <LineChart
         data={{
-          labels: ["January", "February", "March", "April", "May", "June"],
+          labels: xAxis,
           datasets: [
             {
-              data: [
-                Math.random() * 100,
-                Math.random() * 100,
-                Math.random() * 100,
-                Math.random() * 100,
-                Math.random() * 100,
-                Math.random() * 100
-              ]
+              data: yAxis
             }
           ]
         }}
         width={Dimensions.get("window").width} // from react-native
         height={220}
-        yAxisLabel="$"
-        yAxisSuffix="k"
+        yAxisLabel=""
+        yAxisSuffix=""
         yAxisInterval={1} // optional, defaults to 1
         chartConfig={{
           backgroundColor: "#e26a00",
           backgroundGradientFrom: "#fb8c00",
           backgroundGradientTo: "#ffa726",
-          decimalPlaces: 2, // optional, defaults to 2dp
+          decimalPlaces: 0, // optional, defaults to 2dp
           color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
           labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
           style: {
@@ -117,9 +172,9 @@ export default function ProgressDataScreen() {
           marginVertical: 8,
           borderRadius: 16
         }}
-      />
-    </Container>
-  );
+      /> 
+    </>
+  )
 }
 
 const style = StyleSheet.create({
