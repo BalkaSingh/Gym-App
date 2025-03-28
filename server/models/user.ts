@@ -11,6 +11,7 @@ export interface IUser extends Document {
     refreshTokenExpires: Date | null;
     imageUrl?: string;
     favoriteWorkouts: (typeof Workout)[];
+    aiRequestsLeft: number;
 }
 
 const UserSchema = new Schema<IUser>({
@@ -49,6 +50,12 @@ const UserSchema = new Schema<IUser>({
         default: "",
     },
     favoriteWorkouts: [{ type: Schema.Types.ObjectId, ref: 'Workout' }],
+    aiRequestsLeft: {
+        type: Number,
+        default: 2,
+        min: [0, 'AI requests left cannot be negative'],
+        max: [2, 'AI requests left cannot exceed 2'],
+    },
 });
 
 UserSchema.pre<IUser>('save', async function(next) {

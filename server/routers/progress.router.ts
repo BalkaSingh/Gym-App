@@ -54,10 +54,6 @@ const router = express.Router();
  *         description: Invalid `months` parameter (e.g., not an integer or negative value)
  *       500:
  *         description: Internal server error (if an error occurs during the process)
- *     description: |
- *       This route fetches the average workout statistics for a given number of months.
- *       The result includes the average reps, sets, and weight lifted per workout for each month in the range specified by the `months` parameter.
- *     operationId: getAverageWorkoutData
  */
 router.get("/average/:months", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
 
@@ -140,7 +136,6 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
  * /api/progress/totals:
  *   get:
  *     summary: Get total workout statistics for a user
- *     description: Retrieves the total number of workouts, sets, reps, and weight lifted for the logged-in user.
  *     tags:
  *       - Progress
  *     security:

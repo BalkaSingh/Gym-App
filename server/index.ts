@@ -15,6 +15,8 @@ import "dotenv/config";
 import swaggerJsDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import mongoose from "mongoose";
+import cron from 'node-cron';
+import resetAILimit from "./cron/reset-ai-limit";
 
 // Azure blob setup
 const sasToken = process.env.AZURE_SAS;
@@ -114,5 +116,8 @@ app.get("/health-db", async (req, res, next) => {
         next(e);
     }
 });
+// from https://dev.to/thesohailjafri/how-to-schedule-cron-job-in-nodejs-expressjs-2flm
+// cron job to reset AI request limit, will run every day at midnight
+cron.schedule('0 0 * * *', resetAILimit);
 
 export {app, containerClient, blobPublicUrl, transport};
