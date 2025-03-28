@@ -5,6 +5,7 @@ import userRouter from "./routers/user.router";
 import authRouter from './routers/auth.router';
 import progressRouter from './routers/progress.router';
 import { errorHandler } from "./middleware/error.middleware";
+import aiSuggestionsRoutes from "./routers/ai.router";
 import cors from "cors";
 import path from "path";
 import cookieParser from "cookie-parser";
@@ -70,6 +71,7 @@ app.use("/api/exercises", exerciseRouter);
 app.use("/api/workouts", workoutRouter);
 app.use("/api/user", userRouter);
 app.use("/api/progress", progressRouter);
+app.use("/api/ai", aiSuggestionsRoutes);
 app.use('/documentation', swaggerUi.serve, swaggerUi.setup(swagger));
 app.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "public/index.html"));
