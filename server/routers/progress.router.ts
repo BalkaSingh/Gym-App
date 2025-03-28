@@ -77,6 +77,9 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
     })
   }
 
+  // idk why, but the result was not in order, i have to reverse it
+  avgPerWeekPastMonths.reverse();
+
   res.status(200).json(avgPerWeekPastMonths);
 } catch (error){
   next(error);
