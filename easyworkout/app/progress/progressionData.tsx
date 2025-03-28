@@ -4,6 +4,7 @@ import Container from "@/components/ui/Container";
 import DropDown, { DropDownItem } from "@/components/ui/DropDown";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import PageHeading from "@/components/ui/PageHeading";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import React, { useCallback, useEffect, useState } from "react";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
 
@@ -30,6 +31,7 @@ export default function ProgressDataScreen() {
   const [avgSets, setAvgSets] = useState<number[]>([]);
   const [avgWeights, setAvgWeights] = useState<number[]>([]);
   const { session } = useSession();
+  const authFetch = useAuthFetch();
 
   const monthOptions: DropDownItem[] = [
     { label: '3', value: '3' },
@@ -40,14 +42,14 @@ export default function ProgressDataScreen() {
   // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
   const fetchData = useCallback(() => {
     const promises = [];
-    const getTotalNumbers = fetch(`${API_HOST}/api/progress/totals`, {
+    const getTotalNumbers = authFetch(`${API_HOST}/api/progress/totals`, {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session}`
       }
     });
 
-    const getAverages = fetch(`${API_HOST}/api/progress/average/${monthsToGoBack}`, {
+    const getAverages = authFetch(`${API_HOST}/api/progress/average/${monthsToGoBack}`, {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${session}`
@@ -85,7 +87,7 @@ export default function ProgressDataScreen() {
       })
       .catch(error => setError((error as Error).message))
       .finally(() => setLoading(false))
-  }, [monthsToGoBack, session]);
+  }, [authFetch, monthsToGoBack, session]);
 
   useEffect(() => {
     fetchData();

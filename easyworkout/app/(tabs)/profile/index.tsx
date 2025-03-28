@@ -12,6 +12,7 @@ import { useCallback, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
@@ -22,6 +23,7 @@ export default function ProfileScreen() {
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const authFetch = useAuthFetch();
 
   // Fetch favorite workouts when the session is valid and page is focused
   useFocusEffect(
@@ -31,7 +33,7 @@ export default function ProfileScreen() {
       }
       const fetchFavoriteWorkouts = async () => {
         try {
-          const response = await fetch(`${API_HOST}/api/user/favorites`, {
+          const response = await authFetch(`${API_HOST}/api/user/favorites`, {
             headers: {
               Authorization: `Bearer ${session}`,
             },
@@ -53,7 +55,7 @@ export default function ProfileScreen() {
       if (user?.favoriteWorkouts && user.favoriteWorkouts.length === 0) {
         fetchFavoriteWorkouts();
       }
-    }, [session, updateUser, user?.favoriteWorkouts])
+    }, [authFetch, session, updateUser, user?.favoriteWorkouts])
   );
 
   if (isLoading) {

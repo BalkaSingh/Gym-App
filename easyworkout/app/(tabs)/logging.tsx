@@ -6,6 +6,7 @@ import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { Workout } from "@/types/Types";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
@@ -17,10 +18,11 @@ export default function LoggingScreen() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [favouriteWorkouts, setFavouriteWorkouts] = useState<Workout[]>([]);
   const { session } = useSession();
+  const authFetch = useAuthFetch();
   
   // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
   const fetchWorkoutsAndFavouriteWorkouts = () => {
-    const promiseForFetchingWorkouts = fetch(`${API_HOST}/api/workouts`, {
+    const promiseForFetchingWorkouts = authFetch(`${API_HOST}/api/workouts`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -28,7 +30,7 @@ export default function LoggingScreen() {
       },
     });
     
-    const promiseForFetchingFavouriteWorkouts = fetch(`${API_HOST}/api/user/favorites`, {
+    const promiseForFetchingFavouriteWorkouts = authFetch(`${API_HOST}/api/user/favorites`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -53,7 +55,7 @@ export default function LoggingScreen() {
       });
   };
 
-  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [session]));
+  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [authFetch, session]));
 
   if (error) {
     return <ErrorMessage message={error} />

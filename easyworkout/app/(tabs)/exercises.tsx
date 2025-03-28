@@ -14,6 +14,7 @@ import { API_HOST } from "@/api.config";
 import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
 import { Exercise } from "@/types/Types";
 import ErrorMessage from "@/components/ui/ErrorMessage";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type ExerciseTitleSearchData = {
   exerciseTitle: string;
@@ -41,6 +42,8 @@ export default function Exercises() {
   // used to keep track of the current page when loading more exercises
   let page = useRef(1);
 
+  const authFetch = useAuthFetch();
+
   const { 
     control, 
     handleSubmit, 
@@ -56,7 +59,7 @@ export default function Exercises() {
       setLoading(true);
 
       try {
-        const response = await fetch(`${API_HOST}/api/exercises/random`);
+        const response = await authFetch(`${API_HOST}/api/exercises/random`);
 
         if (!response.ok) {
           throw new Error("Error getting exercises.");

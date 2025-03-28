@@ -9,6 +9,7 @@ import { API_HOST } from "@/api.config";
 import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 // corresponds to the /workouts route
 export default function WorkoutPage() {
@@ -17,6 +18,7 @@ export default function WorkoutPage() {
   const [error, setError] = useState<string>("");
   const router = useRouter();
   const { session } = useSession();
+  const authFetch = useAuthFetch();
 
   
   // use useFocusEffect instead of useEffect to fetch workouts when the page is focused
@@ -30,7 +32,7 @@ export default function WorkoutPage() {
       const fetchWorkouts = async () => {
         setLoading(true);
         try {
-          const response = await fetch(`${API_HOST}/api/workouts/`, {
+          const response = await authFetch(`${API_HOST}/api/workouts/`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
@@ -58,7 +60,7 @@ export default function WorkoutPage() {
         setError("");
         setLoading(false);
       };
-    }, [session]) // session as a dependency so that it works if you change users
+    }, [authFetch, session]) // session as a dependency so that it works if you change users
   );
 
   // If they are not authenticated, redirect them to the login page

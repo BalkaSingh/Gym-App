@@ -203,6 +203,13 @@ export default function TabLayout() {
             }}
             key={"logging"}
           />,
+          <Tabs.Screen 
+            name="ai/index" 
+            options={{ 
+              href: null,
+            }}
+            key={"ai-suggestions"}
+          />,
         ]
       )}
     </Tabs>

@@ -13,6 +13,7 @@ import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
 import ErrorMessage from "@/components/ui/ErrorMessage";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -28,11 +29,12 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [bodyPart, setBodyPart] = useState<string>("");
-  const [type, setType] = useState<string>("");
+  const [bodyPart, setBodyPart] = useState<string | number>("");
+  const [type, setType] = useState<string | number>("");
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
+  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -47,7 +49,7 @@ export default function HomeScreen() {
     (async()=> {
       setLoading(true);
         try {
-          const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
+          const response = await authFetch(`${API_HOST}/api/workouts/favourites`, {
             headers: {
               Authorization: `Bearer ${session}`,
             },
@@ -65,7 +67,7 @@ export default function HomeScreen() {
           setLoading(false);
         }
       })();
-  }, [session]);
+  }, [authFetch, session]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     page.current = 1;
@@ -80,7 +82,7 @@ export default function HomeScreen() {
       if (bodyPart !== "None") url.set("bodyPart", bodyPart);
       if (type !== "None") url.set("type", type);
 
-      const response = await fetch(
+      const response = await authFetch(
         `${API_HOST}/api/workouts/search?${url.toString()}`,
         {
           headers: {
@@ -112,11 +114,11 @@ export default function HomeScreen() {
     url.set("limit", "20");  
 
     if (data.workoutName) url.set("name", data.workoutName);
-    if (bodyPart !== "None") url.set("bodyPart", bodyPart);
+    if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
     if (type !== "None") url.set("type", type);
 
     try {
-      const response = await fetch(
+      const response = await authFetch(
         `${API_HOST}/api/workouts/search?${url.toString()}`, 
         {
           headers: { Authorization: `Bearer ${session}` },

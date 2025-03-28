@@ -17,7 +17,10 @@ type AuthContextData = {
   getEmailCode: (email: string, username: string) => Promise<void>
   verifyEmailCode: (email: string, code: string) => Promise<void>
   sendPasswordResetEmail: (email: string) => Promise<void>
+  // the session is the access token
   session?: string | null;
+  refreshToken?: string | null;
+  refreshAuthToken: () => Promise<string>;
   user: User | null;
   updateUser: (updates: Partial<User>) => void;
   isLoading: boolean;
@@ -40,6 +43,7 @@ export function useSession() {
 // This will be used to wrap the app and provide the authentication data to the app
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState('session');
+  const [[refreshTokenLoading, refreshToken], setRefreshToken] = useStorageState('refreshToken');
   const [[userIsLoading, storedUser], setStoredUser] = useStorageState('user');
 
   // FROM https://docs.expo.dev/router/docs/guides/authentication/
@@ -56,6 +60,40 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const updatedUser = { ...user, ...updates };
     setStoredUser(JSON.stringify(updatedUser));
   }, [user, setStoredUser]);
+
+  // Adapted from https://www.youtube.com/watch?v=xjMP0hspNLE&t=3662s
+  // Function that will be used to refresh the access token when the app is focused
+  const refreshAuthToken = async () => {
+    console.log('Refreshing auth token...');
+    if (!refreshToken) {
+      console.log('No refresh token available');
+      throw new Error('No refresh token available');
+    }
+    
+    const response = await fetch(`${API_HOST}/api/auth/refresh`, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json' 
+      },
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    if (!response.ok) {
+      setSession(null);
+      setRefreshToken(null);
+      throw new Error('Session expired');
+    }
+
+    console.log('Response status:', response.status);
+    console.log('boy set');
+    const json = await response.json();
+    const newAccessToken = json.newAccessToken;
+    const newRefreshToken = json.newRefreshToken;
+
+    setSession(newAccessToken);
+    setRefreshToken(newRefreshToken);
+    return newAccessToken;
+  };
   
   return (
     <AuthContext.Provider
@@ -78,7 +116,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
           
           setStoredUser(JSON.stringify(json.data.user));
-          setSession(json.token);
+          setSession(json.accessToken);
+          setRefreshToken(json.refreshToken);
         },
         register: async (data: LoginFormData) => {
           const response = await fetch(`${API_HOST}/api/auth/register`, {
@@ -97,7 +136,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
 
           setStoredUser(JSON.stringify(json.data.user));
-          setSession(json.token);
+          setSession(json.accessToken);
+          setRefreshToken(json.refreshToken);
         },
         signOut: async () => {
           await fetch(`${API_HOST}/api/auth/logout`, {
@@ -109,6 +149,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
           
           setStoredUser(null);
           setSession(null);
+          setRefreshToken(null);
         },
         getEmailCode: async (email: string, username: string) => {
           const response = await fetch(`${API_HOST}/api/auth/generate-email-verification-code`, {
@@ -147,6 +188,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
           }
         },
         session,
+        refreshToken,
+        refreshAuthToken,
         user,
         updateUser,
         isLoading,

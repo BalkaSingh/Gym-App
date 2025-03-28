@@ -10,6 +10,7 @@ import { API_HOST } from "@/api.config";
 import MenuButton from "./MenuButton";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 import { Image } from "expo-image";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type SingleWorkoutProps = {
   workout: Workout;
@@ -46,9 +47,11 @@ export default function SingleWorkout({
   const nameColor = colorScheme === "light" ? style.lightThemeName : style.darkThemeName;
   const PlaceholderImage = require('@/assets/images/react-logo.png');
 
+  const authFetch = useAuthFetch();
+
   const handleLikePress = async () => {
     try {
-      const response = await fetch(`${API_HOST}/api/user/favorite`, {
+      const response = await authFetch(`${API_HOST}/api/user/favorite`, {
         method: "POST",
         headers: {
           "Content-type": "application/json",
@@ -131,6 +134,7 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
   const colorScheme = useColorScheme();
   const menuTheme = colorScheme === "light" ? optionsLightTheme : optionsDarkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const authFetch = useAuthFetch();
 
   const handleEdit = async () => {
     router.push(`/workouts/edit?workout=${workout._id}`);
@@ -151,7 +155,7 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
 
   const deleteWorkout = async () => {
     try {
-      const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
+      const response = await authFetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${session}`

@@ -6,6 +6,7 @@ import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { Workout, WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useLocalSearchParams } from "expo-router";
@@ -20,11 +21,12 @@ export default function UpdateWorkoutProgressScreen() {
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
   const [date, setDate] = useState<Date>(new Date(Date.now()));
+  const authFetch = useAuthFetch();
 
   const fetchLog = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_HOST}/api/progress/${logId}`, {
+      const response = await authFetch(`${API_HOST}/api/progress/${logId}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -57,7 +59,7 @@ export default function UpdateWorkoutProgressScreen() {
     setSuccess("");
     setLoading(true);
     try {
-      const response = await fetch(`${API_HOST}/api/progress/update/${log?._id}`, {
+      const response = await authFetch(`${API_HOST}/api/progress/update/${log?._id}`, {
         method: "PUT",
         headers: {
           'Content-Type': 'application/json',

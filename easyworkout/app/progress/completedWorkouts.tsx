@@ -8,6 +8,7 @@ import PageHeading from "@/components/ui/PageHeading";
 import ReverseButton from "@/components/ui/ReverseButton";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { router, useFocusEffect } from "expo-router";
@@ -22,11 +23,12 @@ export default function CompletedWorkoutsScreen() {
   const [startDate, setStartDate] = useState<Date>(new Date(Date.now()));
   const [endDate, setEndDate] = useState<Date>(new Date(Date.now()));
   const { session } = useSession();
+  const authFetch = useAuthFetch();
 
   const getCompletedWorkouts = useCallback( async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_HOST}/api/progress/`, {
+      const response = await authFetch(`${API_HOST}/api/progress/`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -43,11 +45,11 @@ export default function CompletedWorkoutsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [session]);
+  }, [authFetch, session]);
 
   const deleteLogEntry = async (logId: string) => {
     try {
-      const res = await fetch(`${API_HOST}/api/progress/delete/${logId}/`, {
+      const res = await authFetch(`${API_HOST}/api/progress/delete/${logId}/`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${session}`
@@ -77,7 +79,7 @@ export default function CompletedWorkoutsScreen() {
         begin: startDate,
         end: endDate
       };
-      const response = await fetch(`${API_HOST}/api/progress/between`, {
+      const response = await authFetch(`${API_HOST}/api/progress/between`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

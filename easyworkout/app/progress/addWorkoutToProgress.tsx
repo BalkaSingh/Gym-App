@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import  { DateTimePickerAndroid, DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 export default function AddWorkoutToProgressScreen() {
   const { workoutId } = useLocalSearchParams();
@@ -22,11 +23,12 @@ export default function AddWorkoutToProgressScreen() {
   const [date, setDate] = useState<Date>(
     new Date(Date.now())
   );
+  const authFetch = useAuthFetch();
 
   const fetchWorkout = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_HOST}/api/workouts/workout/${workoutId}`, {
+      const response = await authFetch(`${API_HOST}/api/workouts/workout/${workoutId}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -43,7 +45,7 @@ export default function AddWorkoutToProgressScreen() {
     } finally {
       setLoading(false);
     }
-  }, [session, workoutId]);
+  }, [authFetch, session, workoutId]);
 
   const addToProgressionData = async () => {
     const data = {
@@ -54,7 +56,7 @@ export default function AddWorkoutToProgressScreen() {
     setSuccess("");
     setLoading(true);
     try {
-      const response = await fetch(`${API_HOST}/api/progress/create`, {
+      const response = await authFetch(`${API_HOST}/api/progress/create`, {
         method: "POST",
         headers: {
           'Content-Type': 'application/json',
