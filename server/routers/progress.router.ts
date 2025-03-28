@@ -28,7 +28,7 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
 
   const avgPerWeekPastMonths = [];
 
-  // im gonna get average number of reps per workout per week for the last 12 weeks (3 months)
+  // im gonna get average number of reps per workout per week for last months sent in the query para
   const NUM_WEEKS = monthsToGoBack * 4;
   for (let i = 0; i < NUM_WEEKS; i++) {
     // https://momentjs.com/docs/#/manipulating/start-of/

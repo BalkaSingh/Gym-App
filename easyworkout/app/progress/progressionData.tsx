@@ -23,6 +23,10 @@ export default function ProgressDataScreen() {
   const [totalSetsComplete, setTotalSetsComplete] = useState<number>(0);
   const [totalRepsComplete, setTotalRepsComplete] = useState<number>(0);
   const [totalWeightLifted, setTotalWeightLifted] = useState<number>(0);
+  const [weeks, setWeeks] = useState([]);
+  const [avgReps, setAvgReps] = useState([]);
+  const [avgSets, setAvgSets] = useState([]);
+  const [avgWeights, setAvgWeights] = useState([]);
   const { session } = useSession();
 
   // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
