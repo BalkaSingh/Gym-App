@@ -8,6 +8,57 @@ import moment from "moment";
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/progress/average/{months}:
+ *   get:
+ *     summary: Get average workout statistics for the last X months
+ *     description: Retrieves the average number of reps, sets, and weight lifted per workout for each of the last X months. The value of X is determined by the `months` parameter in the URL.
+ *     tags:
+ *       - Progress
+ *     parameters:
+ *       - name: months
+ *         in: path
+ *         description: The number of months to go back and calculate the averages for
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           example: 6
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved average workout data for the given months
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   month:
+ *                     type: string
+ *                     description: The month for which the averages are calculated (e.g., "Jan")
+ *                   averageReps:
+ *                     type: number
+ *                     description: The average number of reps per workout for the month
+ *                   averageSets:
+ *                     type: number
+ *                     description: The average number of sets per workout for the month
+ *                   averageWeight:
+ *                     type: number
+ *                     description: The average weight lifted per workout for the month
+ *       401:
+ *         description: Unauthorized access (if the user is not authenticated or token is missing/invalid)
+ *       400:
+ *         description: Invalid `months` parameter (e.g., not an integer or negative value)
+ *       500:
+ *         description: Internal server error (if an error occurs during the process)
+ *     description: |
+ *       This route fetches the average workout statistics for a given number of months.
+ *       The result includes the average reps, sets, and weight lifted per workout for each month in the range specified by the `months` parameter.
+ *     operationId: getAverageWorkoutData
+ */
 router.get("/average/:months", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
 
   try {
@@ -84,6 +135,45 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
 
 });
 
+/**
+ * @swagger
+ * /api/progress/totals:
+ *   get:
+ *     summary: Get total workout statistics for a user
+ *     description: Retrieves the total number of workouts, sets, reps, and weight lifted for the logged-in user.
+ *     tags:
+ *       - Progress
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved total workout data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 workouts:
+ *                   type: integer
+ *                   description: The total number of workouts completed by the user
+ *                 sets:
+ *                   type: integer
+ *                   description: The total number of sets completed by the user
+ *                 reps:
+ *                   type: integer
+ *                   description: The total number of reps completed by the user
+ *                 weight:
+ *                   type: integer
+ *                   description: The total weight lifted by the user in pounds
+ *       401:
+ *         description: Unauthorized access (if the user is not authenticated or token is missing/invalid)
+ *       500:
+ *         description: Internal server error (if an error occurs during the process)
+ *     description: |
+ *       This route fetches the total statistics of the user's workouts, including the total number of workouts,
+ *       sets, reps, and weight lifted. The results are aggregated from the user's workout logs.
+ *     operationId: getWorkoutTotals
+ */
 router.get("/totals", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?._id
