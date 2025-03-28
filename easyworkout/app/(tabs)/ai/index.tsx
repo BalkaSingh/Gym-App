@@ -79,16 +79,18 @@ const AiScreen = () => {
 
         <Text style={[style.sectionTitle, textColor]}>AI Workout Generator</Text>
 
-        {/* New options */}
-        <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
-        <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
-        <DurationInput style={style.input} placeholder="Enter duration" label="Duration (e.g., 30 minutes):" value={duration} onChangeText={setDuration} />
+        <View style={style.filters}>
+          {/* New options */}
+          <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
+          <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
+          <DurationInput style={style.input} placeholder="Enter duration" label="Duration (e.g., 30 minutes):" value={duration} onChangeText={setDuration} />
 
-        {/* Options from existing db information to add unique value to workout suggestion creation */}
-        <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
-        <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
-        <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
-        <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
+          {/* Options from existing db information to add unique value to workout suggestion creation */}
+          <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
+          <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
+          <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
+          <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
+        </View>
 
         <Button onPress={handleGenerate} text="Generate Workout" width="40" />
 
@@ -165,6 +167,9 @@ const style = StyleSheet.create({
     paddingHorizontal: 10,
     marginBottom: 10,
     fontFamily: 'Outfit'
+  },
+  filters: {
+    width: '100%'
   },
   loadingContainer: {
     marginTop: 30,
