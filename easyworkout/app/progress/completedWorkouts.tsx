@@ -8,12 +8,13 @@ import PageHeading from "@/components/ui/PageHeading";
 import ReverseButton from "@/components/ui/ReverseButton";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { Colors } from "@/constants/Colors";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useColorScheme } from "react-native";
 
 export default function CompletedWorkoutsScreen() {
   const [error, setError] = useState("");
@@ -24,6 +25,9 @@ export default function CompletedWorkoutsScreen() {
   const [endDate, setEndDate] = useState<Date>(new Date(Date.now()));
   const { session } = useSession();
   const authFetch = useAuthFetch();
+  const colorScheme = useColorScheme();
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const getCompletedWorkouts = useCallback( async () => {
     setLoading(true);
@@ -163,12 +167,12 @@ export default function CompletedWorkoutsScreen() {
           { error && <ErrorMessage message={error} /> }
           { success && <SuccessMessage message={success} /> }
         </View>
-        { loading && <Loading size="large" color="#000000"/>}
+        { loading && <Loading size="large" />}
         <View style={style.containerWorkouts}>
           { logs.length > 0 && logs.map((log) => {
             return (
               <View key={log._id} style={style.logContainer}>
-                <Text style={style.completedOn}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
+                <Text style={[style.completedOn, textColor]}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
                 <SingleWorkout 
                   workout={log.workout} 
                   showRemoveEntry={true}
@@ -196,5 +200,13 @@ const style = StyleSheet.create({
   completedOn: {
     fontSize: 18,
     fontWeight: 'bold'
+  },
+  lightThemeText: {
+    color: Colors.black,
+    fontFamily: 'Outfit'
+  },
+  darkThemeText: {
+    color: Colors.white,
+    fontFamily: 'Outfit'
   }
 });

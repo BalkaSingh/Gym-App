@@ -4,9 +4,10 @@ import Container from "@/components/ui/Container";
 import DropDown, { DropDownItem } from "@/components/ui/DropDown";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import PageHeading from "@/components/ui/PageHeading";
+import { Colors } from "@/constants/Colors";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 import React, { useCallback, useEffect, useState } from "react";
-import { Dimensions, StyleSheet, Text, View } from "react-native";
+import { Dimensions, StyleSheet, Text, View, useColorScheme } from "react-native";
 
 import {
   LineChart,
@@ -32,6 +33,9 @@ export default function ProgressDataScreen() {
   const [avgWeights, setAvgWeights] = useState<number[]>([]);
   const { session } = useSession();
   const authFetch = useAuthFetch();
+  const colorScheme = useColorScheme();
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const monthOptions: DropDownItem[] = [
     { label: '3', value: '3' },
@@ -100,16 +104,16 @@ export default function ProgressDataScreen() {
     <Container>
       <PageHeading text="Progression Data" />
       { error && <ErrorMessage message={error} /> }
-      { loading && <Text>This might take a little while...</Text> }
+      { loading && <Text style={textColor}>This might take a little while...</Text> }
       <View style={style.totalsContainer}>
-        <Text style={style.accomplished}>Here's what you've accomplished so far 🔥</Text>
+        <Text style={[style.accomplished, textColor]}>Here's what you've accomplished so far 🔥</Text>
         <View style={style.row}>
-          <Text style={style.stat}>🟩 Workouts: {totalWorkoutsComplete}</Text>
-          <Text style={style.stat}>🟦 Sets: {totalSetsComplete}</Text>
+          <Text style={[style.stat, textColor]}>🟩 Workouts: {totalWorkoutsComplete}</Text>
+          <Text style={[style.stat, textColor]}>🟦 Sets: {totalSetsComplete}</Text>
         </View>
         <View style={style.row}>
-          <Text style={style.stat}>🟧 Reps: {totalRepsComplete}</Text>
-          <Text style={style.stat}>🟨 Lifted: {totalWeightLifted} lbs</Text>
+          <Text style={[style.stat, textColor]}>🟧 Reps: {totalRepsComplete}</Text>
+          <Text style={[style.stat, textColor]}>🟨 Lifted: {totalWeightLifted} lbs</Text>
         </View>
       </View>
 
@@ -120,19 +124,19 @@ export default function ProgressDataScreen() {
       { avgReps.length > 0 ? 
         <Graph title={`Average reps per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgReps}/>
         :
-        <Text>You have insufficient data to graph reps for now...</Text>
+        <Text style={textColor}>You have insufficient data to graph reps for now...</Text>
       }
 
       { avgReps.length > 0 ? 
-        <Graph title={`Average sets per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgSets}/>
+        <Graph title={`Average sets per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgSets} />
         :
-        <Text>You have insufficient data to graph sets for now...</Text>
-      }
+        <Text style={textColor}>You have insufficient data to graph sets for now...</Text>
+      } 
 
       { avgReps.length > 0 ? 
         <Graph title={`Average weights per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgWeights}/>
         :
-        <Text>You have insufficient data to graph weights for now...</Text>
+        <Text style={textColor}>You have insufficient data to graph weights for now...</Text>
       }
 
     </Container>
@@ -148,9 +152,12 @@ function Graph({
   xAxis: string[],
   yAxis: number[]
 }) {
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
   return (
     <View style={style.graphContainer}>
-      <Text style={style.graphTitle}>{title}</Text>
+      <Text style={[style.graphTitle, textColor]}>{title}</Text>
       <LineChart
         data={{
           labels: xAxis,
@@ -224,5 +231,13 @@ const style = StyleSheet.create({
   graphContainer: {
     marginVertical: 20,
     width: '100%'
+  },
+  lightThemeText: {
+    color: Colors.black,
+    fontFamily: 'Outfit'
+  },
+  darkThemeText: {
+    color: Colors.white,
+    fontFamily: 'Outfit'
   }
 }); 
