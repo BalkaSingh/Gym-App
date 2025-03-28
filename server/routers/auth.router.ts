@@ -414,7 +414,7 @@ router.post('/signin', async (req, res, next) => {
     }
 
     // we create an access token (1 hour) and a refresh token (7 days)
-    const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1m' });
+    const accessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
     const refreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
     const refreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 
@@ -531,7 +531,6 @@ router.post('/signin', async (req, res, next) => {
  */
 router.post('/refresh', async (req, res, next) => {
   try {
-    console.log("refresh token");
     let refreshToken : string;
 
     // for web look at cookies, for mobile look at body
@@ -556,7 +555,7 @@ router.post('/refresh', async (req, res, next) => {
     }
 
     // make the new access token and refresh token
-    const newAccessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1m' });
+    const newAccessToken = jwt.sign({ userId: user.id.toString() }, String(process.env.JWT_SECRET), { expiresIn: '1h' });
     const newRefreshToken = crypto.getRandomValues(new Uint8Array(32)).toString();
     const newRefreshTokenExpires = Date.now() + 7 * 24 * 60 * 60 * 1000;
 

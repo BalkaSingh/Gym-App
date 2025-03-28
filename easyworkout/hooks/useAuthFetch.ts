@@ -19,7 +19,6 @@ export function useAuthFetch() {
           Authorization: `Bearer ${session}`,
         },
       });
-      console.log('Response:', response);
 
       if (response.status !== 401) return response;
 
