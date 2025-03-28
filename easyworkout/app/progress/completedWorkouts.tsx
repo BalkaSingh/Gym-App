@@ -5,6 +5,7 @@ import Container from "@/components/ui/Container";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
+import ReverseButton from "@/components/ui/ReverseButton";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { WorkoutLog } from "@/types/Types";
@@ -154,8 +155,8 @@ export default function CompletedWorkoutsScreen() {
           display: 'flex',
           gap: 20
         }}>
-          <Button text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
-          <Button text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
+          <ReverseButton text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
+          <ReverseButton text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
           <Button text="Find by dates" onPress={getWorkoutsInBetweenDates}/>
           { error && <ErrorMessage message={error} /> }
           { success && <SuccessMessage message={success} /> }

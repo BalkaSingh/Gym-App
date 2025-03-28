@@ -1,6 +1,7 @@
 import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
 import Container from "@/components/ui/Container";
+import DropDown, { DropDownItem } from "@/components/ui/DropDown";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import PageHeading from "@/components/ui/PageHeading";
 import React, { useCallback, useEffect, useState } from "react";
@@ -23,12 +24,18 @@ export default function ProgressDataScreen() {
   const [totalSetsComplete, setTotalSetsComplete] = useState<number>(0);
   const [totalRepsComplete, setTotalRepsComplete] = useState<number>(0);
   const [totalWeightLifted, setTotalWeightLifted] = useState<number>(0);
-  const [monthsToGoBack, setMonthsToGoBack] = useState<number>(4);
+  const [monthsToGoBack, setMonthsToGoBack] = useState<number | string>(4);
   const [months, setMonths] = useState<string[]>([]);
   const [avgReps, setAvgReps] = useState<number[]>([]);
   const [avgSets, setAvgSets] = useState<number[]>([]);
   const [avgWeights, setAvgWeights] = useState<number[]>([]);
   const { session } = useSession();
+
+  const monthOptions: DropDownItem[] = [
+    { label: '3', value: '3' },
+    { label: '6', value: '6' },
+    { label: '12', value: '12' },
+  ]
 
   // source: https://codingnomads.com/handle-multiple-fetch-requests-javascript-promise-all
   const fetchData = useCallback(() => {
@@ -66,8 +73,6 @@ export default function ProgressDataScreen() {
           averageWeight: number
         }[] = jsons[1];
 
-        console.log(averages);
-
         const months = averages.map(({ month }) => month);
         const reps = averages.map(({ averageReps }) => Number(averageReps));
         const sets = averages.map(({ averageSets }) => averageSets);
@@ -103,6 +108,10 @@ export default function ProgressDataScreen() {
         </View>
       </View>
 
+      <View style={{ marginTop: 20 }}>
+        <DropDown value={monthsToGoBack} setValue={setMonthsToGoBack} options={monthOptions} dropDownLabel="Choose month span" />
+      </View>
+
       { avgReps.length > 0 ? 
         <Graph title={`Average reps per workout over the past ${monthsToGoBack} months`} xAxis={months} yAxis={avgReps}/>
         :
@@ -135,8 +144,8 @@ function Graph({
   yAxis: number[]
 }) {
   return (
-    <>
-      <Text>{title}</Text>
+    <View style={style.graphContainer}>
+      <Text style={style.graphTitle}>{title}</Text>
       <LineChart
         data={{
           labels: xAxis,
@@ -146,7 +155,7 @@ function Graph({
             }
           ]
         }}
-        width={Dimensions.get("window").width} // from react-native
+        width={Dimensions.get("window").width - 50} // from react-native
         height={220}
         yAxisLabel=""
         yAxisSuffix=""
@@ -173,7 +182,7 @@ function Graph({
           borderRadius: 16
         }}
       /> 
-    </>
+    </View>
   )
 }
 
@@ -201,5 +210,14 @@ const style = StyleSheet.create({
   stat: {
     fontWeight: 'bold',
     fontSize: 20
+  },
+  graphTitle: {
+    fontWeight: 'bold',
+    fontSize: 24,
+    textAlign: 'center'
+  },
+  graphContainer: {
+    marginVertical: 20,
+    width: '100%'
   }
 }); 
