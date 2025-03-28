@@ -1,6 +1,7 @@
 import express from "express";
 import { GenerativeModel, GoogleGenerativeAI } from "@google/generative-ai";
 import dotenv from "dotenv";
+import { protect } from "./auth.router";
 
 dotenv.config();
 
@@ -21,6 +22,7 @@ if (!apiKey) {
   model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 }
 
+router.use(protect);
 
 /**
  * @swagger
