@@ -14,11 +14,26 @@ import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type SingleWorkoutProps = {
   workout: Workout;
-  showViewProfile?: boolean
+  showViewProfile?: boolean;
+  showAddToLog?: boolean;
+  onAddToLog?: () => void;
+  showRemoveEntry?: boolean;
+  onRemoveEntry?: () => void;
+  showUpdateLog?: boolean;
+  onUpdateLog?: () => void;
 };
 
 // This is a generic custom workout card component that can be used throughout the app.
-export default function SingleWorkout({ workout, showViewProfile = true }: SingleWorkoutProps) {
+export default function SingleWorkout({ 
+  workout, 
+  showViewProfile = true, 
+  showAddToLog = false, 
+  showRemoveEntry = false,
+  showUpdateLog = false,
+  onAddToLog = () => {},
+  onRemoveEntry = () => {},
+  onUpdateLog = () => {}
+}: SingleWorkoutProps) {
   const router = useRouter();
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
   const [error, setError] = useState<string>("");
@@ -77,30 +92,40 @@ export default function SingleWorkout({ workout, showViewProfile = true }: Singl
 
   return (
     <View style={[style.workoutItem, workoutTheme]}>
+      
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
         {user?.username === workout.user.username ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} /> : null}
       </View>
 
       <View style={style.topRow}>
-        <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/profiles?userId=${workout.user._id}`}>Made by <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text></Link>
+        <View style={style.link}>
+          <Link href={`/profiles?userId=${workout.user._id}`}>
+            <Image 
+              source={workout.user.imageUrl ? { uri: workout.user.imageUrl } : PlaceholderImage} 
+              style={{ width: 50, height: 50, borderRadius: 100 }}
+            />
+          </Link>
+          <Link style={[textColor, { fontFamily: 'Outfit' }]} href={`/profiles?userId=${workout.user._id}`}>
+            <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text>
+          </Link>
+        </View>
         <View style={style.likeContainer}>
           <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
           {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
         </View>
       </View>
-      
-      <Image 
-        source={workout.user.imageUrl ? { uri: workout.user.imageUrl } : PlaceholderImage} 
-        style={{ width: 60, height: 60, borderRadius: 100 }}
-      />
+    
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       {error && <Text style={style.errorText}>{error}</Text>}
       {success && <Text style={style.successText}>{success}</Text>}
       <ReverseButton
-            text="View Details"
-            onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
-        />
+        text="View Details"
+        onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
+      />
+      { showAddToLog && <ReverseButton text="Add to progression" onPress={onAddToLog} />  }
+      { showRemoveEntry && <ReverseButton text="Remove log entry" onPress={onRemoveEntry}/> }
+      { showUpdateLog && <ReverseButton text="Update log entry" onPress={onUpdateLog} /> }
     </View>
   );
 }
@@ -164,6 +189,13 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
 }
 
 const style = StyleSheet.create({
+  link: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: '100%',
+    gap: 5
+  },
   topRow: {
     display: "flex",
     flexDirection: "row",

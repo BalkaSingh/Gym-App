@@ -1,7 +1,9 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
+
 import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -95,6 +97,20 @@ export default function TabLayout() {
             key={"profile"}
           />,
           <Tabs.Screen
+            name="logging"
+            options={{
+              title: 'Logging',
+              tabBarIcon: ({ color, focused }) => (
+                <MaterialCommunityIcons 
+                  name={focused ? 'book-open' : 'book-open-outline'}
+                  size={24} 
+                  color={color}  
+                />
+              ),
+            }}
+            key={"logging"}
+          />,
+          <Tabs.Screen
             name="login"
             options={{
               href: null,
@@ -180,7 +196,13 @@ export default function TabLayout() {
             }}
             key={"workouts"}
           />,
-
+          <Tabs.Screen
+            name="logging"
+            options={{
+              href: null
+            }}
+            key={"logging"}
+          />,
           <Tabs.Screen 
             name="ai/index" 
             options={{ 

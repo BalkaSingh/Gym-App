@@ -54,6 +54,34 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="progress/addWorkoutToProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Mark a workout as completed',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/completedWorkouts" 
+              options={{ 
+                presentation: 'modal',
+                title: 'All completed workouts',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/progressionData" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Progression Data',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/updateWorkoutProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Update progress date',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
               name="profile/createWorkout" 
               options={{ 
                 presentation: 'modal',

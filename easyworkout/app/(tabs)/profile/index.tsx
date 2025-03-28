@@ -55,7 +55,7 @@ export default function ProfileScreen() {
       if (user?.favoriteWorkouts && user.favoriteWorkouts.length === 0) {
         fetchFavoriteWorkouts();
       }
-    }, [session, updateUser, user?.favoriteWorkouts])
+    }, [authFetch, session, updateUser, user?.favoriteWorkouts])
   );
 
   if (isLoading) {

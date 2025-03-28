@@ -3,6 +3,7 @@ import exerciseRouter from "./routers/exercise.router";
 import workoutRouter from "./routers/workout.router";
 import userRouter from "./routers/user.router";
 import authRouter from './routers/auth.router';
+import progressRouter from './routers/progress.router';
 import { errorHandler } from "./middleware/error.middleware";
 import aiSuggestionsRoutes from "./routers/ai.router";
 import cors from "cors";
@@ -57,6 +58,7 @@ const options = {
         'routers/user.router.ts',
         'routers/exercise.router.ts',
         'routers/workout.router.ts',
+        'routers/progress.router.ts'
     ]
 };
 const swagger = swaggerJsDoc(options);
@@ -69,6 +71,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/exercises", exerciseRouter);
 app.use("/api/workouts", workoutRouter);
 app.use("/api/user", userRouter);
+app.use("/api/progress", progressRouter);
 app.use("/api/ai", aiSuggestionsRoutes);
 app.use('/documentation', swaggerUi.serve, swaggerUi.setup(swagger));
 app.get("/", (req, res) => {
