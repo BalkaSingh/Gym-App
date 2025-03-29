@@ -141,15 +141,12 @@ describe("User API", () => {
         it("should favorite a workout on POST /api/user/favorite", async () => {
             const mockUser = {
                 _id: "userId",
-                favoriteWorkouts: [],
-                save: sinon.stub().resolves()
+                favoriteWorkouts: []
             };
             const mockWorkout = {
                 _id: "workoutId",
                 favoritesCount: 0,
-                populate: sinon.stub().returnsThis(),
-                user: { _id: "userId2" },
-                save: sinon.stub().resolves()
+                user: { _id: "userId2" }
             };
             
             jwtVerifyStub.resolves({ userId: "userId" });
@@ -174,15 +171,12 @@ describe("User API", () => {
         it("should unfavorite a workout on POST /api/user/favorite if already favorited", async () => {
             const mockUser = {
                 _id: "userId",
-                favoriteWorkouts: ["workoutId"],
-                save: sinon.stub().resolves()
+                favoriteWorkouts: ["workoutId"]
             };
             const mockWorkout = {
                 _id: "workoutId",
                 favoritesCount: 1,
-                populate: sinon.stub().returnsThis(),
-                user: { _id: "userId2" },
-                save: sinon.stub().resolves()
+                user: { _id: "userId2" }
             };
             
             jwtVerifyStub.resolves({ userId: "userId" });
