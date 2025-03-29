@@ -384,7 +384,9 @@ router.post("/favorite",  async (req: AuthRequest, res: Response, next: NextFunc
         if (!workoutId) throw new AppError("Workout ID is required", 400);
 
         const user = await User.findById(userId);
-        if (!user) throw new AppError("User not found", 404);
+        // Because of protect middleware it will throw a 401 & "User not found or does not exist" anyways 
+        // This is a throw just in case
+        if (!user) throw new AppError("User not found or does not exist", 401);
         const workout = await Workout.findById(workoutId).populate("user");
         if (!workout) throw new AppError("Workout not found", 404);
         const isFavorited = user.favoriteWorkouts.includes(workoutId);
@@ -457,12 +459,16 @@ router.get("/favorites",  async (req: AuthRequest, res: Response, next: NextFunc
             .populate({
                 path: "favoriteWorkouts",
                 populate: {
-                    path: "user", // This ensures each workout includes full user details
+                    // This ensures each workout includes full user details 
+                    // for some reason we debugged this as a team and the normal way was having issues identifying which user
+                    path: "user", 
                 }
             });
 
         if (!user) {
-            throw new AppError("User not found", 404);
+            // Because of protect middleware it will throw a 401 & "User not found or does not exist" anyways 
+            // This is a throw just in case
+            throw new AppError("User not found or does not exist", 401);
         }
 
         res.status(200).json({ status: "success", data: user.favoriteWorkouts });
