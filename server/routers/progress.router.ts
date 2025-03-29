@@ -426,6 +426,8 @@ router.post("/between", protect, async (req: AuthRequest, res: Response, next: N
   const begin = req.body.begin ? new Date(new Date(req.body.begin).toDateString()) : new Date(new Date().toDateString());
   const end = req.body.end ? new Date(new Date(req.body.end).toDateString()) : new Date(new Date().toDateString());
   try {
+    if (begin.getTime() > end.getTime()) 
+      throw new AppError("Begin date cannot be greater than end date", 400);
     // https://mongoosejs.com/docs/tutorials/dates.html
     const logs = await WorkoutLog.
       find({ 
@@ -503,7 +505,7 @@ router.put("/update/:id", protect, async (req: AuthRequest, res: Response, next:
     await WorkoutLog.findByIdAndUpdate(logId, {
       completedOn: newDate
     });
-    res.status(200).json({ message: "successfully updated log "});
+    res.status(200).json({ message: "successfully updated log"});
   } catch (error) {
     next(error);
   }
