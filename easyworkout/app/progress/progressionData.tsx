@@ -94,7 +94,7 @@ export default function ProgressDataScreen() {
       })
       .catch(error => setError((error as Error).message))
       .finally(() => setLoading(false))
-  }, [authFetch, monthsToGoBack, session]);
+  }, [monthsToGoBack, session]);
 
   useEffect(() => {
     fetchData();

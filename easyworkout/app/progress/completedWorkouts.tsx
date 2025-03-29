@@ -49,7 +49,7 @@ export default function CompletedWorkoutsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [authFetch, session]);
+  }, [session]);
 
   const deleteLogEntry = async (logId: string) => {
     try {

@@ -45,7 +45,7 @@ export default function AddWorkoutToProgressScreen() {
     } finally {
       setLoading(false);
     }
-  }, [authFetch, session, workoutId]);
+  }, [session, workoutId]);
 
   const addToProgressionData = async () => {
     const data = {

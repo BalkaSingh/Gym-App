@@ -55,7 +55,7 @@ export default function LoggingScreen() {
       });
   };
 
-  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [authFetch, session]));
+  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [session]));
 
   if (error) {
     return <ErrorMessage message={error} />
