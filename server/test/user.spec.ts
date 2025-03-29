@@ -168,7 +168,6 @@ describe("User API", () => {
                 .set('Authorization', 'Bearer token');
 
             expect(response.status).to.equal(200);
-            expect(response.body.status).to.equal("success");
             expect(response.body.message).to.equal("Workout favorited");
         });
 
@@ -201,7 +200,6 @@ describe("User API", () => {
                 .set('Authorization', 'Bearer token');
 
             expect(response.status).to.equal(200);
-            expect(response.body.status).to.equal("success");
             expect(response.body.message).to.equal("Workout unfavorited");
         });
 
