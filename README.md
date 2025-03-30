@@ -11,8 +11,8 @@ Additionally, the app includes an **AI-powered** feature that enhances workout p
 The **AI generates a workout suggestion** according to the user's inputs.
 
 **AI Suggestion Tab**
-![AI tab images](assets/AI-tab.png)
-![AI tab results](assets/AI-results.png)
+![AI tab images](assets/AI-tab.png){height=200px}
+![AI tab results](assets/AI-results.png){height=200px}
 
 Tech Stack:
 
