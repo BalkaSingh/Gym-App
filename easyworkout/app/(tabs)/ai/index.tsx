@@ -11,7 +11,7 @@ import { Colors } from "@/constants/Colors";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { useSession } from "@/components/auth/ctx";
 import { router } from "expo-router";
-
+import Markdown from 'react-native-markdown-display';
 
 /**
  * AI Workout Generator screen component
@@ -142,7 +142,7 @@ const AiScreen = () => {
           <View style={style.generatedContainer}>
             <Text style={[style.generatedTitle, textColor]}>Generated Workout:</Text>
             <View style={[style.generatedBox, aiBoxTheme]}>
-              <Text style={[style.generatedText, textColor]}>{generatedWorkout}</Text>
+              <Markdown>{generatedWorkout}</Markdown>
             </View>
           </View>
         )}
