@@ -878,7 +878,7 @@ export const protect = async (req : AuthRequest, res : Response, next : NextFunc
     ) {
       // since the Authorization header is written "Bearer the_token" we need to split it
       accessToken = req.headers.authorization.split(' ')[1];
-    } else if (req.cookies.token) {
+    } else if (req.cookies.accessToken) {
       accessToken = req.cookies.accessToken;
     } else {
       res.status(401).json({ message: 'Unauthorized' });

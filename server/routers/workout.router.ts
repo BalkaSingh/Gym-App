@@ -6,6 +6,7 @@ import {AppError} from "../middleware/error.middleware";
 import { protect, AuthRequest } from "./auth.router";
 import User from "../models/user";
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 
 const router = express.Router();
 
@@ -354,6 +355,42 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   }
 });
 
+// optional protect middleware, currently only used for the get workout by id route
+const optionalProtect = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    let accessToken: string | undefined;
+
+    // mobile use the header, web use the cookie
+    if (
+      req.headers.authorization && 
+      req.headers.authorization.startsWith('Bearer')
+    ) {
+      // since the Authorization header is written "Bearer the_token" we need to split it
+      accessToken = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies.accessToken) {
+      accessToken = req.cookies.accessToken;
+    }
+
+    // If no token, just continue (user remains unauthenticated)
+    if (!accessToken) {
+      return next();
+    }
+
+    // Verify token and set user
+    const decoded = jwt.verify(accessToken, String(process.env.JWT_SECRET)) as { userId: string };
+    const user = await User.findById(decoded.userId);
+    
+    if (user) {
+      req.user = user;
+    }
+    
+    next();
+  } catch {
+    // if any error occurs, continue as if the user is not authenticated
+    next();
+  }
+};
+
 /**
  * @swagger
  * /api/workouts/workout/{id}:
@@ -409,7 +446,7 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
  *                   type: string
  *                   example: "Internal server error"
  */
-router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.get("/workout/:id", optionalProtect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId  = req?.user?._id;
     const { id } = req.params;
