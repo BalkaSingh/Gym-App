@@ -378,4 +378,60 @@ Keep working on finializing the remaining features and check up on everyone
 - **Johakim Fontaine Barboza**: Finish JWT refresh and implement limit on AI usage
 
 
+### Meeting : 2025-03-25 11:30 AM (30 min)
 
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Discussed what remaining features are left and decide who can help who for finishing up. 
+This meeting was under 24 hours of the previous one so not much could be different. 
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Finished reaserching adavnce AI option and added report in README.md
+- **Prabhjot Aulakh**: Still working on progression tracking
+- **Kristian Garkov**: Still working on implementing the web version
+- **Johakim Fontaine Barboza**: Still currently working on JWT refresh
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Start thinking of missing unit tests and possibility of adding an optional feature streaks
+- **Prabhjot Aulakh**: Finish progression tracking and implements graphs for visualizing progression
+- **Kristian Garkov**: Finish implementing web version of the app.
+- **Johakim Fontaine Barboza**: Finish JWT refresh and implement limit on AI usage
+
+
+
+
+### Meeting : 2025-03-28 12:30PM (30 min)
+
+#### Participants 
+- Balkaran Singh Khosa
+- Prabhjot Aulakh
+- Kristian Garkov
+- Johakim Fontaine Barboza 
+
+#### Description
+
+Discussed what needs to be done for deploying, such as developpment version and final deployment
+
+#### Tasks Done/Ongoing:
+
+- **Balkaran Singh Khosa**: Doing missing unit tests
+- **Prabhjot Aulakh**: Finished progression tacking and charts to disply.
+- **Kristian Garkov**: Still working on implementing the web version because of fixing styling for last features
+- **Johakim Fontaine Barboza**: Finished JWT refrshed and implemented limit on AI usage
+
+#### Tasks decided:
+
+- **Balkaran Singh Khosa**: Finish missing unit tests
+- **Prabhjot Aulakh**: Finish missing unit tests
+- **Kristian Garkov**: Finish some final styling touches on web version of the app, because of new small features. 
+- **Johakim Fontaine Barboza**: Help Krisitian and clean up bugs if any
+
+**Pair-Programming**: Balkaran & Prabhjot
