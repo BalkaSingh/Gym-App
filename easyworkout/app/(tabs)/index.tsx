@@ -49,11 +49,7 @@ export default function HomeScreen() {
     (async()=> {
       setLoading(true);
         try {
-          const response = await fetch(`${API_HOST}/api/workouts/favourites`, {
-            headers: {
-              Authorization: `Bearer ${session}`,
-            },
-          });
+          const response = await fetch(`${API_HOST}/api/workouts/favourites`);
       
           if (!response.ok) {
             throw new Error("You have no personal workouts.");
@@ -82,14 +78,7 @@ export default function HomeScreen() {
       if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
       if (type !== "None") url.set("type", type as string);
 
-      const response = await authFetch(
-        `${API_HOST}/api/workouts/search?${url.toString()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${session}`,
-          },
-        }
-      );
+      const response = await fetch(`${API_HOST}/api/workouts/search?${url.toString()}`);
 
       if (!response.ok) {
         throw new Error("Error searching workouts.");
@@ -118,12 +107,7 @@ export default function HomeScreen() {
     if (type !== "None") url.set("type", type);
 
     try {
-      const response = await authFetch(
-        `${API_HOST}/api/workouts/search?${url.toString()}`, 
-        {
-          headers: { Authorization: `Bearer ${session}` },
-        }
-      );
+      const response = await fetch(`${API_HOST}/api/workouts/search?${url.toString()}`);
 
       if (!response.ok) {
         throw new Error("Error searching workouts");

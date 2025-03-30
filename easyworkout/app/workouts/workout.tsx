@@ -48,7 +48,6 @@ export default function WorkoutScreen() {
   useEffect(() => {
     const fetchWorkouts = async () => {
       try {
-        // Fetch all workouts for the user
         // The api endpoint handle what should be shown based on the user and if the user is logged in or not
         const response = await authFetch(`${API_HOST}/api/workouts/workout/${id}`, {
           headers: {

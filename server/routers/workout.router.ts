@@ -354,6 +354,86 @@ router.get("/public/random", async (req: Request, res: Response, next: NextFunct
   }
 });
 
+/**
+ * @swagger
+ * /api/workouts/workout/{id}:
+ *   get:
+ *     summary: Get a workout by ID
+ *     description: Retrieves a specific workout by its ID. Returns the workout details, including user information (excluding password and version) and exercises. Only the owner or authorized user can access private workouts.
+ *     tags:
+ *       - Workouts
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the workout to retrieve.
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: A specific workout's details.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Workout'
+ *       401:
+ *         description: User is not authorized to view the workout (private workout or not the owner).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Workout does not belong to user, and is marked as private"
+ *       404:
+ *         description: The workout with the given ID does not exist.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Workout not found"
+ *       500:
+ *         description: Internal server error.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId  = req?.user?._id;
+    const { id } = req.params;
+    const workout = await Workout.findById(id).populate("user", "-password -__v").populate("exercises.exercise");
+    if (!workout) {
+      throw new AppError("Workout not found", 404);
+    }
+    // if the workout is public, return it we don't care about the user
+    if (workout.isPublic) {
+      res.status(200).json(workout);
+      return;
+    }
+    if (!userId) {
+      throw new AppError("User is not authorized", 401);
+    }
+    if (!(userId as any).equals((workout.user as any)._id)) {
+      throw new AppError("Workout does not belong to user, and is marked as private", 403);
+    }
+    res.status(200).json(workout);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // protect is here, anything above is open
 router.use(protect);
 
@@ -416,78 +496,6 @@ router.get("/random", async (req: AuthRequest, res: Response, next: NextFunction
       .populate("exercises.exercise");
 
     res.status(200).json(randomWorkout);
-  } catch (error) {
-    next(error);
-  }
-});
-
-/**
- * @swagger
- * /api/workouts/workout/{id}:
- *   get:
- *     summary: Get a workout by ID
- *     description: Retrieves a specific workout by its ID. Returns the workout details, including user information (excluding password and version) and exercises. Only the owner or authorized user can access private workouts.
- *     tags:
- *       - Workouts
- *     security:
- *       - BearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: The ID of the workout to retrieve.
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: A specific workout's details.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Workout'
- *       401:
- *         description: User is not authorized to view the workout (private workout or not the owner).
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: "Workout does not belong to user, and is marked as private"
- *       404:
- *         description: The workout with the given ID does not exist.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: "Workout not found"
- *       500:
- *         description: Internal server error.
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: "Internal server error"
- */
-router.get("/workout/:id", async (req: AuthRequest, res: Response, next: NextFunction) => {
-  try {
-    const userId  = req.user?._id;
-    const { id } = req.params;
-    const workout = await Workout.findById(id).populate("user", "-password -__v").populate("exercises.exercise");
-    if (!workout) {
-      throw new AppError("Workout not found", 404);
-    }
-    if (!(userId as any).equals((workout.user as any)._id) && !workout.isPublic) {
-      throw new AppError("Workout does not belong to user, and is marked as private", 401);
-    }
-    res.status(200).json(workout);
   } catch (error) {
     next(error);
   }
