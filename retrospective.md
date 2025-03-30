@@ -68,3 +68,34 @@ ___
 - Assign smaller tasks.
 - Ensure proper ordering of tasks. 
 - Do more manual testing before making MR's
+
+___
+
+### Sprint 3
+
+#### Participants 
+
+- Balkaran Singh Khosa (on call)
+- Prabhjot Aulakh (on call)
+- Kristian Garkov (on call)
+- Johakim Fontaine Barboza (on call)
+
+#### What went well
+
+- All champion features completed
+- All open issues completed (some not implemented, stretch goals)
+- Smooth workflow, we didn't have to wait on each other for a long time to complete tasks
+- Making smaller merge requests and issues compared to last sprints
+- Got AI generation working
+
+#### What did not go well
+
+- Didn't have enough time to complete stretch goals (streaks)
+- Missing a little manual testing before making merge requests
+- Introducing bugs when merging branches
+
+#### Things to change in next sprint
+
+- Fix merge conflicts together to prevent introducing bugs
+- Add merge request templates to make it easier to review
+- Do more manual testing for every commit/MR
