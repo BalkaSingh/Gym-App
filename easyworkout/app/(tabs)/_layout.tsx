@@ -110,6 +110,7 @@ export default function TabLayout() {
                   color={color}  
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"logging"}
           />,
@@ -124,7 +125,7 @@ export default function TabLayout() {
           <Tabs.Screen 
             name="ai/index" 
             options={{ 
-              title: 'AI Suggestions',
+              title: 'AI',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
                   name={focused ? 'sparkles' : 'sparkles-outline'} 
