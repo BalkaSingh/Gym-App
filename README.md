@@ -38,7 +38,7 @@ In the future, we plan to make the app available on the Google Play store.
 
 ## Run the web version of the app on your browser
 
-To access the web version of the app, simply go to **TODO add the final link here**
+To access the web version of the app, simply go to <https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net/>
 
 ## Run the APK on your computer using Android Studio with an emulator
 
