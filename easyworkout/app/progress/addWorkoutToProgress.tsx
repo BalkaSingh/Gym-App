@@ -8,10 +8,12 @@ import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, useColorScheme, View } from "react-native";
 import  { DateTimePickerAndroid, DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
+import { Colors } from "@/constants/Colors";
+import DatePickerWeb from "@/components/ui/DatePickerWeb";
 
 export default function AddWorkoutToProgressScreen() {
   const { workoutId } = useLocalSearchParams();
@@ -24,6 +26,9 @@ export default function AddWorkoutToProgressScreen() {
     new Date(Date.now())
   );
   const authFetch = useAuthFetch();
+  const colorScheme = useColorScheme();
+  
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const fetchWorkout = useCallback(async () => {
     setLoading(true);
@@ -45,7 +50,7 @@ export default function AddWorkoutToProgressScreen() {
     } finally {
       setLoading(false);
     }
-  }, [authFetch, session, workoutId]);
+  }, [session, workoutId]);
 
   const addToProgressionData = async () => {
     const data = {
@@ -76,7 +81,7 @@ export default function AddWorkoutToProgressScreen() {
   }
 
   // https://github.com/react-native-datetimepicker/datetimepicker
-  const onChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+  const onChange = (event: DateTimePickerEvent | null, selectedDate: Date | undefined) => {
     let currentDate = selectedDate;
     if (currentDate === undefined) {
       currentDate = new Date(Date.now());
@@ -104,12 +109,17 @@ export default function AddWorkoutToProgressScreen() {
   return (
     <Container>
       <View style={style.timePickerContainer}>
-        { loading && <Loading size="large" color="#000000"/> }
+        { loading && <Loading size="large" /> }
         { workout !== undefined && <SingleWorkout workout={workout}/> }
-        <Text style={style.time}>You completed this workout on:</Text>
-        <Text style={style.time}>{date.toDateString()}</Text>
-        <Button text="Adjust completion date" onPress={showDatepicker}/>
-        <Button text="Add to progression data" onPress={addToProgressionData} />
+        <Text style={[style.time, textColor]}>You completed this workout on:</Text>
+        <Text style={[style.time, textColor]}>{date.toDateString()}</Text>
+        {
+          Platform.OS === "web" ?
+          <DatePickerWeb text="Adjust completion date" date={date} onChange={(e: any) => onChange(null, new Date(e.currentTarget.value))} />
+          :
+          <Button text="Adjust completion date" onPress={showDatepicker}/>
+        }
+        <Button text="Add to progression data" onPress={addToProgressionData} width="40" />
         { error && <ErrorMessage message={error}/> }
         { success && <SuccessMessage message={success}/> }
       </View>
@@ -120,10 +130,19 @@ export default function AddWorkoutToProgressScreen() {
 const style = StyleSheet.create({
   timePickerContainer: {
     display: "flex",
-    gap: 10,
+    alignItems: 'center',
+    gap: 20,
   },
   time: {
     fontSize: 24,
     textAlign: 'center'
+  },
+  lightThemeText: {
+    color: Colors.black,
+    fontFamily: 'Outfit'
+  },
+  darkThemeText: {
+    color: Colors.white,
+    fontFamily: 'Outfit'
   }
 });

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Linking, Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
 import { Colors } from "@/constants/Colors";
 import ReverseButton from "./ReverseButton";
 import AntDesign from '@expo/vector-icons/AntDesign';
@@ -10,13 +10,26 @@ type SingleExerciseProps = {
   sets?: number;
   reps?: number;
   weight?: number;
-  onClick: (query: string) => void;
   onPlusSignClick: () => void;
+}
+
+// function to open the youtube app or website, depending on the user's device
+// if the app is installed, it will open the app, otherwise it will open the website
+const openYoutube = async (query: string) => {
+  const encodedQuery = encodeURIComponent(query);
+  const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
+  const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
+
+  if (Platform.OS === "web") {
+    await Linking.openURL(webURL);
+  } else {
+    await Linking.openURL(appURL);
+  }
 }
 
 // This is a generic custom exercise card component that can be used throughout the app.
 export default function SingleExercise({
-  exercise, sets, reps, weight, onClick, onPlusSignClick
+  exercise, sets, reps, weight, onPlusSignClick
 }: SingleExerciseProps) {
   const colorScheme = useColorScheme();
   const { session } = useSession();
@@ -55,7 +68,7 @@ export default function SingleExercise({
 
       <Text style={[style.exerciseInfo, textColor]}>{exercise.description}</Text>
       
-      <ReverseButton text="View Tutorial" onPress={() => onClick(exercise.title)}/>
+      <ReverseButton text="View Tutorial" onPress={() => openYoutube(exercise.title)}/>
     </View>
   );
 }

@@ -1,13 +1,16 @@
-import { ActivityIndicator, StyleSheet } from "react-native";
+import { ActivityIndicator, StyleSheet, useColorScheme } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 type LoadingProps = {
   size: "small" | "large";
-  color: string;
 }
 
 // This is a generic custom loading component that can be used throughout the app.
-export default function Loading({size, color}: LoadingProps) {
+export default function Loading({size}: LoadingProps) {
+  const colorScheme = useColorScheme();
+
+  const color = colorScheme === "light" ? "black" : "white";
+
   return (
     <SafeAreaProvider style={style.loading}>
       <SafeAreaView>

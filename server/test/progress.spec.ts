@@ -229,9 +229,7 @@ describe("Progress Router", () => {
   });
 
   it("POST /api/progress/totals => Should get the totals of the user's workout logs", async () => {
-    sinon.stub(WorkoutLog, 'find').returns({
-      populate: sinon.stub().returns([workoutLogMock, workoutLogMock])
-    } as any);
+    sinon.stub(WorkoutLog, 'find').returns([workoutLogMock, workoutLogMock] as any);
     const response = await request(app).get('/api/progress/totals').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(200);
     expect(response.body.workouts).to.be.equal(2);
@@ -241,9 +239,7 @@ describe("Progress Router", () => {
   });
 
   it("GET /api/progress/average/:months => Should get the average of the user's workout logs for the last 3 months", async () => {
-    sinon.stub(WorkoutLog, 'find').returns({
-      populate: sinon.stub().returns(workoutMocksForAverages)
-    } as any);
+    sinon.stub(WorkoutLog, 'find').returns(workoutMocksForAverages as any);
     sinon.stub(Array.prototype, 'filter').returns(workoutMocksForAverages as any);
     const response = await request(app).get('/api/progress/average/3').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(200);
@@ -263,9 +259,7 @@ describe("Progress Router", () => {
   });
 
   it("GET /api/progress/average/:months => Should get the average of the user's workout logs for the last 2 months", async () => {
-    sinon.stub(WorkoutLog, 'find').returns({
-      populate: sinon.stub().returns(workoutMocksForAverages)
-    } as any);
+    sinon.stub(WorkoutLog, 'find').returns(workoutMocksForAverages as any);
     sinon.stub(Array.prototype, 'filter').returns(workoutMocksForAverages as any);
     const response = await request(app).get('/api/progress/average/2').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(200);

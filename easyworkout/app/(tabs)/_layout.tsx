@@ -17,8 +17,10 @@ export default function TabLayout() {
 
   // Here we can show loading screen or animation or whatever
   if (isLoading) {
-    return <Loading size='small' color='white' />;
+    return <Loading size='small'/>;
   }
+
+  const tabBarPosition = Platform.OS === "web" ? "top" : "bottom";
 
   // depending on the session, we can show different tabs
   // href null is used to disable the tab so it won't be shown
@@ -33,6 +35,7 @@ export default function TabLayout() {
           },
           default: {},
         }),
+        tabBarPosition: tabBarPosition
       }}>
       { session ? (
         [
@@ -107,6 +110,7 @@ export default function TabLayout() {
                   color={color}  
                 />
               ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
             key={"logging"}
           />,
@@ -121,7 +125,7 @@ export default function TabLayout() {
           <Tabs.Screen 
             name="ai/index" 
             options={{ 
-              title: 'AI Suggestions',
+              title: 'AI',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
                   name={focused ? 'sparkles' : 'sparkles-outline'} 

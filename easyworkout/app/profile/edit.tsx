@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text, TouchableOpacity, useColorScheme } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, useColorScheme, Platform } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
 import Button from "@/components/ui/Button";
@@ -60,7 +60,7 @@ export default function ProfileScreen() {
   });
 
   if (loading || isLoading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }  
   
   // If they are not authenticated, redirect them to the login page
@@ -95,17 +95,34 @@ export default function ProfileScreen() {
       setError("File size must be 5MB or less !");
       return;
     }
+
+    const file = {
+      uri: img.uri,
+      name: img.fileName || "image.jpg",
+      type: img.mimeType || "image/jpeg"
+    }
     
     try {
       setLoading(true);
       const formData = new FormData();
+
+      // Create a blob of the image to send it to the backend (web only)
+      const blobResponse = await fetch(file.uri);
+      const blob = await blobResponse.blob();
+
       // form needs to be in a very specific format for the backend to accept it
       formData.append('username', user?.username!);
-      formData.append('file', {
-        uri: img?.uri,
-        name: img?.fileName || "upload.jpg",
-        type: img?.mimeType || "image/jpeg"
-      } as any);
+
+      if (Platform.OS === "web") {
+        formData.append('file', blob, file.name);
+      } else {
+        formData.append('file', {
+          uri: img?.uri,
+          name: img?.fileName || "upload.jpg",
+          type: img?.mimeType || "image/jpeg"
+        } as any);
+      }
+
       const response = await authFetch(`${API_HOST}/api/user/upload`, {
         method: "PUT",
         body: formData
@@ -184,7 +201,7 @@ export default function ProfileScreen() {
                   </TouchableOpacity>
                   <Text style={[style.username, textColor]}>{user?.username}</Text>
               </View>
-              <ReverseButton text="Sign Out" onPress={signOut} />
+              <ReverseButton text="Sign Out" onPress={signOut} width="20" />
           </View>
           <Text style={[style.sectionHeading, textColor]}>Edit Profile</Text>
           <FormInput 
@@ -193,6 +210,7 @@ export default function ProfileScreen() {
             placeholder="Enter old password"
             name="oldPassword"
             secureTextEntry={true}
+            width="30"
           />
           <FormInput 
             control={controlPassword}
@@ -200,8 +218,9 @@ export default function ProfileScreen() {
             placeholder="Enter new password"
             name="newPassword"
             secureTextEntry={true}
+            width="30"
           />
-          <Button text="Change Password" onPress={handleSubmitPassword(onPasswordFormSubmit)} />
+          <Button text="Change Password" onPress={handleSubmitPassword(onPasswordFormSubmit)} width="20" />
           { errorsPassword.oldPassword && <ErrorMessage message="Old Password is required"/> }
           { errorsPassword.newPassword && <ErrorMessage message="New Password is required"/> }
           { error && <ErrorMessage message={error}/> } 
@@ -216,12 +235,17 @@ const style = StyleSheet.create({
     width: '100%',
     height: '100%',
     display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 50
+    padding: 50,
+    gap: 20
   },
   profile: {
     display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
     width: '100%',
     paddingBottom: 40,
     gap: 10,
@@ -231,7 +255,7 @@ const style = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    
+    gap: 20
   },
   username: {
     display: 'flex',

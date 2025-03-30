@@ -55,7 +55,7 @@ export default function LoggingScreen() {
       });
   };
 
-  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [authFetch, session]));
+  useFocusEffect(useCallback(fetchWorkoutsAndFavouriteWorkouts, [session]));
 
   if (error) {
     return <ErrorMessage message={error} />
@@ -68,10 +68,11 @@ export default function LoggingScreen() {
         <View style={{ 
           marginVertical: 20,
           display: 'flex',
+          alignItems: 'center',
           gap: 20 
         }}>
-          <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")}/>
-          <Button text="View progression data" onPress={() => router.push("/progress/progressionData")}/>
+          <Button text="View completed workouts" onPress={() => router.push("/progress/completedWorkouts")} width="40" />
+          <Button text="View progression data" onPress={() => router.push("/progress/progressionData")} width="40"/>
         </View>
         {
             workouts && workouts.length > 0 && workouts.map((workout, key) => {
