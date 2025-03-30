@@ -22,6 +22,7 @@ type SingleWorkoutProps = {
   onRemoveEntry?: () => void;
   showUpdateLog?: boolean;
   onUpdateLog?: () => void;
+  showOptions?: boolean;
 };
 
 // This is a generic custom workout card component that can be used throughout the app.
@@ -33,7 +34,8 @@ export default function SingleWorkout({
   showUpdateLog = false,
   onAddToLog = () => {},
   onRemoveEntry = () => {},
-  onUpdateLog = () => {}
+  onUpdateLog = () => {},
+  showOptions = true,
 }: SingleWorkoutProps) {
   const router = useRouter();
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
@@ -97,7 +99,7 @@ export default function SingleWorkout({
       
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        {user?.username === workout.user.username ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} setShowModal={setShowModal} /> : null}
+        {user?.username === workout.user.username && showOptions ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} setShowModal={setShowModal} /> : null}
       </View>
 
       <View style={style.topRow}>

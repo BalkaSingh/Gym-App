@@ -185,13 +185,17 @@ export default function CompletedWorkoutsScreen() {
             return (
               <View key={log._id} style={style.logContainer}>
                 <Text style={[style.completedOn, textColor]}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
-                <SingleWorkout 
-                  workout={log.workout} 
-                  showRemoveEntry={true}
-                  onRemoveEntry={() => deleteLogEntry(log._id)}
-                  showUpdateLog={true}
-                  onUpdateLog={() => onUpdateLogEntry(log._id)}
-                />
+                {
+                  log.workout && 
+                  <SingleWorkout 
+                    workout={log.workout} 
+                    showRemoveEntry={true}
+                    onRemoveEntry={() => deleteLogEntry(log._id)}
+                    showUpdateLog={true}
+                    onUpdateLog={() => onUpdateLogEntry(log._id)}
+                    showOptions={false}
+                  />
+                }
               </View>
             ); 
           })}
