@@ -70,8 +70,7 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
     completedOn: {
       $gte: furthestMonth
     }
-  })
-  .populate("workout");
+  });
 
   const avgPerMonth = [];
 
@@ -172,13 +171,7 @@ router.get("/average/:months", protect, async (req: AuthRequest, res: Response, 
 router.get("/totals", protect, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?._id
-    const workoutLogs: any = await WorkoutLog.find({user: userId}).populate({
-      path: "workout",
-      populate: {
-        path: "exercises.exercise",
-        model: "Exercise"
-      }
-    });
+    const workoutLogs: any = await WorkoutLog.find({user: userId});
 
     const totalNumWorkouts = workoutLogs.length;
     let totalNumReps = 0;
@@ -287,7 +280,7 @@ router.post("/create", protect, async (req: AuthRequest, res: Response, next: Ne
     
     await WorkoutLog.create({
       user: userId,
-      workout: workoutId,
+      workout: {...workout},
       completedOn: completedOn ? completedOn : Date.now()
     });
 

@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 const WorkoutLogSchema = new mongoose.Schema({
   user: {
@@ -7,9 +7,19 @@ const WorkoutLogSchema = new mongoose.Schema({
     required: true
   },
   workout: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Workout",
-    required: true
+    name: { type: String, required: true },
+    description: { type: String, required: false },
+    exercises: [
+      {
+        exercise: { type: Schema.Types.ObjectId, ref: "Exercise", required: true },
+        sets: { type: Number, required: true },
+        reps: { type: Number, required: true },
+        weight: { type: Number, required: false }
+      }
+    ],
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    isPublic: { type: Boolean, default: false, required: true },
+    favoritesCount: { type: Number, default: 0, required: true },
   },
   completedOn: {
     type: Date,
