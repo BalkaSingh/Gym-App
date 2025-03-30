@@ -12,8 +12,8 @@ The **AI generates a workout suggestion** according to the user's inputs.
 
 **AI Suggestion Tab**
 
-![AI tab images](assets/AI-tab.png){height=400px}
-![AI tab results](assets/AI-results.png){height=400px}
+![AI tab images](assets/AI-tab.png){height=600px}
+![AI tab results](assets/AI-results.png){height=600px}
 
 Tech Stack:
 
