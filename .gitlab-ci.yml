@@ -84,7 +84,7 @@ build-server:
     - npm run build
     - cd ../easyworkout
     - npx expo export -p web
-    - zip -r $RELEASE_FILE server ./package.json
+    - zip -r $RELEASE_FILE easyworkout/dist server ./package.json
   artifacts: 
     expire_in: 1 hour
     when: on_success
