@@ -74,6 +74,7 @@ build-server:
         - server/**/*
         - .gitlab-ci.yml
   before_script: 
+    - cd ../easyworkout && npm ci --cache .npm --omit-dev && rm -rf .npm && cd ..
     - cd server && npm ci --cache .npm --omit-dev && rm -rf .npm && cd ..
     - cd server && npm install --save-dev typescript @types/express @types/node @types/cors && cd ..
   script: 
@@ -81,7 +82,8 @@ build-server:
     - apt-get install -y zip
     - cd server
     - npm run build
-    - cd ..
+    - cd ../easyworkout
+    - npx expo export -p web
     - zip -r $RELEASE_FILE server ./package.json
   artifacts: 
     expire_in: 1 hour
