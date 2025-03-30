@@ -2,6 +2,7 @@ import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
+import DatePickerWeb from "@/components/ui/DatePickerWeb";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
@@ -14,7 +15,7 @@ import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
 
 export default function CompletedWorkoutsScreen() {
   const [error, setError] = useState("");
@@ -103,7 +104,7 @@ export default function CompletedWorkoutsScreen() {
     }
   };
 
-  const onStartChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+  const onStartChange = (event: DateTimePickerEvent | null, selectedDate: Date | undefined) => {
     let currentDate = selectedDate;
     if (currentDate === undefined) {
       currentDate = new Date(Date.now());
@@ -111,7 +112,7 @@ export default function CompletedWorkoutsScreen() {
     setStartDate(currentDate);
   };
 
-  const onEndChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+  const onEndChange = (event: DateTimePickerEvent | null, selectedDate: Date | undefined) => {
     let currentDate = selectedDate;
     if (currentDate === undefined) {
       currentDate = new Date(Date.now());
@@ -159,11 +160,22 @@ export default function CompletedWorkoutsScreen() {
         <View style={{
           marginTop: 20,
           display: 'flex',
+          alignItems: 'center',
           gap: 20
         }}>
-          <ReverseButton text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
-          <ReverseButton text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
-          <Button text="Find by dates" onPress={getWorkoutsInBetweenDates}/>
+          {
+            Platform.OS === "web" ?
+            <>
+              <DatePickerWeb text={`Start date: ${startDate.toDateString()}`} date={startDate} onChange={(e: any) => onStartChange(null, new Date(e.currentTarget.value))} />
+              <DatePickerWeb text={`End date: ${endDate.toDateString()}`} date={endDate} onChange={(e: any) => onEndChange(null, new Date(e.currentTarget.value))} />
+            </>
+            :
+            <>
+              <ReverseButton text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
+              <ReverseButton text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
+            </>
+          }
+          <Button text="Find by dates" onPress={getWorkoutsInBetweenDates} width="40" />
           { error && <ErrorMessage message={error} /> }
           { success && <SuccessMessage message={success} /> }
         </View>

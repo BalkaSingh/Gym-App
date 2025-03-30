@@ -2,16 +2,18 @@ import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
+import DatePickerWeb from "@/components/ui/DatePickerWeb";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { Colors } from "@/constants/Colors";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { Workout, WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { createElement, useCallback, useEffect, useState } from "react";
+import { View, Text, StyleSheet, useColorScheme, Platform } from "react-native";
 
 export default function UpdateWorkoutProgressScreen() {
   const { logId } = useLocalSearchParams();
@@ -22,6 +24,9 @@ export default function UpdateWorkoutProgressScreen() {
   const [success, setSuccess] = useState<string>("");
   const [date, setDate] = useState<Date>(new Date(Date.now()));
   const authFetch = useAuthFetch();
+  const colorScheme = useColorScheme();
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const fetchLog = useCallback(async () => {
     setLoading(true);
@@ -79,7 +84,7 @@ export default function UpdateWorkoutProgressScreen() {
   }
 
   // https://github.com/react-native-datetimepicker/datetimepicker
-  const onChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+  const onChange = (event: DateTimePickerEvent | null, selectedDate: Date | undefined) => {
     let currentDate = selectedDate;
     if (currentDate === undefined) {
       currentDate = new Date(Date.now());
@@ -103,12 +108,19 @@ export default function UpdateWorkoutProgressScreen() {
   return (
     <Container>
       <View style={style.timePickerContainer}>
-        { loading && <Loading size="large" color="#000000"/> }
+        { loading && <Loading size="large" /> }
         { log?.workout !== undefined && <SingleWorkout workout={log.workout}/> }
-        <Text style={style.time}>You completed this workout on:</Text>
-        <Text style={style.time}>{date.toDateString()}</Text>
-        <Button text="Adjust completion date" onPress={showDatepicker}/>
-        <Button text="Update progress data" onPress={updateProgressionData} />
+        <Text style={[style.time, textColor]}>You completed this workout on:</Text>
+        <Text style={[style.time, textColor]}>{date.toDateString()}</Text>
+        
+        {
+          Platform.OS === "web" ?
+          <DatePickerWeb text="Adjust completion date" date={date} onChange={(e: any) => onChange(null, new Date(e.currentTarget.value))} />
+          :
+          <Button text="Adjust completion date" onPress={showDatepicker}/>
+        }
+
+        <Button text="Update progress data" onPress={updateProgressionData} width="40" />
         { error && <ErrorMessage message={error}/> }
         { success && <SuccessMessage message={success}/> }
       </View>
@@ -119,11 +131,31 @@ export default function UpdateWorkoutProgressScreen() {
 
 const style = StyleSheet.create({
   timePickerContainer: {
+    width: '100%',
     display: "flex",
-    gap: 10,
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20,
   },
   time: {
     fontSize: 24,
     textAlign: 'center'
+  },
+  updateDate: {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: 20
+  },
+  dateInput: {
+    fontFamily: 'Outfit'
+  },
+  lightThemeText: {
+    fontFamily: 'Outfit',
+    color: Colors.black
+  },
+  darkThemeText: {
+    fontFamily: 'Outfit',
+    color: Colors.white
   }
 });
