@@ -32,7 +32,7 @@ The can be run in one of 3 ways
 
 ## Run the APK on your own Android Device
 
-To run the apk on your android device, download the APK from the following link: <https://expo.dev/artifacts/eas/s5tZ6PpqaC9yx7o6mxsATo.apk>. Then, **TODO KRISTIAN HELP ME HERE I DONT HAVE ANDROID LOL**
+To run the apk on your android device, download the APK from the following link: <https://expo.dev/artifacts/eas/s5tZ6PpqaC9yx7o6mxsATo.apk>. Then, open the APK on your phone and click install.
 
 In the future, we plan to make the app available on the Google Play store.
 
