@@ -2,7 +2,25 @@
 
 Made by Balkaran Singh Khosa, Johakim Fontaine Barboza, Prabhjot Aulakh, and Kristian Garkov.
 
-This is a simple comment and image posting app. There are 2 forms that publish messages and images connected to a username to a Mongo database. There are also 2 tabs where the comments and images are retrieved from the database and displayed in the app. This app was built with React Native on the front-end, and Node/Express/MongoDB on the back-end.
+Easy Workout App is a fitness companion app designed to help users track and optimize their workouts. 
+It features an exercises page with filtering options, allowing users to easily find exercises that fit their needs. 
+Users can create, edit, delete personal workouts and favorite any workouts, 
+as well as log completed workouts to track progress over time with visualized progression data.
+
+Additionally, the app includes an AI-powered feature that enhances workout planning. 
+The AI generates a workout suggestion according to the user's inputs.
+
+AI Suggestion tab 
+![AI tab images](assets/AI-tab.png)
+
+## JOHAKIM ADD IMAGE HERE FOR AI RESULT WITH THE MARKDOWN SHOWING
+
+
+Tech Stack:
+- Language: TypeScript
+- Front-end: React Native, Expo
+- Back-end: Node.js, Express
+- Database: MongoDB
 
 ## Setting up an emulator
 
@@ -28,6 +46,27 @@ To run the app on your local device, first clone this repo. Then, to install all
 To run the app on a local machine with a local server, clone this repo and create a .env file in the `server` directory with a valid `ATLAS_URI` environment variable containing your MongoDB Atlas connection string. You will also need a valid Azure token for the blob storage for storing images. Add that in the .env file as well with the name `AZURE_SAS`. After that, start up the server by running `npm run start` in the project root.
 
 Then, run `npm run client` in the project root to start the app. Follow the instructions in the console to open the app in your desired environment (web view, Android emulator, physical device).
+
+
+## Champion Features
+Each teammate highlights their champion feature, showcasing their key contribution to the project. Below are the features and where to find them in the code or app.
+
+### AI-Powered Workout Assistant - Balkaran Singh Khosa & Johakim Fontaine Barboza
+Feature: The AI assistant provides a workout recommendation based on user inputs(e.g. experience level, workout duration, etc). It has a limit of 2 daily tries per user. Aditionally, this feature was suppose to be more developped where it took our database exercises and created & pushed workouts for user in the DB. Navigate to [Why AI API for Dataset Processing Was Not Implemented](#why-ai-api-for-dataset-processing-was-not-implemented) for more information
+
+Code Location: 
+- Check the AI backend logic in [/server/routers/ai.router.ts](/server/routers/ai.router.ts).
+- Check the frontend code in [/easyworkout/app/(tabs)/ai/index.tsx](/easyworkout/app/(tabs)/ai/index.tsx).
+
+How to See It in Action:
+
+- Navigate to the AI suggestion tab in the app.
+- Input workout preferences by selecting from the dropdowns and entering workout duration.
+- The AI will generate a personalized workout suggestion.
+
+## Health Check & Monitoring
+
+For our health check, we decided to go with https://betteruptime.com/ to monitor our deployed app's uptime. The reason we went with this one is because it is the one that all of us used in our software deployment lab, so we were already familiar with it.
 
 
 ## Attributions
@@ -66,7 +105,3 @@ While designing this project, one of the planned features was to integrate an AI
 Due to these constraints and project rules (free APIs only because money charges not allowed), we made the decision to leave out this feature and instead focus on simple text suggestions with small API requests using a form. 
 
 If in the future the project evolves to be financed by ourselves or new AI models are made, this feature can be verified and implemented.
-
-## Health Check & Monitoring
-
-For our health check, we decided to go with https://betteruptime.com/ to monitor our deployed app's uptime. The reason we went with this one is because it is the one that all of us used in our software deployment lab, so we were already familiar with it.
