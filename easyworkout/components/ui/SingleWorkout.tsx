@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, useColorScheme, Alert } from "react-native";
+import { View, Text, StyleSheet, useColorScheme, Alert, Platform, TouchableOpacity } from "react-native";
 import { Link, router, useRouter } from "expo-router";
 import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
@@ -10,6 +10,7 @@ import { API_HOST } from "@/api.config";
 import MenuButton from "./MenuButton";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 import { Image } from "expo-image";
+import Button from "./Button";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type SingleWorkoutProps = {
@@ -21,6 +22,7 @@ type SingleWorkoutProps = {
   onRemoveEntry?: () => void;
   showUpdateLog?: boolean;
   onUpdateLog?: () => void;
+  showOptions?: boolean;
 };
 
 // This is a generic custom workout card component that can be used throughout the app.
@@ -32,7 +34,8 @@ export default function SingleWorkout({
   showUpdateLog = false,
   onAddToLog = () => {},
   onRemoveEntry = () => {},
-  onUpdateLog = () => {}
+  onUpdateLog = () => {},
+  showOptions = true,
 }: SingleWorkoutProps) {
   const router = useRouter();
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
@@ -40,6 +43,7 @@ export default function SingleWorkout({
   const [success, setSuccess] = useState<string>("");
   const { session, user, updateUser } = useSession();
   const [liked, setLiked] = useState(user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false);
+  const [showModal, setShowModal] = useState(false);
   const colorScheme = useColorScheme();
   
   const workoutTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
@@ -95,7 +99,7 @@ export default function SingleWorkout({
       
       <View style={style.topRow}>
         <Text style={[style.workoutName, textColor]}>{workout.name}</Text>
-        {user?.username === workout.user.username ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} /> : null}
+        {user?.username === workout.user.username && showOptions ? <OptionsMenu workout={workout} session={session} setError={setError} setSuccess={setSuccess} setShowModal={setShowModal} /> : null}
       </View>
 
       <View style={style.topRow}>
@@ -123,28 +127,25 @@ export default function SingleWorkout({
         text="View Details"
         onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
       />
-      { showAddToLog && <ReverseButton text="Add to progression" onPress={onAddToLog} />  }
-      { showRemoveEntry && <ReverseButton text="Remove log entry" onPress={onRemoveEntry}/> }
-      { showUpdateLog && <ReverseButton text="Update log entry" onPress={onUpdateLog} /> }
+
+      { !!showModal && <DeleteModal setShowModal={setShowModal} workout={workout} session={session} setSuccess={setSuccess} setError={setError} /> }
+      { !!showAddToLog && <ReverseButton text="Add to progression" onPress={onAddToLog} />  }
+      { !!showRemoveEntry && <ReverseButton text="Remove log entry" onPress={onRemoveEntry}/> }
+      { !!showUpdateLog && <ReverseButton text="Update log entry" onPress={onUpdateLog} /> }
     </View>
   );
 }
 
-function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any }) {
+function OptionsMenu({ workout, session, setError, setSuccess, setShowModal }: { workout: any, session: string | null | undefined, setError: any, setSuccess: any, setShowModal: any }) {
   const colorScheme = useColorScheme();
   const menuTheme = colorScheme === "light" ? optionsLightTheme : optionsDarkTheme;
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
-  const authFetch = useAuthFetch();
-
-  const handleEdit = async () => {
-    router.push(`/workouts/edit?workout=${workout._id}`);
-  };
-
-  const handleDelete = async () => {
+  
+  const handleDeleteMobile = async () => {
     Alert.alert("Delete Workout", "Are you sure you want to delete this workout?", [
       {
         text: "Delete",
-        onPress: async () => await deleteWorkout()
+        onPress: async () => await deleteWorkout(workout, session, setSuccess, setError)
       },
       {
         text: "Cancel",
@@ -153,21 +154,14 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
     ], { cancelable: true })
   };
 
-  const deleteWorkout = async () => {
-    try {
-      const response = await authFetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${session}`
-        }
-      });
+  const handleDeleteWeb = async () => {
+    setShowModal(true);
+  };
 
-      if (response.ok) {
-        setSuccess("Workout deleted successfully.");
-      }
-    } catch (error) {
-      setError((error as Error).message);
-    }
+  const handleDelete = Platform.OS === "web" ? handleDeleteWeb : handleDeleteMobile;
+
+  const handleEdit = async () => {
+    router.push(`/workouts/edit?workout=${workout._id}`);
   };
 
   return (
@@ -185,6 +179,45 @@ function OptionsMenu({ workout, session, setError, setSuccess }: { workout: any,
         </MenuOption>
       </MenuOptions>
     </Menu>
+  )
+}
+
+const deleteWorkout = async (workout: any, session: any, setSuccess: any, setError: any) => {  
+  try {
+    const response = await fetch(`${API_HOST}/api/workouts/delete/${workout._id}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${session}`
+      }
+    });
+
+    if (response.ok) {
+      setSuccess("Workout deleted successfully.");
+    }
+  } catch (error) {
+    setError((error as Error).message);
+  }
+};
+
+function DeleteModal({setShowModal, workout, session, setSuccess, setError}: any) {
+  const colorScheme = useColorScheme();
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+
+  const removeWorkout = async () => {
+    await deleteWorkout(workout, session, setSuccess, setError);
+    setShowModal(false);
+  }
+
+  return (
+    <div style={style.modal}>
+      <Text style={textColor}>Are you sure you want to delete this workout?</Text>
+      <div style={style.buttons}>
+        <Button text="Cancel" onPress={() => setShowModal(false)} />
+        <TouchableOpacity style={[style.submit, { backgroundColor: "red" }]} onPress={async () => await removeWorkout()}>
+          <Text style={style.deleteText}>Delete</Text>
+        </TouchableOpacity>
+      </div>
+    </div>
   )
 }
 
@@ -286,6 +319,41 @@ const style = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     margin: 5
+  },
+  modal: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    borderRadius: 8,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backdropFilter: 'blur(5px)',
+    gap: 10
+  },
+  buttons: {
+    display: 'flex',
+    justifyContent: 'center',
+    gap: 10
+  },
+  submit: {
+    width: '100%',
+    height: 40,
+    color: 'blue',
+    borderRadius: 10,
+    textAlign: 'center',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteText: {
+    fontFamily: 'Outfit',
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: Colors.white
   }
 });
 

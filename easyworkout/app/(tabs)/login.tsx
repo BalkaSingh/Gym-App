@@ -67,7 +67,7 @@ export default function LoginScreen() {
   };
 
   if (loading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }
 
   return (
@@ -80,6 +80,7 @@ export default function LoginScreen() {
           placeholder="Enter username"
           name="username"
           secureTextEntry={false}
+          width="30"
         />
         <FormInput 
           control={control}
@@ -87,10 +88,11 @@ export default function LoginScreen() {
           placeholder="Enter password"
           name="password"
           secureTextEntry={true}
+          width="30"
         />
-        <Button text="Login" onPress={handleSubmit(onSubmit)} />
+        <Button text="Login" onPress={handleSubmit(onSubmit)} width="20" />
         { errors.username && <ErrorMessage message="Username is required"/> }
-        { errors.password && <ErrorMessage message="Username is required"/> }
+        { errors.password && <ErrorMessage message="Password is required"/> }
         { error && <ErrorMessage message={error}/> } 
         { success && <SuccessMessage message="Successfully logged in user"/>}
         <Text

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "React native application to make and share workouts",
   "scripts": {
-    "build": "cd server && npm install && cd ../easyworkout && npx expo install",
+    "build": "cd server && npm install && cd ../easyworkout && npm install",
     "start": "cd server && npm run start",
     "client": "cd easyworkout && npx expo start"
   },

@@ -2,18 +2,20 @@ import { API_HOST } from "@/api.config";
 import { useSession } from "@/components/auth/ctx";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
+import DatePickerWeb from "@/components/ui/DatePickerWeb";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import Loading from "@/components/ui/Loading";
 import PageHeading from "@/components/ui/PageHeading";
 import ReverseButton from "@/components/ui/ReverseButton";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import SuccessMessage from "@/components/ui/SuccessMessage";
+import { Colors } from "@/constants/Colors";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { WorkoutLog } from "@/types/Types";
 import { DateTimePickerAndroid, DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View, useColorScheme } from "react-native";
 
 export default function CompletedWorkoutsScreen() {
   const [error, setError] = useState("");
@@ -24,6 +26,9 @@ export default function CompletedWorkoutsScreen() {
   const [endDate, setEndDate] = useState<Date>(new Date(Date.now()));
   const { session } = useSession();
   const authFetch = useAuthFetch();
+  const colorScheme = useColorScheme();
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   const getCompletedWorkouts = useCallback( async () => {
     setLoading(true);
@@ -45,7 +50,7 @@ export default function CompletedWorkoutsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [authFetch, session]);
+  }, [session]);
 
   const deleteLogEntry = async (logId: string) => {
     try {
@@ -99,7 +104,7 @@ export default function CompletedWorkoutsScreen() {
     }
   };
 
-  const onStartChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+  const onStartChange = (event: DateTimePickerEvent | null, selectedDate: Date | undefined) => {
     let currentDate = selectedDate;
     if (currentDate === undefined) {
       currentDate = new Date(Date.now());
@@ -107,7 +112,7 @@ export default function CompletedWorkoutsScreen() {
     setStartDate(currentDate);
   };
 
-  const onEndChange = (event: DateTimePickerEvent, selectedDate: Date | undefined) => {
+  const onEndChange = (event: DateTimePickerEvent | null, selectedDate: Date | undefined) => {
     let currentDate = selectedDate;
     if (currentDate === undefined) {
       currentDate = new Date(Date.now());
@@ -155,27 +160,42 @@ export default function CompletedWorkoutsScreen() {
         <View style={{
           marginTop: 20,
           display: 'flex',
+          alignItems: 'center',
           gap: 20
         }}>
-          <ReverseButton text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
-          <ReverseButton text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
-          <Button text="Find by dates" onPress={getWorkoutsInBetweenDates}/>
+          {
+            Platform.OS === "web" ?
+            <>
+              <DatePickerWeb text={`Start date: ${startDate.toDateString()}`} date={startDate} onChange={(e: any) => onStartChange(null, new Date(e.currentTarget.value))} />
+              <DatePickerWeb text={`End date: ${endDate.toDateString()}`} date={endDate} onChange={(e: any) => onEndChange(null, new Date(e.currentTarget.value))} />
+            </>
+            :
+            <>
+              <ReverseButton text={`Start date: ${startDate.toDateString()}`} onPress={showStartDatepicker} />
+              <ReverseButton text={`End date: ${endDate.toDateString()}`} onPress={showEndDatepicker} />
+            </>
+          }
+          <Button text="Find by dates" onPress={getWorkoutsInBetweenDates} width="40" />
           { error && <ErrorMessage message={error} /> }
           { success && <SuccessMessage message={success} /> }
         </View>
-        { loading && <Loading size="large" color="#000000"/>}
+        { loading && <Loading size="large" />}
         <View style={style.containerWorkouts}>
           { logs.length > 0 && logs.map((log) => {
             return (
               <View key={log._id} style={style.logContainer}>
-                <Text style={style.completedOn}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
-                <SingleWorkout 
-                  workout={log.workout} 
-                  showRemoveEntry={true}
-                  onRemoveEntry={() => deleteLogEntry(log._id)}
-                  showUpdateLog={true}
-                  onUpdateLog={() => onUpdateLogEntry(log._id)}
-                />
+                <Text style={[style.completedOn, textColor]}>Completed on: {new Date(log.completedOn).toDateString()}</Text>
+                {
+                  log.workout && 
+                  <SingleWorkout 
+                    workout={log.workout} 
+                    showRemoveEntry={true}
+                    onRemoveEntry={() => deleteLogEntry(log._id)}
+                    showUpdateLog={true}
+                    onUpdateLog={() => onUpdateLogEntry(log._id)}
+                    showOptions={false}
+                  />
+                }
               </View>
             ); 
           })}
@@ -196,5 +216,13 @@ const style = StyleSheet.create({
   completedOn: {
     fontSize: 18,
     fontWeight: 'bold'
+  },
+  lightThemeText: {
+    color: Colors.black,
+    fontFamily: 'Outfit'
+  },
+  darkThemeText: {
+    color: Colors.white,
+    fontFamily: 'Outfit'
   }
 });
