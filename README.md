@@ -96,10 +96,28 @@ Code Location:
 
 How to See It in Action:
 
+- Register a new account or Login with an existing one.
 - Navigate to the AI suggestion tab in the app.
 - Input workout preferences by selecting from the dropdowns and entering workout duration.
 - The AI will generate a personalized workout suggestion.
 - The amount of AI uses resets every day at midnight using a cron job or can also be manually reset by rerunning the seeding script.
+
+### Custom Authentication System - Prabhjot Aulakh & Johakim Fontaine Barboza
+
+Feature: We implemented our own authentication system from scratch featuring encryption, email verification, sessions and JWT access/refresh tokens. This allows users to securely create their account and stay logged in for extended periods of times without having to reauthenticate themselves and without relying on authentication company providers like google or facebook authentication.
+
+Code Location:
+
+- Check the backend authentication and email logic in [/server/routers/auth.router.ts](/server/routers/auth.router.ts)
+- Check the model used to store Users in the database at [/server/models/user.ts](/server/models/user.ts)
+- Check the frontend implementation of the authentication and sessions in [/easyworkout/components/auth/ctx.tsx](/easyworkout/components/auth/ctx.tsx)
+- Examples of the authentication taking place can be found in any page where the the user needs to be logged in to access it.
+
+How to See It in Action:
+
+- Go to the Login/Register tab found at the bottom of the screen.
+- Create or Login to an account.
+- You can now access the rest of the app and will not be asked to reauthenticate yourself unless close the app and don't use it for over a week.
 
 ## Health Check & Monitoring
 
