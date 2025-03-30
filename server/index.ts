@@ -69,6 +69,8 @@ const app = express();
 app.use(cookieParser());
 app.use(cors());
 app.use(express.json());
+app.use(express.static("../easyworkout/dist"));
+
 app.use("/api/auth", authRouter);
 app.use("/api/exercises", exerciseRouter);
 app.use("/api/workouts", workoutRouter);
