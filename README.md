@@ -12,8 +12,7 @@ The **AI generates a workout suggestion** according to the user's inputs.
 
 **AI Suggestion Tab**
 ![AI tab images](assets/AI-tab.png)
-
-## JOHAKIM ADD IMAGE HERE FOR AI RESULT WITH THE MARKDOWN SHOWING
+![AI tab results](assets/AI-results.png)
 
 Tech Stack:
 
