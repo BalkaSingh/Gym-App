@@ -70,7 +70,6 @@ app.use(cookieParser());
 app.use(cors());
 app.use(express.json());
 app.use(express.static("../easyworkout/dist"));
-
 app.use("/api/auth", authRouter);
 app.use("/api/exercises", exerciseRouter);
 app.use("/api/workouts", workoutRouter);
@@ -78,9 +77,6 @@ app.use("/api/user", userRouter);
 app.use("/api/progress", progressRouter);
 app.use("/api/ai", aiSuggestionsRoutes);
 app.use('/documentation', swaggerUi.serve, swaggerUi.setup(swagger));
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "public/index.html"));
-});
 app.use(errorHandler);
 
 app.get("/health", (req, res) => {
