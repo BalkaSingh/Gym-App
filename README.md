@@ -3,6 +3,11 @@
 Made by Balkaran Singh Khosa, Johakim Fontaine Barboza, Prabhjot Aulakh, and Kristian Garkov.
 
 Easy Workout App **cross-platform** is a fitness companion app designed to help users **track, discover and optimize** their workouts.
+
+![workout on android](assets/example-workout-andorid.png){height=600px}
+![workout on ios](assets/example-workout-ios.png){height=600px}
+![workout on web](assets/example-workout-web.png){height=600px}
+
 It features an exercises page with filtering options, allowing users to easily **find exercises that fit their needs**.
 Users can **create, edit, delete personal workouts** and favorite any workouts as well as **log completed workouts to track progress** over time with **visualized progression data**.
 The app features our own **custom made authentication system** with **email verification** as well as **access/refresh token implementation**.
