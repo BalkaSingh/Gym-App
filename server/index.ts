@@ -7,7 +7,6 @@ import progressRouter from './routers/progress.router';
 import { errorHandler } from "./middleware/error.middleware";
 import aiSuggestionsRoutes from "./routers/ai.router";
 import cors from "cors";
-import path from "path";
 import cookieParser from "cookie-parser";
 import { BlobServiceClient} from '@azure/storage-blob';
 import nodemailer from "nodemailer";
