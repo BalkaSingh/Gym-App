@@ -3,7 +3,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import Container from "../../components/ui/Container";
 import { useEffect, useRef, useState } from "react";
 import DropDown, { DropDownItem } from "../../components/ui/DropDown";
-import { Alert, Linking, Modal, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, StyleSheet, View } from "react-native";
 import Button from "../../components/ui/Button";
 import SingleExercise from "../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
@@ -75,21 +75,6 @@ export default function Exercises() {
     })();
   }, []);
 
-  // function to open the youtube app or website, depending on the user's device
-  // if the app is installed, it will open the app, otherwise it will open the website
-  const openYoutube = async (query: string) => {
-    const encodedQuery = encodeURIComponent(query);
-    const appURL = `vnd.youtube://results?search_query=${encodedQuery}`;
-    const webURL = `https://www.youtube.com/results?search_query=${encodedQuery}`;
-
-    const supported = await Linking.canOpenURL(appURL);
-    if (supported) {
-      await Linking.openURL(appURL);
-    } else {
-      await Linking.openURL(webURL);
-    }
-  }
-
   // when the user clicks the search button, this function will be called
   const onSearch = async (data: ExerciseTitleSearchData) => {
     setError("");
@@ -134,7 +119,23 @@ export default function Exercises() {
       setLoading(false);
     }
   }
+
+  const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
   
+  return (
+    <Layout showAddToWorkoutModal={showAddToWorkoutModal} selectedExercise={selectedExercise} setSelectedExercise={setSelectedExercise}
+      setShowAddToWorkoutModal={setShowAddToWorkoutModal} control={control} level={level} setLevel={setLevel} levelsOptions={levelsOptions}
+      bodyPart={bodyPart} setBodyPart={setBodyPart} bodyPartsOptions={bodyPartsOptions} type={type} setType={setType} typesOptions={typesOptions}
+      equipment={equipment} setEquipment={setEquipment} equipmentsOptions={equipmentsOptions} handleSubmit={handleSubmit}
+      onSearch={onSearch} error={error} exercises={exercises} loading={loading} loadMore={loadMore} />
+  );
+}
+
+function MobileLayout({
+  showAddToWorkoutModal, selectedExercise, setSelectedExercise, setShowAddToWorkoutModal, control,
+  level, setLevel, levelsOptions, bodyPart, setBodyPart, bodyPartsOptions, type, setType, typesOptions,
+  equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
+}: any) {
   return (
     <Container>
       <Modal visible={showAddToWorkoutModal}>
@@ -194,7 +195,6 @@ export default function Exercises() {
                 return <SingleExercise
                   exercise={exercise}
                   key={exercise._id}
-                  onClick={openYoutube}
                   onPlusSignClick={() => {
                     setSelectedExercise(exercise);
                     setShowAddToWorkoutModal(true);
@@ -206,13 +206,102 @@ export default function Exercises() {
         }
 
         {
-          loading ? <Loading size="large" color="#000000" /> : <></>
+          loading ? <Loading size="large"/> : <></>
         }
 
         <Button text="Load more" onPress={handleSubmit(loadMore)}/>
       </View>
     </Container>
-  );
+  )
+}
+
+function WebLayout({
+  showAddToWorkoutModal, selectedExercise, setSelectedExercise, setShowAddToWorkoutModal, control,
+  level, setLevel, levelsOptions, bodyPart, setBodyPart, bodyPartsOptions, type, setType, typesOptions,
+  equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
+}: any) {
+  return (
+    <section style={{ height: '100%' }}>
+      <Modal visible={showAddToWorkoutModal}>
+        <AddToWorkoutModal 
+          selectedExercise={selectedExercise} 
+          onCancel={() => {
+            setSelectedExercise(undefined);
+            setShowAddToWorkoutModal(false);
+          }} 
+        />
+      </Modal>
+
+      <div style={style.webExerciseContainer}>
+        <div style={style.sidePanel}>
+          <PageHeading text="Exercises"/>
+          <FormInput
+            control={control}
+            name="exerciseTitle"
+            placeholder="Enter exercise name"
+            secureTextEntry={false}
+            rules={{}}
+          />
+          
+          <div style={style.filters}>
+            <DropDown 
+              dropDownLabel="Pick a level"
+              value={level} 
+              setValue={setLevel} 
+              options={levelsOptions} 
+            />
+            <DropDown 
+              dropDownLabel="Pick a body part"
+              value={bodyPart} 
+              setValue={setBodyPart} 
+              options={bodyPartsOptions} 
+            />
+            <DropDown 
+              dropDownLabel="Pick a type"
+              value={type} 
+              setValue={setType} 
+              options={typesOptions} 
+            />
+            <DropDown 
+              dropDownLabel="Pick equipment"
+              value={equipment} 
+              setValue={setEquipment} 
+              options={equipmentsOptions} 
+            />
+          </div>
+
+          <Button text="Search" onPress={handleSubmit(onSearch)}/>
+        </div>
+
+        <div style={style.exercisesPanel}>
+          {
+            error ? <ErrorMessage message={error} /> :
+            <div style={style.webIndividualContainer}>
+              {
+                exercises.map((exercise) => {
+                  return <SingleExercise
+                    exercise={exercise}
+                    key={exercise._id}
+                    onPlusSignClick={() => {
+                      setSelectedExercise(exercise);
+                      setShowAddToWorkoutModal(true);
+                    }}
+                  />
+                })
+              }
+              {
+                loading ? <Loading size="large"/> : <></>
+              }
+              <Button text="Load more" onPress={handleSubmit(loadMore)}/>
+
+              {/* Fixes the load more button not fully showing */}
+              <div style={{ margin: 10 }} />
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  )
 }
 
 const style = StyleSheet.create({
@@ -223,6 +312,13 @@ const style = StyleSheet.create({
     height: '100%',
     gap: 10
   },
+  webExerciseContainer: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'flex-start'
+  },
   individualExercisesContainer: {
     marginVertical: 25,
     width: '100%',
@@ -231,11 +327,34 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     gap: 20,
   },
+  sidePanel: {
+    height: '100%',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 10,
+    margin: 20
+  },
+  exercisesPanel: {
+    height: '100%',
+    flex: 2
+  },
+  webIndividualContainer: {
+    height: '100%',
+    overflowY: 'scroll',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 20,
+    padding: 20
+  },
   filters: {
     display: 'flex',
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-evenly',
-    alignItems: 'center'
+    alignItems: 'center',
+    gap: 10
   }
 });

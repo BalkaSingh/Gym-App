@@ -9,6 +9,7 @@ import { SessionProvider, useSession } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
+import PageHeading from '@/components/ui/PageHeading';
 import { AppState, AppStateStatus } from 'react-native';
 import { useOnForegroundFocus } from '@/hooks/useOnForegroundFocus';
 

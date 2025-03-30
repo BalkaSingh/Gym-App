@@ -159,7 +159,7 @@ const addWorkoutLogsToEveryUser = async () => {
     for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[0]._id,
-            workout: randomWorkout()._id,
+            workout: {...randomWorkout()},
             completedOn: new Date(randomDate().toDateString())
         }));
     }
@@ -167,7 +167,7 @@ const addWorkoutLogsToEveryUser = async () => {
     for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[1]._id,
-            workout: randomWorkout()._id,
+            workout: {...randomWorkout()},
             completedOn: new Date(randomDate().toDateString())
         }));
     }
@@ -175,7 +175,7 @@ const addWorkoutLogsToEveryUser = async () => {
     for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[2]._id,
-            workout: randomWorkout()._id,
+            workout: {...randomWorkout()},
             completedOn: new Date(randomDate().toDateString())
         }));
     }
@@ -183,7 +183,7 @@ const addWorkoutLogsToEveryUser = async () => {
     for (let i = 0; i < 24; i++) {
         logs.push(new WorkoutLog({
             user: users[3]._id,
-            workout: randomWorkout()._id,
+            workout: {...randomWorkout()},
             completedOn: new Date(randomDate().toDateString())
         }));
     }

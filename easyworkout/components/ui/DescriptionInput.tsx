@@ -1,13 +1,15 @@
 import { Colors } from "@/constants/Colors";
 import { Controller, Control, RegisterOptions  } from "react-hook-form";
-import { TextInput, StyleSheet, useColorScheme } from "react-native";
+import { TextInput, StyleSheet, useColorScheme, Platform } from "react-native";
 
 type FormInputProps = {
   control: Control<any>;
   name: string;
   placeholder: string;
-  secureTextEntry: boolean
-  rules: RegisterOptions
+  secureTextEntry: boolean;
+  rules: RegisterOptions;
+  // Width property is only used for web so that the input doesn't stretch across the whole page.
+  width?: string;
 }
 
 // This is a form input component that accepts multiline text input.
@@ -17,11 +19,14 @@ export default function FormInput({
   name, 
   placeholder, 
   secureTextEntry, 
-  rules
+  rules,
+  width
 }: FormInputProps) {
   const colorScheme = useColorScheme();
   
   const inputTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+
+  const inputWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
 
   return (
     <Controller 
@@ -29,7 +34,7 @@ export default function FormInput({
       rules={rules} 
       render={({ field: { onChange, onBlur, value } }) => (
         <TextInput
-          style={[style.input, inputTheme]}
+          style={[style.input, inputTheme, { width: inputWidth as any }]}
           editable
           multiline
           numberOfLines={9}

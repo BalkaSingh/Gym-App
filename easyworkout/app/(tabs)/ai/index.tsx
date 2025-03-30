@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View, ScrollView } from "react-native";
+import { StyleSheet, Text, TextInput, View, ScrollView, useColorScheme, Platform } from "react-native";
 import PageHeading from "@/components/ui/PageHeading";
 import Container from "@/components/ui/Container";
 import DropDown, { DropDownItem } from "@/components/ui/DropDown";
@@ -7,6 +7,7 @@ import Button from "@/components/ui/Button";
 import * as Filters from "@/constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
+import { Colors } from "@/constants/Colors";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
 import { useSession } from "@/components/auth/ctx";
 import { router } from "expo-router";
@@ -29,6 +30,7 @@ const AiScreen = () => {
   const [selectedType, setSelectedType] = useState("");
   const [generatedWorkout, setGeneratedWorkout] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const colorScheme = useColorScheme();
   const authFetch = useAuthFetch();
 
   // the screen should not be accessible if the user is not logged in
@@ -43,6 +45,9 @@ const AiScreen = () => {
   const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({ label: e, value: e }));
   const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({ label: l, value: l }));
   const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
+
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const aiBoxTheme = colorScheme === "light" ? style.lightThemeBox : style.darkThemeBox;
 
   /**
    * handleGenerate async function
@@ -105,68 +110,102 @@ const AiScreen = () => {
 
   return (
     <Container>
-      <ScrollView>
+      <View style={style.aiContainer}>
         <PageHeading text="EasyWorkout AI"/>
 
-        <Text style={styles.sectionTitle}>AI Workout Generator</Text>
+        <Text style={[style.sectionTitle, textColor]}>AI Workout Generator</Text>
 
-        {/* New options */}
-        <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
-        <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
-        <Text style={styles.label}>Duration (e.g., 30 minutes):</Text>
-        <TextInput style={styles.input} placeholder="Enter duration" value={duration} onChangeText={setDuration} />
+        <View style={style.filters}>
+          {/* New options */}
+          <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
+          <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
+          <DurationInput style={style.input} placeholder="Enter duration" label="Duration (e.g., 30 minutes):" value={duration} onChangeText={setDuration} />
 
-        {/* Options from existing db information to add unique value to workout suggestion creation */}
-        <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
-        <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
-        <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
-        <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
-
-        <View style={styles.buttonContainer}>
-          <Button onPress={handleGenerate} text="Generate Workout"/>
+          {/* Options from existing db information to add unique value to workout suggestion creation */}
+          <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
+          <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
+          <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
+          <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
         </View>
 
+        <Button onPress={handleGenerate} text="Generate Workout" width="40" />
+
         {loading && (
-          <View style={styles.loadingContainer}>
-            <Loading size="large" color="blue" />
-            <Text style={{ marginTop: 10 }}>Generating workout...</Text>
+          <View style={style.loadingContainer}>
+            <Loading size="large" />
+            <Text style={[{ marginTop: 10 }, textColor]}>Generating workout...</Text>
           </View>
         )}
 
 
         {generatedWorkout && !loading && (
-          <View style={styles.generatedContainer}>
-            <Text style={styles.generatedTitle}>Generated Workout:</Text>
-            <View style={styles.generatedBox}>
-              <Text style={styles.generatedText}>{generatedWorkout}</Text>
+          <View style={style.generatedContainer}>
+            <Text style={[style.generatedTitle, textColor]}>Generated Workout:</Text>
+            <View style={[style.generatedBox, aiBoxTheme]}>
+              <Text style={[style.generatedText, textColor]}>{generatedWorkout}</Text>
             </View>
           </View>
         )}
-      </ScrollView>
+      </View>
     </Container>
   );
 };
 
-const styles = StyleSheet.create({
+function DurationInput({duration, setDuration, label, width}: any) {
+  const colorScheme = useColorScheme();
+
+  const inputTheme = colorScheme === "light" ? style.lightTheme : style.darkTheme;
+  const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const inputWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
+
+  return (
+    <View style={style.durationInput}>
+      <Text style={[style.label, textColor]}>{label}</Text>
+      <TextInput 
+        style={[style.input, inputTheme, { width: inputWidth as any }]}
+        placeholder="Enter duration"
+        value={duration} 
+        onChangeText={setDuration}
+        placeholderTextColor="#888"
+      />
+    </View>
+  )
+}
+
+const style = StyleSheet.create({
+  aiContainer: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20
+  },
   sectionTitle: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 16,
   },
   label: {
-    marginTop: 16,
-    marginBottom: 8,
     fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 6,
+    color: '#333',
+    textAlign: 'center',
+    fontFamily: 'Outfit'
   },
   input: {
-    borderWidth: 1,
-    borderColor: "lightgray",
+    width: '100%',
+    height: 50,
+    fontSize: 16,
     borderRadius: 8,
-    padding: 10,
-    backgroundColor: "white",
+    borderWidth: 2,
+    paddingHorizontal: 10,
+    marginBottom: 10,
+    fontFamily: 'Outfit'
   },
-  buttonContainer: {
-    marginVertical: 20,
+  filters: {
+    width: '100%'
   },
   loadingContainer: {
     marginTop: 30,
@@ -190,6 +229,47 @@ const styles = StyleSheet.create({
   generatedText: {
     fontSize: 16,
     lineHeight: 24,
+  },
+  durationInput: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  lightThemeBox: {
+    backgroundColor: Colors.white,
+    borderColor: Colors.light.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  darkThemeBox: {
+    backgroundColor: Colors.dark.card,
+    borderColor: Colors.dark.border,
+    shadowColor: Colors.white,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  lightTheme: {
+    borderColor: Colors.light.tint,
+    color: Colors.black
+  },
+  darkTheme: {
+    borderColor: Colors.dark.tint,
+    color: Colors.white
+  },
+  lightThemeText: {
+    color: Colors.black,
+    fontFamily: 'Outfit'
+  },
+  darkThemeText: {
+    color: Colors.white,
+    fontFamily: 'Outfit'
   },
 });
 

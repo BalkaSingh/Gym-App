@@ -45,7 +45,7 @@ export default function AnotherUserProfile() {
 
   return (
     <Container>
-      { loading && <Loading size="large" color="#000000"/>}
+      { loading && <Loading size="large"/>}
       {
         !loading && error ? <ErrorMessage message={error} /> : (     
           <View style={style.profileInfo}>

@@ -1,21 +1,24 @@
 import { Colors } from "@/constants/Colors";
-import { StyleSheet, TouchableOpacity, Text, useColorScheme } from "react-native";
-
+import { StyleSheet, TouchableOpacity, Text, useColorScheme, Platform } from "react-native";
 
 type ButtonProps = {
   text: string;
-  onPress: () => void; 
+  onPress: () => void;
+  // Width property is only used for web so that the button doesn't stretch across the whole page.
+  width?: string
 }
 
 // Same as Button but with a different style
-export default function ReverseButton({text, onPress}: ButtonProps) {
+export default function ReverseButton({text, onPress, width}: ButtonProps) {
   const colorScheme = useColorScheme();
 
   const buttonStyle = colorScheme === "light" ? style.lightTheme : style.darkTheme;
   const fontColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
+  const buttonWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
+
   return (
-    <TouchableOpacity style={[style.submit, buttonStyle]} onPress={onPress}>
+    <TouchableOpacity style={[style.submit, buttonStyle, { width: buttonWidth as any }]} onPress={onPress}>
       <Text style={[style.login, fontColor]}>{text}</Text>
     </TouchableOpacity>
   );
