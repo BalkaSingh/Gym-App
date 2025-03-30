@@ -142,7 +142,12 @@ const AiScreen = () => {
           <View style={style.generatedContainer}>
             <Text style={[style.generatedTitle, textColor]}>Generated Workout:</Text>
             <View style={[style.generatedBox, aiBoxTheme]}>
-              <Markdown>{generatedWorkout}</Markdown>
+              <Markdown 
+              style={{
+                body: {color: textColor.color},
+              }}>
+                {generatedWorkout}
+              </Markdown>
             </View>
           </View>
         )}
