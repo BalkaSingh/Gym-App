@@ -129,6 +129,8 @@ How to See It in Action:
 - Go to the Login/Register tab found at the bottom of the screen.
 - Create or Login to an account.
 - You can now access the rest of the app and will not be asked to reauthenticate yourself unless close the app and don't use it for over a week.
+- Additionnally, when creating a new account, input an email to receive a verification code for email verification
+- If you forget your password on the login page, click on reset password and follow the steps to receive a 15-minute link by email to reset your password
 
 ## Health Check & Monitoring
 
