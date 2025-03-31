@@ -59,7 +59,7 @@ To setup an emulator for the app, follow the instructions at the following link 
 
 Make sure to also install 'Android SDK Command-line tools (latest)' under SDK tools in the step above in order to have the `adb` command available.
 
-## Running the APK
+### Running the APK
 
 To run the APK file on an emulator, first start up the emulator. Then, download the APK from the following link: <https://expo.dev/artifacts/eas/s5tZ6PpqaC9yx7o6mxsATo.apk>. Open a new terminal as an administrator and type the command `adb devices` to check if the emulator is running. Then, run `adb install *path-to-apk-file*`, replacing the path with the location of the APK file on your computer.
 
@@ -132,9 +132,28 @@ How to See It in Action:
 - Additionnally, when creating a new account, input an email to receive a verification code for email verification
 - If you forget your password on the login page, click on reset password and follow the steps to receive a 15-minute link by email to reset your password
 
+### Web Version of Our App - Kristian Garkov
+
+Feature: Using a package called react-native-web, the app is able to be run on a web browser as well as mobile devices. There had to be changes made to the styling of the pages, and some of the functionality. For example, editing workouts is handled differently on mobile vs web, and picking dates is also different. 
+
+Code Location:
+
+- Check the exercises page being rendered differently on mobile vs web in [/easyworkout/app/(tabs)/exercises.tsx](/easyworkout/app/(tabs)/exercises.tsx)
+- Check the workouts page being rendered differently on mobile vs web in [/easyworkout/app/(tabs)/index.tsx](/easyworkout/app/(tabs)/index.tsx)
+
+How to See It in Action:
+
+- Simply open the URL of our deployed app and compare it to the mobile version.
+
 ## Health Check & Monitoring
 
 For our health check, we decided to go with <https://betteruptime.com/> to monitor our deployed app's uptime. The reason we went with this one is because it is the one that all of us used in our software deployment lab, so we were already familiar with it.
+
+## Development Deployment
+
+For our development deployment, we decided to use Render. We chose it because it is very easy to work with, and it makes it so that we don't need to add a new step to our pipeline, since it automatically redeploys our app when a new commit is made. We chose to listen to commits on our staging branch, since that is where all of our new changes are pushed to once everyone approves the code.
+
+Render URL: https://final-project-gym-app.onrender.com/
 
 ## Attributions
 
