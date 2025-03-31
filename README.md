@@ -9,10 +9,16 @@ Easy Workout App **cross-platform** is a fitness companion app designed to help 
 ![workout on web](assets/example-workout-web.png){height=600px}
 
 It features an exercises page with filtering options, allowing users to easily **find exercises that fit their needs**.
+
+![exercises page](assets/exercises.png){height=600px}
+
 Users can **create, edit, delete personal workouts** and favorite any workouts as well as **log completed workouts to track progress** over time with **visualized progression data**.
+
+![workout progression](assets/progression.png){height=600px}
+
 The app features our own **custom made authentication system** with **email verification** as well as **access/refresh token implementation**.
 
-Additionally, the app includes an **AI-powered** feature that enhances workout planning. 
+Additionally, the app includes an **AI-powered** feature that enhances workout planning.
 The **AI generates a workout suggestion** according to the user's inputs.
 
 **AI Suggestion Tab**
