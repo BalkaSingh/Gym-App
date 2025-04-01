@@ -1,9 +1,11 @@
+// This file contains the common types used in the application.
 export type User = {
     _id: string;
     username: string;
-    profilePic?: string;
+    imageUrl?: string;
     email?: string;
     favoriteWorkouts?: Workout[];
+    aiRequestsLeft: number | 2;
 };
 
 export type Exercise = {
@@ -30,3 +32,10 @@ export type Workout = {
     isPublic: boolean;
     favoritesCount: number;
 };
+
+export type WorkoutLog = {
+    _id: string;
+    user: User;
+    workout: Workout;
+    completedOn: Date;
+}

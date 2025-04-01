@@ -68,6 +68,7 @@ export default function RegisterScreen() {
     try {
       await register(data);
       setSuccess("Successfully registered user");
+      // if user registered successfully, go to home page
       router.replace('/')
     } catch (error: any) {
       if (error as Error) {
@@ -78,6 +79,7 @@ export default function RegisterScreen() {
     }
   };
 
+  // handler for when the user clicks the verify email button
   const getEmailVerificationCode = async (data: RegisterFormData) => {
     setError("");
     setLoading(true);
@@ -94,6 +96,8 @@ export default function RegisterScreen() {
     }
   }
 
+  // handler for when the user clicks the validate code button
+  // this will verify the code sent to the user's email
   const validateEmailCode = async (data: RegisterFormData) => {
     setError("");
     setLoading(true);
@@ -112,7 +116,7 @@ export default function RegisterScreen() {
   }
 
   if (loading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }
   
   return (
@@ -133,6 +137,7 @@ export default function RegisterScreen() {
           name="email"
           secureTextEntry={false}
           enabled={emailAndUsernameIsEditable}
+          width="30"
         />
         <FormInput 
           control={control}
@@ -141,6 +146,7 @@ export default function RegisterScreen() {
           name="username"
           secureTextEntry={false}
           enabled={emailAndUsernameIsEditable}
+          width="30"
         />
         { emailIsVerified && (
           <>
@@ -150,6 +156,7 @@ export default function RegisterScreen() {
               placeholder="Enter password"
               name="password"
               secureTextEntry={true}
+              width="30"
             />
             <FormInput 
               control={control}
@@ -160,6 +167,7 @@ export default function RegisterScreen() {
               placeholder="Retype password"
               name="retypePassword"
               secureTextEntry={true}
+              width="30"
             />
             <Button 
               text="Register" 
@@ -171,10 +179,11 @@ export default function RegisterScreen() {
                 watch('retypePassword') === '' ||
                 watch('password') !== watch('retypePassword')
               }
+              width="20"
             />
           </>
         )}
-        { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} /> }
+        { !verificationCodeSent && <Button text="Verify email" onPress={handleSubmit(getEmailVerificationCode)} width="20" /> }
         { verificationCodeSent && !emailIsVerified && (
           <>
             <FormInput 

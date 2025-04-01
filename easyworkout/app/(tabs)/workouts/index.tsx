@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { StyleSheet, View, Text } from "react-native";
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import PageHeading from "@/components/ui/PageHeading";
@@ -9,13 +9,16 @@ import { API_HOST } from "@/api.config";
 import { Workout } from "@/types/Types";
 import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
+// corresponds to the /workouts route
 export default function WorkoutPage() {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
   const router = useRouter();
   const { session } = useSession();
+  const authFetch = useAuthFetch();
 
   
   // use useFocusEffect instead of useEffect to fetch workouts when the page is focused
@@ -29,7 +32,7 @@ export default function WorkoutPage() {
       const fetchWorkouts = async () => {
         setLoading(true);
         try {
-          const response = await fetch(`${API_HOST}/api/workouts/`, {
+          const response = await authFetch(`${API_HOST}/api/workouts/`, {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
@@ -50,9 +53,7 @@ export default function WorkoutPage() {
         }
       };
 
-      if (session) {
-        fetchWorkouts();
-      }
+      fetchWorkouts();
 
       // cleanup
       return () => {
@@ -70,7 +71,7 @@ export default function WorkoutPage() {
   }
 
   if (loading) {
-    return <Loading size="large" color="#000000" />;
+    return <Loading size="large"/>;
   }
 
   return (

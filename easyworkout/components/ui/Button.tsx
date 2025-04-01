@@ -1,20 +1,25 @@
 import { Colors } from "@/constants/Colors";
-import { StyleSheet, TouchableOpacity, Text, useColorScheme } from "react-native";
+import { StyleSheet, TouchableOpacity, Text, useColorScheme, Platform } from "react-native";
 
 type ButtonProps = {
   text: string;
   onPress: () => void;
   disabled?: boolean;
+  // Width property is only used for web so that the button doesn't stretch across the whole page.
+  width?: string
 }
 
-export default function Button({text, onPress, disabled=false}: ButtonProps) {
+// This is a generic custom button component that can be used throughout the app.
+export default function Button({text, onPress, disabled=false, width}: ButtonProps) {
   const colorScheme = useColorScheme();
 
   const buttonStyle = colorScheme === "light" ? style.lightThemeContainer : style.darkThemeContainer;
   const fontColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
+  const buttonWidth = width && Platform.OS === "web" ? `${width}%` : "100%";
+
   return (
-    <TouchableOpacity style={[disabled ? style.disabled : style.submit, buttonStyle]} onPress={onPress} disabled={disabled}>
+    <TouchableOpacity style={[disabled ? style.disabled : style.submit, buttonStyle, { width: buttonWidth as any }]} onPress={onPress} disabled={disabled}>
       <Text style={[style.login, fontColor]}>{text}</Text>
     </TouchableOpacity>
   );

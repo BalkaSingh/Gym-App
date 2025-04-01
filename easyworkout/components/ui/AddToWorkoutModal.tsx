@@ -1,6 +1,6 @@
 import { Exercise } from "@/app/(tabs)/exercises"
 import { Workout } from "@/app/(tabs)/exercises";
-import { View, Text, StyleSheet, Alert, useColorScheme } from "react-native";
+import { View, Text, StyleSheet, useColorScheme } from "react-native";
 import Button from "./Button";
 import { useForm } from "react-hook-form";
 import FormInput from "./FormInput";
@@ -15,6 +15,7 @@ import { useSession } from "../auth/ctx";
 import Container from "./Container";
 import PageHeading from "./PageHeading";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type Props = {
   selectedExercise?: Exercise;
@@ -27,12 +28,14 @@ type AddExerciseToWorkoutFormData = {
   weight: number;
 }
 
+// This component is the modal that appears when the user clicks on the Plus button to add an exercise to a workout
 export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) {
   const { session } = useSession();
+  const authFetch = useAuthFetch();
   useEffect(() => {
     (async () => {
       try {
-        const response: any = await fetch(`${API_HOST}/api/workouts/`, {
+        const response: any = await authFetch(`${API_HOST}/api/workouts/`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -50,7 +53,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
         setLoading(false);
       }
     })();
-  }, [selectedExercise]);
+  }, [authFetch, selectedExercise, session]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -70,11 +73,12 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
     },
   });
 
+  // Handles the submission of the form
   const addExerciseToWorkout = async (data: AddExerciseToWorkoutFormData) => {
     setSuccess("");
     setError("");
     try {
-      if (selectedWorkout == undefined) {
+      if (selectedWorkout === undefined) {
         throw new Error("Please select a workout");
       }
       if (data.sets <= 0 || data.reps <= 0 || data.weight <= 0) {
@@ -89,7 +93,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
           weight: data.weight
         }
       }
-      const response: any = await fetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}/exercise`, {
+      const response: any = await authFetch(`${API_HOST}/api/workouts/${selectedWorkout?._id}/exercise`, {
         method: "PUT",
         headers: {
           'Authorization': `Bearer ${session}`,
@@ -115,7 +119,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
       <ScrollView contentContainerStyle={style.modalContainer}>
         {
           loading ? (
-            <Loading color="#000000" size="large" />
+            <Loading size="large" />
           ) : (
             <>
               <AntDesign onPress={onCancel} name="leftcircle" size={24} color={backColor} />
@@ -125,44 +129,56 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
                 <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Equipment: {selectedExercise?.equipment}</Text>
               </View>
 
-              <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Sets:</Text>
-              <FormInput
-                control={control}
-                name="sets"
-                placeholder="Number of sets"
-                secureTextEntry={false}
-                rules={{}}
-                isNumberInput={true}
-              />
-              <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Reps:</Text>
-              <FormInput
-                control={control}
-                name="reps"
-                placeholder="Number of reps"
-                secureTextEntry={false}
-                rules={{}}
-                isNumberInput={true}
-              />
-              <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Weight:</Text>
-              <FormInput
-                control={control}
-                name="weight"
-                placeholder="Add weight (lbs)"
-                secureTextEntry={false}
-                rules={{}}
-                isNumberInput={true}
-              />
+              <View style={style.updateFields}>
+                <View style={style.input}>
+                  <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Sets:</Text>
+                  <FormInput
+                    control={control}
+                    name="sets"
+                    placeholder="Number of sets"
+                    secureTextEntry={false}
+                    rules={{}}
+                    isNumberInput={true}
+                  />
+                </View>
+
+                <View style={style.input}>
+                  <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Reps:</Text>
+                  <FormInput
+                    control={control}
+                    name="reps"
+                    placeholder="Number of reps"
+                    secureTextEntry={false}
+                    rules={{}}
+                    isNumberInput={true}
+                  />
+                </View>
+
+                <View style={style.input}>
+                  <Text style={[style.exerciseInfo, textColor, { fontWeight: "bold" }]}>Weight:</Text>
+                  <FormInput
+                    control={control}
+                    name="weight"
+                    placeholder="Add weight (lbs)"
+                    secureTextEntry={false}
+                    rules={{}}
+                    isNumberInput={true}
+                  />
+                </View>
+              </View>
               <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Please select a workout to add this exercise to:</Text>
               { success && <SuccessMessage message={success} /> }
               { error && <ErrorMessage message={error} /> }
-              {workouts.map((workout) => {
-                return (
-                  <Button text={workout.name} key={workout._id} onPress={() => {
-                      setSelectedWorkout(workout)
-                    }}
-                  />
-                )
-              })}
+              <View style={style.workouts}>
+                {workouts.map((workout) => {
+                  return (
+                    <Button text={workout.name} key={workout._id} width="20" onPress={() => {
+                        setSelectedWorkout(workout)
+                      }}
+                    />
+                  )
+                })}
+              </View>
               <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Selected workout: {selectedWorkout?.name}</Text>
               <Button text="Add exercise to selected workout" onPress={handleSubmit(addExerciseToWorkout)}/>
             </>
@@ -186,6 +202,23 @@ const style = StyleSheet.create({
   infoRow: {
     textAlign: 'center',
     fontWeight: 'bold'
+  },
+  updateFields: {
+    width: "100%",
+    display: "flex",
+    flexDirection: "row",
+    gap: 20
+  },
+  input: {
+    flex: 1
+  },
+  workouts: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 20
   },
   lightThemeText: {
     color: Colors.black

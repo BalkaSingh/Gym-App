@@ -10,14 +10,49 @@ import Exercise from '../models/exercise';
 import User from '../models/user';
 import Workout from '../models/workout';
 import bcrypt from 'bcrypt';
+import WorkoutLog from '../models/workoutLog';
  
-const deleteWorkouts = async () => await Workout.deleteMany();
-const deleteExercises = async () => await Exercise.deleteMany();
-const deleteUsers = async () => await User.deleteMany();
+/**
+ * Deletes workout from DB
+ * @return {Promise<void>} 
+ */
+const deleteWorkouts = async (): Promise<void> => {
+    await Workout.deleteMany();
+}
 
-const isCSV = (filePath: string) => path.extname(filePath) === ".csv";
+/**
+ * Deletes exercises from DB
+ * @return {Promise<void>} 
+ */ 
+const deleteExercises = async (): Promise<void> => {
+    await Exercise.deleteMany();
+}
 
-const isPathValid = async (path: string) => {
+/**
+ * Deletes users from DB
+ * @return {Promise<void>} 
+ */
+const deleteUsers = async (): Promise<void> => {
+    await User.deleteMany();
+}
+
+const deleteLogs = async () => {
+    await WorkoutLog.deleteMany();
+}
+
+/**
+ * Checks if a file path extension is csv
+ * @param {String} filePath - CSV path
+ */
+const isCSV = (filePath: string): boolean => {
+    return path.extname(filePath) === ".csv";
+}
+
+/** 
+ * Checks if a file path is accessible 
+ * @param {String} filePath - CSV path
+ */
+const isPathValid = async (path: string): Promise<boolean> => {
     try {
         await fsPromise.access(path);
         return true;
@@ -26,13 +61,20 @@ const isPathValid = async (path: string) => {
     }
 }
 
-const isValidCSV = async (path: string) => {
+/**
+ * Checks if the CSV passed into the script is actually good
+ * @param {String} path - CSV path
+ */
+const isValidCSV = async (path: string): Promise<boolean> => {
     const validPath = await isPathValid(path);
     const isCSVFile = isCSV(path);
     return validPath && isCSVFile;
 }
-    
-const addUsers = async () => {
+
+/**
+ * Adds users in bulk
+ */
+const addUsers = async (): Promise<void> => {
     const password = 'password';
     const salt = await bcrypt.genSalt(12);
     const hash = await bcrypt.hash(password, salt);
@@ -45,7 +87,11 @@ const addUsers = async () => {
     await User.insertMany(userData);
 }
 
-const addExercises = async (path: string) => {
+/**
+ * Adds exercises in bulk
+ * @param {String} path - Path of CSV where exercises are
+ */
+const addExercises = async (path: string): Promise<void> => {
     const headers = ["id", "title", "desc", "type", "bodyPart", "equipment", "level", null, null];
     const parsed = fs.createReadStream(path).pipe(parse({
             delimiter: ",",
@@ -60,18 +106,21 @@ const addExercises = async (path: string) => {
     await Exercise.insertMany(exercises);
 };
 
-const addWorkoutsToEveryUser = async () => {
+/**
+ * Adds workouts in bulk
+ */
+const addWorkoutsToEveryUser = async (): Promise<void> => {
     const description = 'Lorem ipsum odor amet, consectetuer adipiscing elit. Laoreet leo vestibulum donec orci dis. Magna ornare magna vestibulum potenti tellus purus dapibus.';
     const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
     const exercises = await Exercise.find();
-    const get10RandomExercises = () => {
+    const get5RandomExercises = () => {
         return exercises
             .sort(() => Math.random() - 0.5)
             .slice(0, 10)
             .map(exercise => ({
                 exercise: exercise._id,
-                reps: Math.floor(Math.random() * 10) + 1,
-                sets: Math.floor(Math.random() * 10) + 1,
+                reps: Math.floor(Math.random() * 12) + 1,
+                sets: Math.floor(Math.random() * 4) + 1,
                 weight: Math.floor(Math.random() * 10) + 1,
             }));
     };
@@ -79,7 +128,7 @@ const addWorkoutsToEveryUser = async () => {
         Array.from({ length: 10 }, (_, i) => ({
             name: `${user.username} workout #${i + 1}`,
             description,
-            exercises: get10RandomExercises(),
+            exercises: get5RandomExercises(),
             user: user._id,
             isPublic: true,
             favoritesCount: Math.floor(Math.random() * 100) + 1
@@ -91,7 +140,56 @@ const addWorkoutsToEveryUser = async () => {
         return User.findOneAndUpdate({_id: user._id}, { $set: { favoriteWorkouts: threeRandomWorkouts } })
     });
     await Promise.all(promisesToFavourite3WorkoutsForEachUser);
-};  
+}; 
+
+// https://stackoverflow.com/questions/31378526/generate-random-date-between-two-dates-and-times-in-javascript
+const addWorkoutLogsToEveryUser = async () => {
+    const users = await User.find({ username: { $in: ['prabhjot', 'balkaran', 'johakim', 'kristian'] } });
+    const workouts = await Workout.find();
+    
+    const minDate = new Date(new Date('2024-01-01').toDateString()); // jan 01 2024
+    const maxDate = new Date(new Date('2025-04-07').toDateString()); // apr 07 2025
+    
+    const randomWorkout = () => workouts.sort(() => Math.random() - 0.5)[0];
+    const randomDate = () => new Date(+minDate.getTime() + Math.random() * (maxDate.getTime() - minDate.getTime()));
+
+    const logs = [];
+
+    // give each user 30 completed workouts between january and march
+    for (let i = 0; i < 24; i++) {
+        logs.push(new WorkoutLog({
+            user: users[0]._id,
+            workout: {...randomWorkout()},
+            completedOn: new Date(randomDate().toDateString())
+        }));
+    }
+
+    for (let i = 0; i < 24; i++) {
+        logs.push(new WorkoutLog({
+            user: users[1]._id,
+            workout: {...randomWorkout()},
+            completedOn: new Date(randomDate().toDateString())
+        }));
+    }
+
+    for (let i = 0; i < 24; i++) {
+        logs.push(new WorkoutLog({
+            user: users[2]._id,
+            workout: {...randomWorkout()},
+            completedOn: new Date(randomDate().toDateString())
+        }));
+    }
+
+    for (let i = 0; i < 24; i++) {
+        logs.push(new WorkoutLog({
+            user: users[3]._id,
+            workout: {...randomWorkout()},
+            completedOn: new Date(randomDate().toDateString())
+        }));
+    }
+
+    await WorkoutLog.insertMany(logs);
+};
 
 (async () => {
     try {
@@ -114,6 +212,10 @@ const addWorkoutsToEveryUser = async () => {
         await deleteUsers();
         console.log("Deleted users");
 
+        console.log("Deleting logs...");
+        await deleteLogs();
+        console.log("Deleted logs");
+
         console.log("Adding users...");
         await addUsers(); 
         console.log("Added users");
@@ -125,6 +227,11 @@ const addWorkoutsToEveryUser = async () => {
         console.log("Adding workouts...");
         await addWorkoutsToEveryUser();
         console.log("Added workouts for every user");
+        
+        console.log("Adding workout logs for everyone...");
+        await addWorkoutLogsToEveryUser();
+        console.log("Added workout logs for every user");
+
         process.exit(0);
     } catch (error) {
         console.error(error);

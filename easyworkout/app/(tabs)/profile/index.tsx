@@ -1,32 +1,31 @@
-import PageHeading from "@/components/ui/PageHeading";
-import { StyleSheet, View, Text, useColorScheme } from "react-native";
+import { StyleSheet, View, Text, useColorScheme, Platform } from "react-native";
 import { useSession } from "@/components/auth/ctx";
 import { Image } from 'expo-image';
-import { useStorageState } from "@/hooks/useStorageState";
 import Button from "@/components/ui/Button";
 import ReverseButton from "@/components/ui/ReverseButton";
 import Container from "@/components/ui/Container";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import Loading from '@/components/ui/Loading';
 import PlusButton from "@/components/ui/PlusButton";
-import { navigate } from "expo-router/build/global-state/routing";
 import { Colors } from "@/constants/Colors";
-import { useCallback, useEffect, useState} from "react";
+import { useCallback, useState} from "react";
 import { API_HOST } from "@/api.config";
 import SingleWorkout from "@/components/ui/SingleWorkout";
 import { Workout } from "@/types/Types";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 const PlaceholderImage = require('@/assets/images/react-logo.png');
 
+// corresponds to the /profile route
 export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
-  const { session, isLoading, signOut, user } = useSession();
-  const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
+  const { session, isLoading, signOut, user, updateUser } = useSession();
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
+  const authFetch = useAuthFetch();
 
-  // Fetch favorite workouts when the session is valid
+  // Fetch favorite workouts when the session is valid and page is focused
   useFocusEffect(
     useCallback(()=>{
       if (!session) {
@@ -34,7 +33,7 @@ export default function ProfileScreen() {
       }
       const fetchFavoriteWorkouts = async () => {
         try {
-          const response = await fetch(`${API_HOST}/user/favorites`, {
+          const response = await authFetch(`${API_HOST}/api/user/favorites`, {
             headers: {
               Authorization: `Bearer ${session}`,
             },
@@ -45,18 +44,22 @@ export default function ProfileScreen() {
           }
   
           const data = await response.json();
-          setFavoriteWorkouts(data.data); 
+          updateUser({
+            favoriteWorkouts: data.data
+          });
         } catch (err) {
           setError((err as Error).message);
         }
       };
-  
-      fetchFavoriteWorkouts();
-    }, [session, setError, setFavoriteWorkouts])
+      // only fetch if the user favouriteWorkouts is not set
+      if (user?.favoriteWorkouts && user.favoriteWorkouts.length === 0) {
+        fetchFavoriteWorkouts();
+      }
+    }, [authFetch, session, updateUser, user?.favoriteWorkouts])
   );
 
   if (isLoading) {
-    return <Loading size='small' color='white' />;
+    return <Loading size='small'/>;
   }
 
   // If they are not authenticated, redirect them to the login page
@@ -66,13 +69,21 @@ export default function ProfileScreen() {
       return <Redirect href="/login" />;
   }
   
+  const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
+
+  return (
+    <Layout user={user} textColor={textColor} signOut={signOut} />
+  );
+}
+
+function MobileLayout({user, textColor, signOut}: any) {
   return (
     <Container>
         <View style={style.profile}>
             <View style={style.profileInfo}>
                 <Image 
                   // If the user has a profile picture, use it. If not, use the placeholder image
-                  source={user?.profilePic ? { uri: user.profilePic } : PlaceholderImage} 
+                  source={user?.imageUrl ? { uri: user.imageUrl } : PlaceholderImage} 
                   style={{ width: 120, height: 120, borderRadius: 100 }} 
                   cachePolicy={'none'}
                 />
@@ -86,9 +97,9 @@ export default function ProfileScreen() {
           <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
         </View>
         <View>
-          {favoriteWorkouts?.length > 0 ? (
+          {user?.favoriteWorkouts && user.favoriteWorkouts?.length > 0 ? (
             <View>
-              {favoriteWorkouts.map((workout) =>
+              {user?.favoriteWorkouts?.map((workout) =>
                 <SingleWorkout key={workout._id} workout={workout} />
               )}
             </View>
@@ -96,8 +107,47 @@ export default function ProfileScreen() {
             <Text>No favorite workouts available.</Text>
           )}
         </View>
-        
     </Container>
+  );
+}
+
+function WebLayout({user, textColor, signOut}: any) {
+  return (
+    <section style={style.webContainer}>
+      <div style={style.webProfile}>
+        <div style={style.profileInfo}>
+          <Image 
+            // If the user has a profile picture, use it. If not, use the placeholder image
+            source={user?.imageUrl ? { uri: user.imageUrl } : PlaceholderImage} 
+            style={{ width: 120, height: 120, borderRadius: 100 }} 
+            cachePolicy={'none'}
+          />
+          <Text style={[style.username, textColor]}>{user?.username}</Text>
+        </div>
+        <Button text="Edit Profile" onPress={() => {router.push("/profile/edit")}} />
+        <ReverseButton text="Sign Out" onPress={signOut} />
+      </div>
+      <div style={style.webFavorites}>
+        <div style={style.row}>
+          <Text style={[style.sectionHeading, textColor]}>Favorite Workouts</Text>
+          <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
+        </div>
+        <div style={style.favoritesContainer}>
+          {user?.favoriteWorkouts && user.favoriteWorkouts?.length > 0 ? (
+            <>
+              {user?.favoriteWorkouts?.map((workout) =>
+                <SingleWorkout key={workout._id} workout={workout} />
+              )}
+            </>
+          ) : (
+            <Text>No favorite workouts available.</Text>
+          )}
+
+          {/* Fixes the bottom getting cut off a bit */}
+          <div style={{ margin: 15 }} />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -110,25 +160,52 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     padding: 50
   },
+  webContainer: {
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+  },
   profile: {
     display: 'flex',
     width: '100%',
     paddingBottom: 40,
+    gap: 10
+  },
+  webProfile: {
+    height: '100%',
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
     gap: 10,
-    
+    margin: 20
   },
   profileInfo: {
     display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    
+    justifyContent: 'space-evenly'
   },
   row: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center'
+  },
+  webFavorites: {
+    height: '100%',
+    flex: 2,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10,
+    margin: 20,
+  },
+  favoritesContainer: {
+    height: '100%',
+    overflowY: 'scroll',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 10
   },
   username: {
     display: 'flex',

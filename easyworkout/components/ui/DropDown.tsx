@@ -9,12 +9,14 @@ export type DropDownItem = {
 }
 
 type DropDownProps = {
-  value:string, 
+  value:string | number, 
   setValue: Dispatch<SetStateAction<string>>; // basically a setState function
   options: DropDownItem[];
   dropDownLabel: string
 }
 
+// This is a custom dropdown component that uses the react-native-dropdown-picker library.
+// It is used to select a value from a list of options.
 export default function DropDown({ value, setValue, options, dropDownLabel }: DropDownProps) {
   const [open, setOpen] = useState<boolean>(false);
 

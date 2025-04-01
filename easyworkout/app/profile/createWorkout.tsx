@@ -7,12 +7,13 @@ import PageHeading from "@/components/ui/PageHeading";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { useSession } from "@/components/auth/ctx";
 import { useState, useCallback } from "react";
-import { Controller, set, useForm } from "react-hook-form";
-import { StyleSheet, View, Text, Switch, useColorScheme } from "react-native";
+import { Controller, useForm } from "react-hook-form";
+import { StyleSheet, View, Text, Switch, useColorScheme, Platform } from "react-native";
 import { useRouter, useFocusEffect } from 'expo-router';
 import { API_HOST } from "@/api.config";
 import DescriptionInput from "@/components/ui/DescriptionInput";
 import { Colors } from "@/constants/Colors";
+import { useAuthFetch } from "@/hooks/useAuthFetch";
 
 type CreateWorkoutFormData = {
   name: string;
@@ -20,12 +21,14 @@ type CreateWorkoutFormData = {
   isPublic: boolean;
 }
 
+// corresponds to /profile/createWorkout
 export default function CreateWorkoutScreen() {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<string>("");
   const router = useRouter();
   const { session } = useSession();
+  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -57,7 +60,7 @@ export default function CreateWorkoutScreen() {
       // add empty exercises array to the data
       const dataWithExercises = { ...data, exercises: [] };
       // Create the workout
-      const response = await fetch(`${API_HOST}/api/workouts/`, {
+      const response = await authFetch(`${API_HOST}/api/workouts/`, {
         method: "POST",
         body: JSON.stringify(dataWithExercises),
         headers: {
@@ -69,6 +72,7 @@ export default function CreateWorkoutScreen() {
       
       if (response.status === 201) {
         setSuccess("Workout created successfully");
+        // when the workout is created, redirect to the page for that workout
         router.replace(`/workouts/workout?id=${json._id}`);
       }
       else {
@@ -87,8 +91,10 @@ export default function CreateWorkoutScreen() {
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
 
   if (loading) {
-    return <Loading size="large" color="#000000"/>
+    return <Loading size="large"/>
   }
+
+  const switchWidth = Platform.OS === "web" ? "30%" : "100%";
 
   return (
     <Container>
@@ -100,6 +106,7 @@ export default function CreateWorkoutScreen() {
           placeholder="Name"
           name="name"
           secureTextEntry={false}
+          width="30"
         />
         <DescriptionInput 
           control={control}
@@ -107,8 +114,9 @@ export default function CreateWorkoutScreen() {
           placeholder="Description"
           name="description"
           secureTextEntry={false}
+          width="30"
         />
-        <View style={style.switchContainer}>
+        <View style={[style.switchContainer, { width: switchWidth }]}>
           <Text style={[style.switchText, textColor]}>Public</Text>
           <Controller
             control={control}
@@ -123,7 +131,7 @@ export default function CreateWorkoutScreen() {
             )}
           />
         </View>
-        <Button text="Create" onPress={handleSubmit(onSubmit)} />
+        <Button text="Create" onPress={handleSubmit(onSubmit)} width="30" />
         { errors.name && <ErrorMessage message="Name is required"/> }
         { error && <ErrorMessage message={error}/> } 
         { success && <SuccessMessage message="Successfully created workout"/>}

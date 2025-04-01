@@ -1,7 +1,9 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
+
 import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -15,9 +17,13 @@ export default function TabLayout() {
 
   // Here we can show loading screen or animation or whatever
   if (isLoading) {
-    return <Loading size='small' color='white' />;
+    return <Loading size='small'/>;
   }
 
+  const tabBarPosition = Platform.OS === "web" ? "top" : "bottom";
+
+  // depending on the session, we can show different tabs
+  // href null is used to disable the tab so it won't be shown
   return (
     <Tabs
       screenOptions={{
@@ -29,6 +35,7 @@ export default function TabLayout() {
           },
           default: {},
         }),
+        tabBarPosition: tabBarPosition
       }}>
       { session ? (
         [
@@ -63,7 +70,7 @@ export default function TabLayout() {
             key={"exercises"}
           />,
           <Tabs.Screen 
-            name="workoutPage" 
+            name="workouts/index" 
             options={{ 
               title: 'My Workouts',
               tabBarIcon: ({ color, focused }) => (
@@ -75,7 +82,7 @@ export default function TabLayout() {
               ),
               tabBarLabelStyle: { fontFamily: 'Outfit' },
             }}
-            key={"exercises"}
+            key={"workouts"}
           />,
           <Tabs.Screen
             name="profile/index"
@@ -93,6 +100,21 @@ export default function TabLayout() {
             key={"profile"}
           />,
           <Tabs.Screen
+            name="logging"
+            options={{
+              title: 'Logging',
+              tabBarIcon: ({ color, focused }) => (
+                <MaterialCommunityIcons 
+                  name={focused ? 'book-open' : 'book-open-outline'}
+                  size={24} 
+                  color={color}  
+                />
+              ),
+              tabBarLabelStyle: { fontFamily: 'Outfit' }
+            }}
+            key={"logging"}
+          />,
+          <Tabs.Screen
             name="login"
             options={{
               href: null,
@@ -100,22 +122,21 @@ export default function TabLayout() {
             }}
             key={"login"}
           />,
-          <Tabs.Screen
-            name="register"
-            options={{
-              href: null,
+          <Tabs.Screen 
+            name="ai/index" 
+            options={{ 
+              title: 'AI',
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons 
+                  name={focused ? 'sparkles' : 'sparkles-outline'} 
+                  color={color} 
+                  size={24} 
+                />
+              ),
               tabBarLabelStyle: { fontFamily: 'Outfit' }
             }}
-            key={"register"}
+            key={"ai-suggestions"}
           />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key="passwordReset"
-          />
         ]
       ) : (
         [
@@ -172,27 +193,26 @@ export default function TabLayout() {
             }}
             key={"login"}
           />,
-          <Tabs.Screen
-            name="register"
-            options={{
-              href: null,
-              tabBarLabelStyle: { fontFamily: 'Outfit' }
-            }}
-            key={"register"}
-          />,
-          <Tabs.Screen
-            name="passwordReset"
-            options={{
-              href: null,
-            }}
-            key={"passwordReset"}
-          />,
           <Tabs.Screen 
-            name="workoutPage" 
+            name="workouts/index" 
             options={{
               href: null, 
             }}
-            key={"exercises"}
+            key={"workouts"}
+          />,
+          <Tabs.Screen
+            name="logging"
+            options={{
+              href: null
+            }}
+            key={"logging"}
+          />,
+          <Tabs.Screen 
+            name="ai/index" 
+            options={{ 
+              href: null,
+            }}
+            key={"ai-suggestions"}
           />,
         ]
       )}

@@ -148,13 +148,13 @@ describe("Workouts api", () => {
     expect(response.body.message).to.eq("Workout not found");
   });
 
-  it("Should return 401 if you try to get a workout that isn't yours and is private", async () => {
+  it("Should return 403 if you try to get a workout that isn't yours and is private", async () => {
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
     const w = {
       name: "Upper Body Strength",
       exercises: [{ exercise: new mongoose.Types.ObjectId(), sets: 3, reps: 10, weight: 40 }],
-      user: "not-your-id",
+      user: {_id: "not-your-id"},
       isPublic: false
     }
     findWorkoutByIdStub.returns({
@@ -163,7 +163,7 @@ describe("Workouts api", () => {
       })
     });
     const response = await supertest(app).get("/api/workouts/workout/abc").set('Authorization', 'Bearer token');
-    expect(response.status).to.equal(401);
+    expect(response.status).to.equal(403);
     expect(response.body.message).to.eq("Workout does not belong to user, and is marked as private");
   });
 
@@ -279,6 +279,7 @@ describe("Workouts api", () => {
   });
 
   it("Should create a new workout", async () => {
+    findOneWorkoutStub.resolves(undefined)
     findUserByIdStub.resolves(workoutMock.user); 
     jwtVerifyStub.resolves({userId: "id"});
     createWorkoutStub.resolves(workoutMock);
@@ -288,6 +289,18 @@ describe("Workouts api", () => {
       .set('Authorization', `Bearer token`);
     expect(response.status).to.equal(201);
     expect(response.body).to.have.property("name", "Upper Body Strength");
+  });
+  
+  it("Should return 400 if you make a workout with a duplicate name", async () => {
+    findOneWorkoutStub.resolves(workoutMock)
+    findUserByIdStub.resolves(workoutMock.user); 
+    jwtVerifyStub.resolves({userId: "id"});
+    const response = await supertest(app)
+      .post("/api/workouts")
+      .send({ name: "Upper Body Strength", exercises: [] })
+      .set('Authorization', `Bearer token`);
+    expect(response.status).to.equal(400);
+    expect(response.body.message).to.equal(`You already have a workout called ${workoutMock.name}`);
   });
 
   it("Should update an existing workout", async () => {

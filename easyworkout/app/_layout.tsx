@@ -5,10 +5,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
-import { SessionProvider } from '@/components/auth/ctx';
+import { SessionProvider, useSession } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
+import PageHeading from '@/components/ui/PageHeading';
+import { AppState, AppStateStatus } from 'react-native';
+import { useOnForegroundFocus } from '@/hooks/useOnForegroundFocus';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -21,6 +24,8 @@ export default function RootLayout() {
     Outfit: require('../assets/fonts/Outfit-VariableFont_wght.ttf')
   });
 
+  // if fonts is loaded, hide the splash screen
+  // this is a workaround for compatibility with expo-router
   useEffect(() => {
     if (loaded) {
       SplashScreen.hideAsync();
@@ -34,6 +39,8 @@ export default function RootLayout() {
   DarkTheme.colors.background = Colors.dark.background;
   DefaultTheme.colors.background = Colors.light.background;
 
+  // set the status bar style based on the color scheme
+  // the +not-found route is used to show a default page when access a route that does not exist
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
@@ -48,12 +55,63 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="progress/addWorkoutToProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Mark a workout as completed',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/completedWorkouts" 
+              options={{ 
+                presentation: 'modal',
+                title: 'All completed workouts',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/progressionData" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Progression Data',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/updateWorkoutProgress" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Update progress date',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
               name="profile/createWorkout" 
               options={{ 
                 presentation: 'modal',
                 title: 'Create Workout',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
+            <Stack.Screen
+              name="profiles/index"
+              options={{ 
+                presentation: 'modal',
+                title: 'Profile' 
+              }}
+            />
+           <Stack.Screen
+              name="(auth)/register"
+              options={{ 
+                presentation: 'modal',
+                title: 'Register',
+                headerShown: false, 
+              }}
+            /> 
+            <Stack.Screen
+              name="(auth)/passwordReset"
+              options={{ 
+                presentation: 'modal',
+                title: 'Password Reset', 
+                headerTitleStyle: { fontFamily: 'Outfit' }
+              }}
+            />
             <Stack.Screen 
               name="workouts/workout" 
               options={{ 
@@ -66,13 +124,6 @@ export default function RootLayout() {
               options={{
               presentation: 'modal',
           }} />
-            <Stack.Screen
-              name="otherProfile/anotherUserProfile"
-              options={{ 
-                presentation: 'modal',
-                title: 'Profile' 
-              }}
-            />
           </Stack>
           <StatusBar style="auto" />
         </MenuProvider>
