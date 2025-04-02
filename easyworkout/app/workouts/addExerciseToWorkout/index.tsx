@@ -174,7 +174,7 @@ export default function AddToWorkoutModal() {
               </View>
               
               <View style={style.workouts}>
-                {workouts.map((workout) => {
+                {workouts && workouts.length > 0 && workouts.map((workout) => {
                   return (
                     <SingleWorkout
                       key={workout._id}
