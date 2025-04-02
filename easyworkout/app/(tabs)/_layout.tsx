@@ -45,7 +45,7 @@ export default function TabLayout() {
               title: 'Home',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
-                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  name={focused ? 'home-sharp' : 'home-outline'} 
                   color={color} 
                   size={24} 
                 />
@@ -60,7 +60,7 @@ export default function TabLayout() {
               title: 'Exercises',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
-                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  name={focused ? 'barbell-sharp' : 'barbell-outline'} 
                   color={color} 
                   size={24} 
                 />
@@ -75,7 +75,7 @@ export default function TabLayout() {
               title: 'My Workouts',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
-                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  name={focused ? 'fitness-sharp' : 'fitness-outline'} 
                   color={color} 
                   size={24} 
                 />
@@ -146,7 +146,7 @@ export default function TabLayout() {
               title: 'Home',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
-                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  name={focused ? 'home-sharp' : 'home-outline'} 
                   color={color} 
                   size={24} 
                 />
@@ -161,7 +161,7 @@ export default function TabLayout() {
               title: 'Exercises',
               tabBarIcon: ({ color, focused }) => (
                 <Ionicons 
-                  name={focused ? 'images-sharp' : 'images-outline'} 
+                  name={focused ? 'barbell-sharp' : 'barbell-outline'} 
                   color={color} 
                   size={24} 
                 />
