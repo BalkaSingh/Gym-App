@@ -55,7 +55,7 @@ export default function TabLayout() {
             key={"home"}
           />,
           <Tabs.Screen 
-            name="exercises" 
+            name="exercises/index" 
             options={{ 
               title: 'Exercises',
               tabBarIcon: ({ color, focused }) => (
@@ -100,7 +100,7 @@ export default function TabLayout() {
             key={"profile"}
           />,
           <Tabs.Screen
-            name="logging"
+            name="logging/index"
             options={{
               title: 'Logging',
               tabBarIcon: ({ color, focused }) => (
@@ -115,7 +115,7 @@ export default function TabLayout() {
             key={"logging"}
           />,
           <Tabs.Screen
-            name="login"
+            name="login/index"
             options={{
               href: null,
               tabBarLabelStyle: { fontFamily: 'Outfit' }
@@ -156,7 +156,7 @@ export default function TabLayout() {
             key={"home"}
           />,
           <Tabs.Screen 
-            name="exercises" 
+            name="exercises/index" 
             options={{ 
               title: 'Exercises',
               tabBarIcon: ({ color, focused }) => (
@@ -179,7 +179,7 @@ export default function TabLayout() {
             key={"profile"}
           />,
           <Tabs.Screen
-            name="login"
+            name="login/index"
             options={{
               title: 'Login',
               tabBarIcon: ({ color, focused }) => (
@@ -201,7 +201,7 @@ export default function TabLayout() {
             key={"workouts"}
           />,
           <Tabs.Screen
-            name="logging"
+            name="logging/index"
             options={{
               href: null
             }}

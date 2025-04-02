@@ -48,7 +48,7 @@ export default function RootLayout() {
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
             <Stack.Screen 
-              name="profile/edit" 
+              name="profile/edit/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Edit Profile',
@@ -62,35 +62,42 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/addWorkoutToProgress" 
+              name="workouts/addExerciseToWorkout" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Add exercise to workouts',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/addWorkoutToProgress/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Mark a workout as completed',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/completedWorkouts" 
+              name="progress/completedWorkouts/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'All completed workouts',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/progressionData" 
+              name="progress/progressionData/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Progression Data',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/updateWorkoutProgress" 
+              name="progress/updateWorkoutProgress/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Update progress date',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="profile/createWorkout" 
+              name="profile/createWorkout/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Create Workout',
@@ -104,7 +111,7 @@ export default function RootLayout() {
               }}
             />
            <Stack.Screen
-              name="(auth)/register"
+              name="(auth)/register/index"
               options={{ 
                 presentation: 'modal',
                 title: 'Register',
@@ -112,7 +119,7 @@ export default function RootLayout() {
               }}
             /> 
             <Stack.Screen
-              name="(auth)/passwordReset"
+              name="(auth)/passwordReset/index"
               options={{ 
                 presentation: 'modal',
                 title: 'Password Reset', 
@@ -120,10 +127,17 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen 
-              name="workouts/workout" 
+              name="workouts/workout/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Workout Details',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="workouts/edit/index" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Edit Workout',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
