@@ -120,6 +120,13 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="workouts/edit/index" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Edit Workout',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
               name="+not-found" 
               options={{
               presentation: 'modal',
