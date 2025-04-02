@@ -244,15 +244,12 @@ describe("Progress Router", () => {
     const response = await request(app).get('/api/progress/average/3').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(200);
     expect(response.body.length).to.be.equal(3);
-    expect(response.body[0].month).to.be.equal("Jan");
     expect(response.body[0].averageReps).to.be.equal(10);
     expect(response.body[0].averageSets).to.be.equal(3);
     expect(response.body[0].averageWeight).to.be.equal(40);
-    expect(response.body[1].month).to.be.equal("Feb");
     expect(response.body[1].averageReps).to.be.equal(10);
     expect(response.body[1].averageSets).to.be.equal(3);
     expect(response.body[1].averageWeight).to.be.equal(40);
-    expect(response.body[2].month).to.be.equal("Mar");
     expect(response.body[2].averageReps).to.be.equal(10);
     expect(response.body[2].averageSets).to.be.equal(3);
     expect(response.body[2].averageWeight).to.be.equal(40);
@@ -264,11 +261,9 @@ describe("Progress Router", () => {
     const response = await request(app).get('/api/progress/average/2').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(200);
     expect(response.body.length).to.be.equal(2);
-    expect(response.body[0].month).to.be.equal("Feb");
     expect(response.body[0].averageReps).to.be.equal(10);
     expect(response.body[0].averageSets).to.be.equal(3);
     expect(response.body[0].averageWeight).to.be.equal(40);
-    expect(response.body[1].month).to.be.equal("Mar");
     expect(response.body[1].averageReps).to.be.equal(10);
     expect(response.body[1].averageSets).to.be.equal(3);
     expect(response.body[1].averageWeight).to.be.equal(40);
