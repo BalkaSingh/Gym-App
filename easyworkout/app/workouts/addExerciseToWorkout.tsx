@@ -125,7 +125,7 @@ export default function AddToWorkoutModal() {
           ) : (
             <>
               <PageHeading text={exercise?.title || ""} />
-              <View>
+              <View style={{ marginVertical: 20 }}>
                 <Text style={[style.exerciseInfo, style.infoRow, textColor]}>{exercise?.type} | {exercise?.bodyPart}</Text>
                 <Text style={[style.exerciseInfo, style.infoRow, textColor]}>Equipment: {exercise?.equipment}</Text>
               </View>
@@ -136,7 +136,7 @@ export default function AddToWorkoutModal() {
                   <FormInput
                     control={control}
                     name="sets"
-                    placeholder="Number of sets"
+                    placeholder="Sets"
                     secureTextEntry={false}
                     rules={{}}
                     isNumberInput={true}
@@ -148,7 +148,7 @@ export default function AddToWorkoutModal() {
                   <FormInput
                     control={control}
                     name="reps"
-                    placeholder="Number of reps"
+                    placeholder="Reps"
                     secureTextEntry={false}
                     rules={{}}
                     isNumberInput={true}
@@ -160,15 +160,19 @@ export default function AddToWorkoutModal() {
                   <FormInput
                     control={control}
                     name="weight"
-                    placeholder="Add weight (lbs)"
+                    placeholder="lbs"
                     secureTextEntry={false}
                     rules={{}}
                     isNumberInput={true}
                   />
                 </View>
               </View>
-              { success && <SuccessMessage message={success} /> }
-              { error && <ErrorMessage message={error} /> }
+
+              <View style={{ marginVertical: 20 }}>
+                { success && <SuccessMessage message={success} /> }
+                { error && <ErrorMessage message={error} /> }
+              </View>
+              
               <View style={style.workouts}>
                 {workouts.map((workout) => {
                   return (
