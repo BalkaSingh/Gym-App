@@ -14,6 +14,7 @@ import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
+import { useFocusEffect } from "expo-router";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -34,6 +35,7 @@ export default function HomeScreen() {
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
+  let previousEndpoint = useRef<string>(`${API_HOST}/api/workouts/favourites`);
 
   const { 
     control, 
@@ -44,25 +46,47 @@ export default function HomeScreen() {
     },
   });
 
-  useEffect(() => {
-    (async()=> {
-      setLoading(true);
-        try {
-          const response = await fetch(`${API_HOST}/api/workouts/favourites`);
-      
-          if (!response.ok) {
-            throw new Error("You have no personal workouts.");
+  useFocusEffect(
+    useCallback(() => {
+      (async()=> {
+        setLoading(true);
+          try {
+            const response = await fetch(previousEndpoint.current);
+        
+            if (!response.ok) {
+              throw new Error("You have no personal workouts.");
+            }
+        
+            const data = await response.json();
+            setWorkouts(data);
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setLoading(false);
           }
+        })();
+    }, [])
+  )
+
+  // useEffect(() => {
+  //   (async()=> {
+  //     setLoading(true);
+  //       try {
+  //         const response = await fetch(previousEndpoint.current);
       
-          const data = await response.json();
-          setWorkouts(data);
-        } catch (err) {
-          setError((err as Error).message);
-        } finally {
-          setLoading(false);
-        }
-      })();
-  }, [session ]);
+  //         if (!response.ok) {
+  //           throw new Error("You have no personal workouts.");
+  //         }
+      
+  //         const data = await response.json();
+  //         setWorkouts(data);
+  //       } catch (err) {
+  //         setError((err as Error).message);
+  //       } finally {
+  //         setLoading(false);
+  //       }
+  //     })();
+  // }, [session ]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     page.current = 1;
@@ -77,7 +101,8 @@ export default function HomeScreen() {
       if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
       if (type !== "None") url.set("type", type as string);
 
-      const response = await fetch(`${API_HOST}/api/workouts/search?${url.toString()}`);
+      previousEndpoint.current = `${API_HOST}/api/workouts/search?${url.toString()}`
+      const response = await fetch(previousEndpoint.current);
 
       if (!response.ok) {
         throw new Error("Error searching workouts.");
@@ -106,7 +131,8 @@ export default function HomeScreen() {
     if (type !== "None") url.set("type", type);
 
     try {
-      const response = await fetch(`${API_HOST}/api/workouts/search?${url.toString()}`);
+      previousEndpoint.current = `${API_HOST}/api/workouts/search?${url.toString()}`;
+      const response = await fetch(previousEndpoint.current);
 
       if (!response.ok) {
         throw new Error("Error searching workouts");
@@ -163,7 +189,6 @@ function MobileLayout({
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        { loading && <Loading size="large" /> }
         { error && <ErrorMessage message={error}/> }
 
         <View style={style.workoutsContainer}>
@@ -216,7 +241,6 @@ function WebLayout({
         <Button text="Search" onPress={handleSubmit(onSearch)} />
       </div>
       <div style={style.webWorkoutsContainer}>
-        { loading && <Loading size="large" /> }
         { error && <ErrorMessage message={error}/> }
 
         {
