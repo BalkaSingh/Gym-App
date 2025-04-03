@@ -46,7 +46,7 @@ export default function RootLayout() {
           <Head>
             <title>Easy Workout</title>
           </Head>
-          <Stack screenOptions={{ title: 'HI' }}>
+          <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
             <Stack.Screen 
               name="profile/edit/index" 
