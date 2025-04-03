@@ -63,6 +63,13 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="progress/individualLog/index"
+              options={{ 
+                presentation: 'modal',
+                title: 'Completed workout',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+              }} />
+            <Stack.Screen 
               name="progress/addWorkoutToProgress/index" 
               options={{ 
                 presentation: 'modal',

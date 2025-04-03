@@ -49,11 +49,9 @@ export default function ProfileScreen() {
           setError((err as Error).message);
         }
       };
-      console.log("favorite workouts", user?.favoriteWorkouts?.map((workout: Workout) => workout.name));
       // if the user has already fetched from their favorite workouts, use them
       if (user?.favoriteWorkouts && user.favoriteWorkouts.length > 0) {
         setFavoriteWorkouts(user.favoriteWorkouts);
-        console.log("Favorite workouts state", favoriteWorkouts);
       }
       // otherwise, fetch them from the api
       else {

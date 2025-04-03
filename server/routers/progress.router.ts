@@ -563,9 +563,14 @@ router.get("/:id", protect, async (req: AuthRequest, res: Response, next: NextFu
     const log = await WorkoutLog.findById(logId).populate({
       path: "workout",
       populate: {
-        path: "user"
+        path: "user",
+      },
+    }).populate({
+      path: "workout.exercises",
+      populate: {
+        path: "exercise"
       }
-    });
+    })
     if (!log) throw new AppError("Log not found", 404);
     res.status(200).json(log);
   } catch (error) {

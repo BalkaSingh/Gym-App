@@ -142,7 +142,9 @@ describe("Progress Router", () => {
 
   it("GET /api/progress/:id => Should get a workout log by ID", async () => {
     sinon.stub(WorkoutLog, 'findById').returns({
-      populate: sinon.stub().returns(workoutLogMock)
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns(workoutLogMock)
+      })
     } as any);
     const response = await request(app).get('/api/progress/abc').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(200);
@@ -151,7 +153,9 @@ describe("Progress Router", () => {
 
   it("GET /api/progress/:id => Should get a workout log by ID", async () => {
     sinon.stub(WorkoutLog, 'findById').returns({
-      populate: sinon.stub().returns(undefined)
+      populate: sinon.stub().returns({
+        populate: sinon.stub().returns(undefined)
+      })
     } as any);
     const response = await request(app).get('/api/progress/abc').set('Authorization', 'Bearer token');
     expect(response.status).to.be.equal(404);

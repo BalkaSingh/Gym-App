@@ -262,7 +262,7 @@ function WebLayout({
                     exercise={exercise}
                     key={exercise._id}
                     onPlusSignClick={() => {
-                      setSelectedExercise(exercise);
+                      router.push(`/workouts/addExerciseToWorkout?exerciseId=${exercise._id}`)
                     }}
                   />
                 })

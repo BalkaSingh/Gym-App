@@ -94,10 +94,7 @@ export default function WorkoutScreen() {
             sets={sets}
             reps={reps}
             weight={weight}
-            onPlusSignClick={() => {
-              setSelectedExercise(exercise);
-              setModalIsVisible(true);
-            }}
+            onPlusSignClick={() => router.push(`/workouts/addExerciseToWorkout?exerciseId=${exercise._id}`)}
           />
         </View>
       ))}
