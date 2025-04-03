@@ -4,7 +4,7 @@ import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
 import { Workout } from "@/types/Types";
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
 import MenuButton from "./MenuButton";
@@ -52,6 +52,13 @@ export default function SingleWorkout({
   const PlaceholderImage = require('@/assets/images/react-logo.png');
 
   const authFetch = useAuthFetch();
+
+  useEffect(() => {
+    const isFavorite = user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false;
+    setLiked(isFavorite);
+  }
+  , [user, workout._id]);
+
 
   const handleLikePress = async () => {
     try {
