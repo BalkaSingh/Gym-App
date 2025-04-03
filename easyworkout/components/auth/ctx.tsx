@@ -56,9 +56,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
   // Function to update partial user data
   const updateUser = useCallback((updates: Partial<User>) => {
     if (!user) return;
-    
     const updatedUser = { ...user, ...updates };
     setStoredUser(JSON.stringify(updatedUser));
+
+    console.log('name of favorite workouts:', user.favoriteWorkouts.map((w) => w.name));
   }, [user, setStoredUser]);
 
   // Adapted from https://www.youtube.com/watch?v=xjMP0hspNLE&t=3662s

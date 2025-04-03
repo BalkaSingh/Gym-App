@@ -34,7 +34,6 @@ export default function HomeScreen() {
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
-  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -63,7 +62,7 @@ export default function HomeScreen() {
           setLoading(false);
         }
       })();
-  }, [session]);
+  }, [session ]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     page.current = 1;
@@ -172,8 +171,8 @@ function MobileLayout({
             workouts.length === 0 ?
             <Text style={style.noResults}>No results</Text> 
             :
-            workouts.map((workout, key) => (
-              <SingleWorkout key={key} workout={workout} />
+            workouts.map((workout) => (
+              <SingleWorkout key={workout._id} workout={workout} />
             ))
           }
         </View>

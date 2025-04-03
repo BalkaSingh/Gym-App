@@ -19,7 +19,8 @@ const PlaceholderImage = require('@/assets/images/react-logo.png');
 // corresponds to the /profile route
 export default function ProfileScreen() {
   const [error, setError] = useState<string>("");
-  const { session, isLoading, signOut, user, updateUser } = useSession();
+  const { session, isLoading, signOut, user } = useSession();
+  const [favoriteWorkouts, setFavoriteWorkouts] = useState<Workout[]>([]);
 
   const colorScheme = useColorScheme();
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
@@ -42,20 +43,23 @@ export default function ProfileScreen() {
           if (!response.ok) {
             throw new Error("No favorite workouts for now :(");
           }
-  
           const data = await response.json();
-          updateUser({
-            favoriteWorkouts: data.data
-          });
+          setFavoriteWorkouts(data.data);
         } catch (err) {
           setError((err as Error).message);
         }
       };
-      // only fetch if the user favouriteWorkouts is not set
-      if (user?.favoriteWorkouts && user.favoriteWorkouts.length === 0) {
+      console.log("favorite workouts", user?.favoriteWorkouts?.map((workout: Workout) => workout.name));
+      // if the user has already fetched from their favorite workouts, use them
+      if (user?.favoriteWorkouts && user.favoriteWorkouts.length > 0) {
+        setFavoriteWorkouts(user.favoriteWorkouts);
+        console.log("Favorite workouts state", favoriteWorkouts);
+      }
+      // otherwise, fetch them from the api
+      else {
         fetchFavoriteWorkouts();
       }
-    }, [authFetch, session, updateUser, user?.favoriteWorkouts])
+    }, [session, setError, user, setFavoriteWorkouts])
   );
 
   if (isLoading) {
@@ -72,11 +76,11 @@ export default function ProfileScreen() {
   const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
 
   return (
-    <Layout user={user} textColor={textColor} signOut={signOut} />
+    <Layout user={user} favoriteWorkouts={favoriteWorkouts} textColor={textColor} signOut={signOut} />
   );
 }
 
-function MobileLayout({user, textColor, signOut}: any) {
+function MobileLayout({user, favoriteWorkouts, textColor, signOut}: any) {
   return (
     <Container>
         <View style={style.profile}>
@@ -97,9 +101,9 @@ function MobileLayout({user, textColor, signOut}: any) {
           <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
         </View>
         <View>
-          {user?.favoriteWorkouts && user.favoriteWorkouts?.length > 0 ? (
+        {favoriteWorkouts?.length > 0 ? (
             <View>
-              {user?.favoriteWorkouts?.map((workout) =>
+              {favoriteWorkouts.map((workout) =>
                 <SingleWorkout key={workout._id} workout={workout} />
               )}
             </View>
@@ -111,7 +115,7 @@ function MobileLayout({user, textColor, signOut}: any) {
   );
 }
 
-function WebLayout({user, textColor, signOut}: any) {
+function WebLayout({user, favoriteWorkouts, textColor, signOut}: any) {
   return (
     <section style={style.webContainer}>
       <div style={style.webProfile}>
@@ -133,9 +137,9 @@ function WebLayout({user, textColor, signOut}: any) {
           <PlusButton onPress={() => {router.push("/profile/createWorkout")}} />
         </div>
         <div style={style.favoritesContainer}>
-          {user?.favoriteWorkouts && user.favoriteWorkouts?.length > 0 ? (
+        {favoriteWorkouts?.length > 0 ? (
             <>
-              {user?.favoriteWorkouts?.map((workout) =>
+              {favoriteWorkouts.map((workout) =>
                 <SingleWorkout key={workout._id} workout={workout} />
               )}
             </>
