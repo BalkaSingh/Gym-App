@@ -55,6 +55,13 @@ export default function RootLayout() {
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
+              name="workouts/addExerciseToWorkout/index" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Add exercise to workouts',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
               name="progress/addWorkoutToProgress/index" 
               options={{ 
                 presentation: 'modal',
