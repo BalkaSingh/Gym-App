@@ -51,7 +51,9 @@ export default function HomeScreen() {
       (async()=> {
         setLoading(true);
           try {
-            const response = await fetch(previousEndpoint.current);
+            const response = await fetch(previousEndpoint.current, {
+              cache: "no-store",
+            });
         
             if (!response.ok) {
               throw new Error("You have no personal workouts.");
