@@ -54,7 +54,7 @@ const UserSchema = new Schema<IUser>({
         type: Number,
         default: 2,
         min: [0, 'AI requests left cannot be negative'],
-        max: [2, 'AI requests left cannot exceed 2'],
+        max: [100, 'AI requests left cannot exceed 100'],
     },
 });
 

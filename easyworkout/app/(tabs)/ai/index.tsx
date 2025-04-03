@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View, ScrollView, useColorScheme, Platform } from "react-native";
 import PageHeading from "@/components/ui/PageHeading";
 import Container from "@/components/ui/Container";
@@ -33,6 +33,11 @@ const AiScreen = () => {
   const colorScheme = useColorScheme();
   const authFetch = useAuthFetch();
 
+  // Clear the generated workout if the logged in user changes so that you don't see the previous user's workout
+  useEffect(() => {
+    setGeneratedWorkout(null);
+  }, [session]);
+  
   // the screen should not be accessible if the user is not logged in
   if (!user) {
     router.replace("/login");
