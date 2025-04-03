@@ -5,13 +5,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
-import { SessionProvider, useSession } from '@/components/auth/ctx';
+import { SessionProvider } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
-import PageHeading from '@/components/ui/PageHeading';
-import { AppState, AppStateStatus } from 'react-native';
-import { useOnForegroundFocus } from '@/hooks/useOnForegroundFocus';
+import Head from 'expo-router/head';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -45,6 +43,9 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
         <MenuProvider>
+          <Head>
+            <title>Easy Workout</title>
+          </Head>
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
             <Stack.Screen 
