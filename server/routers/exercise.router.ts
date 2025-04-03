@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import Exercise from "../models/exercise";
+import { AppError } from "../middleware/error.middleware";
 
 const router = express.Router();
 
@@ -157,6 +158,56 @@ router.get("/random", async (req: Request, res: Response, next: NextFunction) =>
     } catch (error) {
         next(error);
     } 
+});
+
+/**
+ * @swagger
+ * /api/exercises/{id}:
+ *   get:
+ *     summary: Retrieve an exercise by ID
+ *     description: Fetches a single exercise from the database using its unique ID.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the exercise to retrieve
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Exercise retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 _id:
+ *                   type: string
+ *                 name:
+ *                   type: string
+ *                 description:
+ *                   type: string
+ *                 createdAt:
+ *                   type: string
+ *                   format: date-time
+ *                 updatedAt:
+ *                   type: string
+ *                   format: date-time
+ *       404:
+ *         description: Exercise not found
+ *       500:
+ *         description: Server error
+ */
+router.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const exercise = await Exercise.findById(req.params.id);
+        if (!exercise) {
+            throw new AppError("Exercise not found", 404);
+        }
+        res.status(200).json(exercise);
+    } catch (error) {
+        next(error);
+    }
 });
 
 export default router;

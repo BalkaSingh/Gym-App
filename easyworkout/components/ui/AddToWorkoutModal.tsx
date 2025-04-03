@@ -53,7 +53,7 @@ export default function AddToWorkoutModal({selectedExercise, onCancel }: Props) 
         setLoading(false);
       }
     })();
-  }, [authFetch, selectedExercise, session]);
+  }, [selectedExercise, session]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
