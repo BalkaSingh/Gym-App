@@ -35,7 +35,6 @@ export default function HomeScreen() {
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
-  let previousEndpoint = useRef<string>(`${API_HOST}/api/workouts/favourites`);
 
   const { 
     control, 
@@ -46,49 +45,25 @@ export default function HomeScreen() {
     },
   });
 
-  useFocusEffect(
-    useCallback(() => {
-      (async()=> {
-        setLoading(true);
-          try {
-            const response = await fetch(previousEndpoint.current, {
-              cache: "no-store",
-            });
-        
-            if (!response.ok) {
-              throw new Error("You have no personal workouts.");
-            }
-        
-            const data = await response.json();
-            setWorkouts(data);
-          } catch (err) {
-            setError((err as Error).message);
-          } finally {
-            setLoading(false);
+  useEffect(() => {
+    (async()=> {
+      setLoading(true);
+        try {
+          const response = await fetch(`${API_HOST}/api/workouts/favourites`);
+      
+          if (!response.ok) {
+            throw new Error("You have no personal workouts.");
           }
-        })();
-    }, [])
-  )
-
-  // useEffect(() => {
-  //   (async()=> {
-  //     setLoading(true);
-  //       try {
-  //         const response = await fetch(previousEndpoint.current);
       
-  //         if (!response.ok) {
-  //           throw new Error("You have no personal workouts.");
-  //         }
-      
-  //         const data = await response.json();
-  //         setWorkouts(data);
-  //       } catch (err) {
-  //         setError((err as Error).message);
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     })();
-  // }, [session ]);
+          const data = await response.json();
+          setWorkouts(data);
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setLoading(false);
+        }
+      })();
+  }, [session ]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     page.current = 1;
@@ -103,8 +78,7 @@ export default function HomeScreen() {
       if (bodyPart !== "None") url.set("bodyPart", bodyPart as string);
       if (type !== "None") url.set("type", type as string);
 
-      previousEndpoint.current = `${API_HOST}/api/workouts/search?${url.toString()}`
-      const response = await fetch(previousEndpoint.current);
+      const response = await fetch(`${API_HOST}/api/workouts/search?${url.toString()}`);
 
       if (!response.ok) {
         throw new Error("Error searching workouts.");
@@ -133,8 +107,7 @@ export default function HomeScreen() {
     if (type !== "None") url.set("type", type);
 
     try {
-      previousEndpoint.current = `${API_HOST}/api/workouts/search?${url.toString()}`;
-      const response = await fetch(previousEndpoint.current);
+      const response = await fetch(`${API_HOST}/api/workouts/search?${url.toString()}`);
 
       if (!response.ok) {
         throw new Error("Error searching workouts");
