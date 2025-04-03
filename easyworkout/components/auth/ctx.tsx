@@ -59,15 +59,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
     const updatedUser = { ...user, ...updates };
     setStoredUser(JSON.stringify(updatedUser));
 
-    console.log('name of favorite workouts:', user.favoriteWorkouts.map((w) => w.name));
   }, [user, setStoredUser]);
 
   // Adapted from https://www.youtube.com/watch?v=xjMP0hspNLE&t=3662s
   // Function that will be used to refresh the access token when the app is focused
   const refreshAuthToken = async () => {
-    console.log('Refreshing auth token...');
     if (!refreshToken) {
-      console.log('No refresh token available');
       throw new Error('No refresh token available');
     }
     
@@ -85,8 +82,6 @@ export function SessionProvider({ children }: PropsWithChildren) {
       throw new Error('Session expired');
     }
 
-    console.log('Response status:', response.status);
-    console.log('boy set');
     const json = await response.json();
     const newAccessToken = json.newAccessToken;
     const newRefreshToken = json.newRefreshToken;
