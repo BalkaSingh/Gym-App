@@ -50,6 +50,8 @@ const AiScreen = () => {
   const equipmentsOptions: DropDownItem[] = Filters.equipmentList.map((e: any) => ({ label: e, value: e }));
   const levelsOptions: DropDownItem[] = Filters.levelList.map((l: any) => ({ label: l, value: l }));
   const typesOptions: DropDownItem[] = Filters.typeList.map((t: any) => ({ label: t, value: t }));
+  const durationOptions = ["30 minutes", "60 minutes", "90 minutes", "120 minutes"].map((duration) => ({ label: duration, value: duration }));
+
 
   const textColor = colorScheme === "light" ? style.lightThemeText : style.darkThemeText;
   const aiBoxTheme = colorScheme === "light" ? style.lightThemeBox : style.darkThemeBox;
@@ -123,13 +125,12 @@ const AiScreen = () => {
         <View style={style.filters}>
           {/* New options */}
           <DropDown dropDownLabel="Select Goal" value={selectedGoal} setValue={setSelectedGoal} options={goalOptions} />
-          <DropDown dropDownLabel="Select Difficulty" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
-          <DurationInput style={style.input} placeholder="Enter duration" label="Duration (e.g., 30 minutes):" value={duration} onChangeText={setDuration} />
-
+          <DropDown dropDownLabel="Select Difficulty Level" value={selectedDifficulty} setValue={setSelectedDifficulty} options={difficultyOptions} />
+          <DropDown dropDownLabel="Select Workout Duration" value={duration} setValue={setDuration} options={durationOptions} />
           {/* Options from existing db information to add unique value to workout suggestion creation */}
           <DropDown dropDownLabel="Select Body Part" value={selectedBodyPart} setValue={setSelectedBodyPart} options={bodyPartsOptions} />
-          <DropDown dropDownLabel="Select Equipment" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
-          <DropDown dropDownLabel="Select Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
+          <DropDown dropDownLabel="Select Equipment Type" value={selectedEquipment} setValue={setSelectedEquipment} options={equipmentsOptions} />
+          <DropDown dropDownLabel="Select Experience Level" value={selectedLevel} setValue={setSelectedLevel} options={levelsOptions} />
           <DropDown dropDownLabel="Select Exercise Type" value={selectedType} setValue={setSelectedType} options={typesOptions} />
         </View>
 
