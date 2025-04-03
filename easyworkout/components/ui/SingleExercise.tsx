@@ -119,7 +119,8 @@ const style = StyleSheet.create({
     opacity: 0.5
   },
   levelText: {
-    textAlign: 'center'
+    textAlign: 'center',
+    fontWeight: 'bold'
   },
   lightTheme: {
     backgroundColor: Colors.white,
