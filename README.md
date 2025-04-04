@@ -61,7 +61,7 @@ Make sure to also install 'Android SDK Command-line tools (latest)' under SDK to
 
 ### Running the APK
 
-To run the APK file on an emulator, first start up the emulator. Then, download the APK from the following link: <https://expo.dev/artifacts/eas/s5tZ6PpqaC9yx7o6mxsATo.apk>. Open a new terminal as an administrator and type the command `adb devices` to check if the emulator is running. Then, run `adb install *path-to-apk-file*`, replacing the path with the location of the APK file on your computer.
+To run the APK file on an emulator, first start up the emulator. Then, download the APK from the following link: <https://expo.dev/artifacts/eas/qDGbF5c3oeBWUWf4QT8mg9.apk>. Open a new terminal as an administrator and type the command `adb devices` to check if the emulator is running. Then, run `adb install *path-to-apk-file*`, replacing the path with the location of the APK file on your computer.
 
 After that, the app will be downloaded to the emulator. Click on it to open it.
 
@@ -91,6 +91,30 @@ Now, seed the Mongo DB by running `npm run seed` from within the `server/` direc
 After that, start up the server by running `npm run start` in the project root.
 
 Then, run `npm run client` in the project root to start the app. Follow the instructions in the console to open the app in your desired environment (web view, Android emulator, IOS emulator, physical device).
+
+## Running the server locally
+
+As of right now, we are using a development deployment of our API (View Development Deployment below). 
+If you wish to run the server locally on localhost 8080, you must change the api.config.ts file inside the 
+easyworkout folder to the following: 
+
+```js
+const getApiHost = () => {
+  // If we run the app locally, in development mode, we use the development server.
+  if (process.env.NODE_ENV === "development") {
+    if (Platform.OS === "android") {
+      return "http://10.0.2.2:8080" // localhost is mapped to this IP in android emulator
+    } else if (Platform.OS === "web") {
+      return "http://localhost:8080"
+    } else {
+      return "https://final-project-gym-app.onrender.com"
+    }
+  } else {
+    return "https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net";
+  }
+}
+export const API_HOST = getApiHost();
+```
 
 ## Champion Features
 

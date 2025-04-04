@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect } from "chai";
 import sinon from "sinon";
 import supertest from "supertest";
@@ -69,5 +70,33 @@ describe("GET /api/exercises", () => {
     expect(response.status).to.equal(500);
     expect(response.body).to.have.property("message", "internal server error");
     consoleStub.restore();
+  });
+});
+
+describe("GET /api/exercises/:id", () => {
+  afterEach(() => {
+    sinon.restore();
+  });
+  
+  it("Should fetch a workout", async () => {
+    sinon.stub(Exercise, 'findById').returns({ 
+      title: "Bench Press", 
+      type: "strength", 
+      bodyPart: "chest", 
+      level: "intermediate" 
+    } as any);
+    const response = await supertest(app).get(`/api/exercises/abc`);
+    expect(response.status).to.be.eq(200);
+    expect(response.body).to.have.property("title", "Bench Press");
+    expect(response.body).to.have.property("type", "strength");
+    expect(response.body).to.have.property("bodyPart", "chest");
+    expect(response.body).to.have.property("level", "intermediate");
+  });
+
+  it("Should return 404 if not found", async () => {
+    sinon.stub(Exercise, 'findById').resolves(undefined);
+    const response = await supertest(app).get(`/api/exercises/abc`);
+    expect(response.status).to.be.eq(404);
+    expect(response.body).to.have.property("message", "Exercise not found");
   });
 });

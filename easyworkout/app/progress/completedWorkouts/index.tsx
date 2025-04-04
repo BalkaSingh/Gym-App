@@ -194,6 +194,9 @@ export default function CompletedWorkoutsScreen() {
                     showUpdateLog={true}
                     onUpdateLog={() => onUpdateLogEntry(log._id)}
                     showOptions={false}
+                    showLikeButton={false}
+                    showLogOnly={true}
+                    onShowLogOnly={() => router.push(`/progress/individualLog?logId=${log._id}`)}
                   />
                 }
               </View>

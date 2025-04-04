@@ -14,6 +14,7 @@ import Container from "@/components/ui/Container";
 import { useSession } from "@/components/auth/ctx";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
+import { useFocusEffect } from "expo-router";
 
 type WorkoutSearchData = {
   workoutName: string;
@@ -34,7 +35,6 @@ export default function HomeScreen() {
 
   // used to keep track of the current page when loading more workouts
   let page = useRef(1);
-  const authFetch = useAuthFetch();
 
   const { 
     control, 
@@ -63,7 +63,7 @@ export default function HomeScreen() {
           setLoading(false);
         }
       })();
-  }, [session]);
+  }, [session ]);
 
   const onSearch = async (data: WorkoutSearchData) => {
     page.current = 1;
@@ -164,7 +164,6 @@ function MobileLayout({
 
         <Button text="Search" onPress={handleSubmit(onSearch)} />
 
-        { loading && <Loading size="large" /> }
         { error && <ErrorMessage message={error}/> }
 
         <View style={style.workoutsContainer}>
@@ -172,8 +171,8 @@ function MobileLayout({
             workouts.length === 0 ?
             <Text style={style.noResults}>No results</Text> 
             :
-            workouts.map((workout, key) => (
-              <SingleWorkout key={key} workout={workout} />
+            workouts.map((workout) => (
+              <SingleWorkout key={workout._id} workout={workout} />
             ))
           }
         </View>
@@ -217,7 +216,6 @@ function WebLayout({
         <Button text="Search" onPress={handleSubmit(onSearch)} />
       </div>
       <div style={style.webWorkoutsContainer}>
-        { loading && <Loading size="large" /> }
         { error && <ErrorMessage message={error}/> }
 
         {

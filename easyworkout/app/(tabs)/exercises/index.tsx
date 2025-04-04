@@ -1,20 +1,21 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import PageHeading from "../../components/ui/PageHeading";
-import Container from "../../components/ui/Container";
+import PageHeading from "../../../components/ui/PageHeading";
+import Container from "../../../components/ui/Container";
 import { useEffect, useRef, useState } from "react";
-import DropDown, { DropDownItem } from "../../components/ui/DropDown";
+import DropDown, { DropDownItem } from "../../../components/ui/DropDown";
 import { Modal, Platform, StyleSheet, View } from "react-native";
-import Button from "../../components/ui/Button";
-import SingleExercise from "../../components/ui/SingleExercise";
+import Button from "../../../components/ui/Button";
+import SingleExercise from "../../../components/ui/SingleExercise";
 import { useForm } from "react-hook-form";
-import FormInput from "../../components/ui/FormInput";
-import * as Filters from "../../constants/Filters";
+import FormInput from "../../../components/ui/FormInput";
+import * as Filters from "../../../constants/Filters";
 import Loading from "@/components/ui/Loading";
 import { API_HOST } from "@/api.config";
 import AddToWorkoutModal from "@/components/ui/AddToWorkoutModal";
 import { Exercise } from "@/types/Types";
 import ErrorMessage from "@/components/ui/ErrorMessage";
 import { useAuthFetch } from "@/hooks/useAuthFetch";
+import { router } from "expo-router";
 
 type ExerciseTitleSearchData = {
   exerciseTitle: string;
@@ -36,7 +37,6 @@ export default function Exercises() {
   const [type, setType] = useState<string>("");
   const [equipment, setEquipment] = useState<string>("");
   // used to show the button to add the exercise to the workout if the user is logged in
-  const [showAddToWorkoutModal, setShowAddToWorkoutModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | undefined>(undefined);
 
   // used to keep track of the current page when loading more exercises
@@ -123,8 +123,8 @@ export default function Exercises() {
   const Layout = Platform.OS === "web" ? WebLayout : MobileLayout;
   
   return (
-    <Layout showAddToWorkoutModal={showAddToWorkoutModal} selectedExercise={selectedExercise} setSelectedExercise={setSelectedExercise}
-      setShowAddToWorkoutModal={setShowAddToWorkoutModal} control={control} level={level} setLevel={setLevel} levelsOptions={levelsOptions}
+    <Layout selectedExercise={selectedExercise} setSelectedExercise={setSelectedExercise}
+      control={control} level={level} setLevel={setLevel} levelsOptions={levelsOptions}
       bodyPart={bodyPart} setBodyPart={setBodyPart} bodyPartsOptions={bodyPartsOptions} type={type} setType={setType} typesOptions={typesOptions}
       equipment={equipment} setEquipment={setEquipment} equipmentsOptions={equipmentsOptions} handleSubmit={handleSubmit}
       onSearch={onSearch} error={error} exercises={exercises} loading={loading} loadMore={loadMore} />
@@ -132,22 +132,12 @@ export default function Exercises() {
 }
 
 function MobileLayout({
-  showAddToWorkoutModal, selectedExercise, setSelectedExercise, setShowAddToWorkoutModal, control,
+  selectedExercise, setSelectedExercise, control,
   level, setLevel, levelsOptions, bodyPart, setBodyPart, bodyPartsOptions, type, setType, typesOptions,
   equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
 }: any) {
   return (
     <Container>
-      <Modal visible={showAddToWorkoutModal}>
-        <AddToWorkoutModal 
-          selectedExercise={selectedExercise} 
-          onCancel={() => {
-            setSelectedExercise(undefined);
-            setShowAddToWorkoutModal(false);
-          }} 
-        />
-      </Modal>
-
       <View style={style.exerciseContainer}>
         <PageHeading text="Exercises"/>
         <FormInput
@@ -196,8 +186,7 @@ function MobileLayout({
                   exercise={exercise}
                   key={exercise._id}
                   onPlusSignClick={() => {
-                    setSelectedExercise(exercise);
-                    setShowAddToWorkoutModal(true);
+                    router.push(`/workouts/addExerciseToWorkout?exerciseId=${exercise._id}`)
                   }}
                 />
               })
@@ -216,22 +205,12 @@ function MobileLayout({
 }
 
 function WebLayout({
-  showAddToWorkoutModal, selectedExercise, setSelectedExercise, setShowAddToWorkoutModal, control,
+  selectedExercise, setSelectedExercise, control,
   level, setLevel, levelsOptions, bodyPart, setBodyPart, bodyPartsOptions, type, setType, typesOptions,
   equipment, setEquipment, equipmentsOptions, handleSubmit, onSearch, error, exercises, loading, loadMore
 }: any) {
   return (
     <section style={{ height: '100%' }}>
-      <Modal visible={showAddToWorkoutModal}>
-        <AddToWorkoutModal 
-          selectedExercise={selectedExercise} 
-          onCancel={() => {
-            setSelectedExercise(undefined);
-            setShowAddToWorkoutModal(false);
-          }} 
-        />
-      </Modal>
-
       <div style={style.webExerciseContainer}>
         <div style={style.sidePanel}>
           <PageHeading text="Exercises"/>
@@ -283,8 +262,7 @@ function WebLayout({
                     exercise={exercise}
                     key={exercise._id}
                     onPlusSignClick={() => {
-                      setSelectedExercise(exercise);
-                      setShowAddToWorkoutModal(true);
+                      router.push(`/workouts/addExerciseToWorkout?exerciseId=${exercise._id}`)
                     }}
                   />
                 })

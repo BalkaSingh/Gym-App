@@ -4,7 +4,7 @@ import LikeButton from "./LikeButton";
 import ReverseButton from "./ReverseButton";
 import { Colors } from "@/constants/Colors";
 import { Workout } from "@/types/Types";
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import { useSession } from "@/components/auth/ctx";
 import { API_HOST } from "@/api.config";
 import MenuButton from "./MenuButton";
@@ -23,6 +23,11 @@ type SingleWorkoutProps = {
   showUpdateLog?: boolean;
   onUpdateLog?: () => void;
   showOptions?: boolean;
+  showAddExerciseToWorkout?: boolean;
+  onAddExerciseToWorkout?: () => void;
+  showLikeButton?: boolean;
+  showLogOnly?: boolean;
+  onShowLogOnly?: () => void;
 };
 
 // This is a generic custom workout card component that can be used throughout the app.
@@ -36,6 +41,11 @@ export default function SingleWorkout({
   onRemoveEntry = () => {},
   onUpdateLog = () => {},
   showOptions = true,
+  showAddExerciseToWorkout = false,
+  showLikeButton = true,
+  onAddExerciseToWorkout = () => {},
+  showLogOnly = false,
+  onShowLogOnly = () => {}
 }: SingleWorkoutProps) {
   const router = useRouter();
   const [likeCount, setLikeCount] = useState(workout.favoritesCount ?? 0); 
@@ -52,6 +62,13 @@ export default function SingleWorkout({
   const PlaceholderImage = require('@/assets/images/react-logo.png');
 
   const authFetch = useAuthFetch();
+
+  useEffect(() => {
+    const isFavorite = user?.favoriteWorkouts?.some((favWorkout) => favWorkout._id === workout._id) ?? false;
+    setLiked(isFavorite);
+  }
+  , [user, workout._id]);
+
 
   const handleLikePress = async () => {
     try {
@@ -114,24 +131,33 @@ export default function SingleWorkout({
             <Text style={[style.authorUsername, nameColor]}>{workout.user.username}</Text>
           </Link>
         </View>
-        <View style={style.likeContainer}>
-          <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
-          {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
-        </View>
+        {
+          showLikeButton && 
+          <View style={style.likeContainer}>
+            <Text style={[style.likeCount, textColor]}>{likeCount}</Text>
+            {session ? <LikeButton liked={liked} onPress={handleLikePress} /> : <Text style={[textColor, { fontSize: 18 }]}>  Likes</Text>}
+          </View>
+        }
       </View>
     
       <Text style={[textColor, { fontFamily: 'Outfit' }]}>{workout.description}</Text>
       {error && <Text style={style.errorText}>{error}</Text>}
       {success && <Text style={style.successText}>{success}</Text>}
-      <ReverseButton
-        text="View Details"
-        onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
-      />
+      {
+        showLogOnly ? 
+        <ReverseButton text="View log" onPress={onShowLogOnly}/>
+        :
+        <ReverseButton
+          text="View Details"
+          onPress={() => router.push(`/workouts/workout?id=${workout._id}`)}
+        />
+      }
 
       { !!showModal && <DeleteModal setShowModal={setShowModal} workout={workout} session={session} setSuccess={setSuccess} setError={setError} /> }
       { !!showAddToLog && <ReverseButton text="Add to progression" onPress={onAddToLog} />  }
       { !!showRemoveEntry && <ReverseButton text="Remove log entry" onPress={onRemoveEntry}/> }
       { !!showUpdateLog && <ReverseButton text="Update log entry" onPress={onUpdateLog} /> }
+      { !!showAddExerciseToWorkout && <ReverseButton text="Add exercise to workout" onPress={onAddExerciseToWorkout} />}
     </View>
   );
 }

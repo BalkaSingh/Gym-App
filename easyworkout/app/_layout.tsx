@@ -5,13 +5,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
-import { SessionProvider, useSession } from '@/components/auth/ctx';
+import { SessionProvider } from '@/components/auth/ctx';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuProvider } from 'react-native-popup-menu';
-import PageHeading from '@/components/ui/PageHeading';
-import { AppState, AppStateStatus } from 'react-native';
-import { useOnForegroundFocus } from '@/hooks/useOnForegroundFocus';
+import Head from 'expo-router/head';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -45,45 +43,62 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <SessionProvider>
         <MenuProvider>
+          <Head>
+            <title>Easy Workout</title>
+          </Head>
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }}  />
             <Stack.Screen 
-              name="profile/edit" 
+              name="profile/edit/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Edit Profile',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/addWorkoutToProgress" 
+              name="workouts/addExerciseToWorkout/index" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Add exercise to workouts',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="progress/individualLog/index"
+              options={{ 
+                presentation: 'modal',
+                title: 'Completed workout',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+              }} />
+            <Stack.Screen 
+              name="progress/addWorkoutToProgress/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Mark a workout as completed',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/completedWorkouts" 
+              name="progress/completedWorkouts/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'All completed workouts',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/progressionData" 
+              name="progress/progressionData/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Progression Data',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="progress/updateWorkoutProgress" 
+              name="progress/updateWorkoutProgress/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Update progress date',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 
-              name="profile/createWorkout" 
+              name="profile/createWorkout/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Create Workout',
@@ -97,7 +112,7 @@ export default function RootLayout() {
               }}
             />
            <Stack.Screen
-              name="(auth)/register"
+              name="(auth)/register/index"
               options={{ 
                 presentation: 'modal',
                 title: 'Register',
@@ -105,7 +120,7 @@ export default function RootLayout() {
               }}
             /> 
             <Stack.Screen
-              name="(auth)/passwordReset"
+              name="(auth)/passwordReset/index"
               options={{ 
                 presentation: 'modal',
                 title: 'Password Reset', 
@@ -113,10 +128,17 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen 
-              name="workouts/workout" 
+              name="workouts/workout/index" 
               options={{ 
                 presentation: 'modal',
                 title: 'Workout Details',
+                headerTitleStyle: { fontFamily: 'Outfit' }
+            }} />
+            <Stack.Screen 
+              name="workouts/edit/index" 
+              options={{ 
+                presentation: 'modal',
+                title: 'Edit Workout',
                 headerTitleStyle: { fontFamily: 'Outfit' }
             }} />
             <Stack.Screen 

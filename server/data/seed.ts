@@ -79,10 +79,10 @@ const addUsers = async (): Promise<void> => {
     const salt = await bcrypt.genSalt(12);
     const hash = await bcrypt.hash(password, salt);
     const userData = [
-        { email: 'prabhjot.aulakh@dawsoncollege.qc.ca', username: 'prabhjot', password: hash },
-        { email: 'balkaran.khosa@dawsoncollege.qc.ca', username: 'balkaran', password: hash },
-        { email: 'johakim.fontainebarboza@dawsoncollege.qc.ca', username: 'johakim', password: hash },
-        { email: 'kristian.garkov@dawsoncollege.qc.ca', username: 'kristian', password: hash }
+        { email: 'prabhjot.aulakh@dawsoncollege.qc.ca', username: 'prabhjot', password: hash, aiRequestsLeft: 99 },
+        { email: 'balkaran.khosa@dawsoncollege.qc.ca', username: 'balkaran', password: hash, aiRequestsLeft: 99 },
+        { email: 'johakim.fontainebarboza@dawsoncollege.qc.ca', username: 'johakim', password: hash, aiRequestsLeft: 99 },
+        { email: 'kristian.garkov@dawsoncollege.qc.ca', username: 'kristian', password: hash, aiRequestsLeft: 99 }
     ];
     await User.insertMany(userData);
 }
