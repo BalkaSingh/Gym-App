@@ -92,6 +92,30 @@ After that, start up the server by running `npm run start` in the project root.
 
 Then, run `npm run client` in the project root to start the app. Follow the instructions in the console to open the app in your desired environment (web view, Android emulator, IOS emulator, physical device).
 
+## Running the server locally
+
+As of right now, we are using a development deployment of our API (View Development Deployment below). 
+If you wish to run the server locally on localhost 8080, you must change the api.config.ts file inside the 
+easyworkout folder to the following: 
+
+```js
+const getApiHost = () => {
+  // If we run the app locally, in development mode, we use the development server.
+  if (process.env.NODE_ENV === "development") {
+    if (Platform.OS === "android") {
+      return "http://10.0.2.2:8080" // localhost is mapped to this IP in android emulator
+    } else if (Platform.OS === "web") {
+      return "http://localhost:8080"
+    } else {
+      return "https://final-project-gym-app.onrender.com"
+    }
+  } else {
+    return "https://620easyworkout-hxb5c9d9bqbzehbr.canadacentral-01.azurewebsites.net";
+  }
+}
+export const API_HOST = getApiHost();
+```
+
 ## Champion Features
 
 Each teammate highlights their champion feature, showcasing their key contribution to the project. Below are the features and where to find them in the code or app.
