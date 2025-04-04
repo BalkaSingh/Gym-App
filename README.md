@@ -61,7 +61,7 @@ Make sure to also install 'Android SDK Command-line tools (latest)' under SDK to
 
 ### Running the APK
 
-To run the APK file on an emulator, first start up the emulator. Then, download the APK from the following link: <https://expo.dev/artifacts/eas/s5tZ6PpqaC9yx7o6mxsATo.apk>. Open a new terminal as an administrator and type the command `adb devices` to check if the emulator is running. Then, run `adb install *path-to-apk-file*`, replacing the path with the location of the APK file on your computer.
+To run the APK file on an emulator, first start up the emulator. Then, download the APK from the following link: <https://expo.dev/artifacts/eas/qDGbF5c3oeBWUWf4QT8mg9.apk>. Open a new terminal as an administrator and type the command `adb devices` to check if the emulator is running. Then, run `adb install *path-to-apk-file*`, replacing the path with the location of the APK file on your computer.
 
 After that, the app will be downloaded to the emulator. Click on it to open it.
 
